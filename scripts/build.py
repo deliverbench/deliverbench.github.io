@@ -14,8 +14,8 @@ SRC = ROOT / "src"
 OUT = ROOT / "dist"
 FILM = json.loads((DATA / "film.json").read_text(encoding="utf-8"))
 BUNDLES = {
-    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css"],
-    "app.js": ["app.js", "leaderboard.js", "motion.js", "findings.js", "cases.js", "language.js"],
+    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "evaluations.css"],
+    "app.js": ["app.js", "leaderboard.js", "evaluations.js", "motion.js", "findings.js", "cases.js", "language.js"],
 }
 
 
@@ -70,6 +70,7 @@ def render_html(zh=False):
         "SCRIPT": versioned("app.js"), "STYLE": versioned("styles.css"),
         "SPRITE": parts.svg_sprite(), "NAV": parts.nav(), "RAIL": parts.nav(True),
         "HERO": parts.hero(), "URL": URL, "ROWS": parts.rows(), "WORKBENCH": parts.workbench(),
+        "ADDITIONAL": parts.additional_rows(zh),
         "PROJECTS": parts.project_options(projects), "SYSTEMS": parts.system_options(),
         "PAIRS": ''.join(f'<option value="{p["id"]}-{j}">{p["id"]} · {escape(s["name"])}</option>'
                          for p in PROJECTS for j,s in enumerate(SYSTEMS)),

@@ -1,6 +1,6 @@
 """Accessible static fragments. JavaScript enhances the default reading experience."""
 from html import escape
-from records import SYSTEMS, RESULTS
+from records import SYSTEMS, RESULTS, ADDITIONAL, additional_name
 
 NAV = {
     "leaderboard": "@@t:leaderboard@@",
@@ -80,6 +80,21 @@ def rows():
         {rate_cell(s['projectsPassed'], RESULTS['projects'])}<td class="ordered">{s['final']:.2f}</td>
         {rate_cell(s['tasksPassed'], RESULTS['subtasks'])}<td>{s['process']:.2f}</td></tr>""")
     return "\n".join(result)
+
+
+def additional_rows(zh):
+    rows = []
+    for s in ADDITIONAL["systems"]:
+        name = escape(additional_name(s, zh))
+        harness = escape(s["harness"])
+        score, count = s["meanPercent"], s["completed"]
+        rows.append(f"""<tr data-mean="{score}" data-completed="{count}">
+              <th scope="row"><b>{name}</b><small>{harness}</small></th>
+              <td>{harness}</td>
+              <td><div class="mean-cell"><b>{score}%</b><span aria-hidden="true"><i style="width:{score}%"></i></span></div></td>
+              <td>{count}<span> / {ADDITIONAL["projects"]}</span></td>
+            </tr>""")
+    return "\n".join(rows)
 
 
 def hero():

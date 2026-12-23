@@ -163,6 +163,7 @@ function shareCase(){
 }
 $('#copy-case').addEventListener('click',()=>{
   const addr=new URL(location.href);addr.hash=shareCase();
+  addr.searchParams.delete('set');
   copyText(addr.toString(),location.protocol==='file:'?tr('Local link copied','已复制本地链接'):tr('Link copied','已复制链接'))
 });
 function followCase(){

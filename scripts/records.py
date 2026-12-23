@@ -2,11 +2,13 @@
 from pathlib import Path
 import csv
 import json
+import re
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RESULTS = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
+ADDITIONAL = json.loads((DATA / "additional.json").read_text(encoding="utf-8"))
 PROJECTS = json.loads((DATA / "projects.json").read_text(encoding="utf-8"))
 SYSTEMS = RESULTS["systems"]
 SCORES = RESULTS["scores"]
@@ -50,6 +52,34 @@ def validate():
     assert below == 59
     assert abs(mean(s["process"] - s["final"] for s in SYSTEMS) - 11.86) < .01
     assert BIB.count(" and\n") == 23
+    # These are aggregate results from a separate evaluation. Completion
+    # counts carry no information about the number of passing projects.
+    rows = ADDITIONAL["systems"]
+    assert ADDITIONAL["projects"] == 10
+    assert len(rows) == len({s["name"] for s in rows}) == 8
+    assert sum(s["completed"] for s in rows) == 77
+    assert all(float(a["meanPercent"]) >= float(b["meanPercent"]) for a,b in zip(rows,rows[1:]))
+    for row in rows:
+        assert set(row) <= {"name", "nameZh", "harness", "meanPercent", "completed"}
+        assert row["name"] and row["harness"]
+        assert re.fullmatch(r"\d+\.\d{2}", row["meanPercent"]) and 0 <= float(row["meanPercent"]) <= 100
+        assert isinstance(row["completed"], int) and 0 < row["completed"] <= ADDITIONAL["projects"]
+
+
+def additional_name(row, zh):
+    return row.get("nameZh", row["name"]) if zh else row["name"]
+
+
+def export_additional(dest):
+    for zh in (False, True):
+        name = "additional.zh.csv" if zh else "additional.csv"
+        header = (["模型", "执行框架", "平均得分 (%)", "完赛项目数（共 10 个）"] if zh else
+                  ["Model", "Harness", "Mean score (%)", "Projects completed (out of 10)"])
+        with (dest/name).open("w", newline="", encoding="utf-8-sig" if zh else "utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(header)
+            for s in ADDITIONAL["systems"]:
+                writer.writerow([additional_name(s, zh), s["harness"], s["meanPercent"], s["completed"]])
 
 
 def export_csv(dest):
@@ -79,6 +109,7 @@ def export_csv(dest):
             out.writerow(header)
             out.writerows(rows)
     (dest / "deliverbench.bib").write_text(BIB, encoding="utf-8")
+    export_additional(dest)
 
 
 if __name__ == "__main__":

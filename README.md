@@ -29,6 +29,11 @@ For offline readers, the build also emits `data/downloads.js`. Under a local fil
 
 The leaderboard defaults to [mean final score](https://deliverbench.github.io/#leaderboard). Switch to [project pass rate](https://deliverbench.github.io/?rank=pass#leaderboard) to rank by the share of projects with a final score of at least 75. The other ranking options are process score and subtask pass rate at 90 points. Ties share a rank. The counts under each percentage show how many projects or subtasks passed.
 
+The [additional evaluation](https://deliverbench.github.io/?set=additional#leaderboard) and its [Chinese view](https://deliverbench.github.io/zh.html?set=additional#leaderboard) report eight model–harness combinations on ten projects. The tabs use distinct project sets and scoring rules. Each has its own table, controls and downloads. Completion counts record how many projects each system finished, regardless of score.
+
+- `data/additional.json` supplies the additional model names, harnesses, mean scores as percentages and project completion counts. The two CSV files for this group contain the same four fields. The name of the harness is part of the system identity, including when the same model appears in both groups.
+- The case explorer, pass rates, quality breakdowns, resource analysis, films and findings describe the paper evaluation only. The build checks that the additional table is separate from these records.
+
 - `data/results.json` contains seven model–harness pairs, 77 project outcomes, and 1,050 checkpoint scores. Matrices follow the order in `systems`. Process scores first average subtasks within a project. Both metrics then give each project equal weight. Pass rates pool the 150 checkpoints or 11 projects for each system.
 - Project scores are displayed to two decimals. Mean gaps use the full-precision source scores. Reported delivery scores retain applicable acceptance gates. Diagnostic profiles precede those gates.
 - `data/projects.json` holds the brief, change and handoff descriptions for each project and the three public resource links. `data/deliverbench.bib` cites the public preprint.
@@ -41,7 +46,7 @@ For a new evaluation, update the data, figures, in-page interpretations, thresho
 
 - `src/index.template.html` contains the page structure and copy references. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
 - `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
-- `src/app.js`, `leaderboard.js`, `motion.js`, `findings.js`, `cases.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
+- `src/app.js`, `leaderboard.js`, `evaluations.js`, `motion.js`, `findings.js`, `cases.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
 - `site.json` sets the public base URL for the canonical link, social image and sitemap. Local page resources use relative paths.
 - `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. The model marks come from the earlier project site. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
 - `studio/` contains the film timeline, soundtrack source and share-image layout. The rendered MP4 ships with the project. The website builds without rendering any media.

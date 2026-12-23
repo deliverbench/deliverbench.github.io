@@ -73,7 +73,8 @@
           <span class="old-anchor" id="results"></span>
           <div class="section-head">
             <h2 id="leader-title">@@t:leaderboard@@</h2>
-            <span class="scope">@@t:systemCount@@ <i></i> @@t:domainCount@@</span>
+            <span class="scope" id="paper-scope">@@t:systemCount@@ <i></i> @@t:domainCount@@</span>
+            <span class="scope" id="additional-scope" hidden>@@t:additionalCount@@</span>
             <details class="downloads">
               <summary class="bordered">@@i:download@@ <span>@@t:download@@ </span>CSV @@i:chev@@</summary>
               <div class="download-list">
@@ -82,61 +83,86 @@
                 <a download href="data/checkpoints@@CSV@@.csv">@@t:checkpoints@@ <span>@@t:scores@@</span></a>
               </div>
             </details>
+            <a class="bordered additional-download" id="additional-csv" download href="data/additional@@CSV@@.csv" aria-label="@@t:additionalCSV@@" hidden>@@i:download@@ <span>@@t:download@@</span> CSV</a>
           </div>
-          <div class="data-bar js-required">
-            <div class="tabs" role="group" aria-label="@@t:viewLabel@@" id="views">
-              <button data-tab="overview" aria-pressed="true">@@t:overview@@</button>
-              <button data-tab="project" aria-pressed="false">@@t:byProject@@</button>
-              <button data-tab="quality" aria-pressed="false">@@t:quality@@</button>
-              <button data-tab="resources" aria-pressed="false">@@t:costTab@@</button>
-            </div>
-            <div class="data-actions">
-              <button class="link-btn" id="compare">@@i:compare@@ @@t:compare@@</button>
-              <div class="twin" role="group" aria-label="@@t:displayLabel@@">
-                <button aria-pressed="true" data-layout="table" aria-label="@@t:table@@">@@i:table@@</button>
-                <button aria-pressed="false" data-layout="chart" aria-label="@@t:bars@@">@@i:chart@@</button>
+          <div class="cohorts js-required" role="tablist" aria-label="@@t:evaluationSet@@">
+            <button role="tab" id="paper-tab" aria-controls="paper-board" aria-selected="true" data-cohort="paper">@@t:paperEvaluation@@ <span>@@t:paperProjects@@</span></button>
+            <button role="tab" id="additional-tab" aria-controls="additional-board" aria-selected="false" tabindex="-1" data-cohort="additional">@@t:additionalEvaluation@@ <span>@@t:additionalProjects@@</span></button>
+          </div>
+          <div id="paper-board" role="tabpanel" aria-labelledby="paper-tab">
+            <noscript><h3>@@t:paperEvaluation@@ · @@t:paperProjects@@</h3></noscript>
+            <div class="data-bar js-required">
+              <div class="tabs" role="group" aria-label="@@t:viewLabel@@" id="views">
+                <button data-tab="overview" aria-pressed="true">@@t:overview@@</button>
+                <button data-tab="project" aria-pressed="false">@@t:byProject@@</button>
+                <button data-tab="quality" aria-pressed="false">@@t:quality@@</button>
+                <button data-tab="resources" aria-pressed="false">@@t:costTab@@</button>
+              </div>
+              <div class="data-actions">
+                <button class="link-btn" id="compare">@@i:compare@@ @@t:compare@@</button>
+                <div class="twin" role="group" aria-label="@@t:displayLabel@@">
+                  <button aria-pressed="true" data-layout="table" aria-label="@@t:table@@">@@i:table@@</button>
+                  <button aria-pressed="false" data-layout="chart" aria-label="@@t:bars@@">@@i:chart@@</button>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="opts js-required" hidden id="extra">
-            <div id="rank-options" role="group" aria-label="@@t:rankLabel@@" hidden>
-              <span class="rank-label">@@t:rankBy@@</span>
-              <div class="rank-switch">
-                <button data-rank="0" aria-pressed="false" aria-controls="board" aria-label="@@t:projectRateLabel@@"><span class="project-word">@@t:projectPrefix@@</span>@@t:passRate@@ <span>≥ 75</span></button>
-                <button data-rank="1" aria-pressed="true" aria-controls="board">@@t:finalScore@@ <span>/ 100</span></button>
-                <label class="more-metrics">
-                  <span id="more-name" aria-hidden="true">@@t:more@@</span>@@i:chev@@
-                  <select id="other-rank" aria-label="@@t:otherMetricsLabel@@" aria-controls="board">
-                    <option value="" disabled>@@t:moreMetrics@@</option>
-                    <option value="2">@@t:subtaskLimit@@</option>
-                    <option value="3">@@t:processScore@@</option>
-                  </select>
-                </label>
+            <div class="opts js-required" hidden id="extra">
+              <div id="rank-options" role="group" aria-label="@@t:rankLabel@@" hidden>
+                <span class="rank-label">@@t:rankBy@@</span>
+                <div class="rank-switch">
+                  <button data-rank="0" aria-pressed="false" aria-controls="board" aria-label="@@t:projectRateLabel@@"><span class="project-word">@@t:projectPrefix@@</span>@@t:passRate@@ <span>≥ 75</span></button>
+                  <button data-rank="1" aria-pressed="true" aria-controls="board">@@t:finalScore@@ <span>/ 100</span></button>
+                  <label class="more-metrics">
+                    <span id="more-name" aria-hidden="true">@@t:more@@</span>@@i:chev@@
+                    <select id="other-rank" aria-label="@@t:otherMetricsLabel@@" aria-controls="board">
+                      <option value="" disabled>@@t:moreMetrics@@</option>
+                      <option value="2">@@t:subtaskLimit@@</option>
+                      <option value="3">@@t:processScore@@</option>
+                    </select>
+                  </label>
+                </div>
               </div>
+              <label id="project-option" hidden>@@t:project@@ <select id="board-project">@@PROJECTS@@</select></label>
+              <label id="quality-option" hidden>@@t:show@@ <select id="board-quality"><option value="dimensions">@@t:dimensions@@</option><option value="targets">@@t:targets@@</option></select></label>
+              <label id="metric-option" hidden>@@t:sortBy@@ <select id="board-metric"></select></label>
+              <button class="bordered" id="direction" hidden></button>
             </div>
-            <label id="project-option" hidden>@@t:project@@ <select id="board-project">@@PROJECTS@@</select></label>
-            <label id="quality-option" hidden>@@t:show@@ <select id="board-quality"><option value="dimensions">@@t:dimensions@@</option><option value="targets">@@t:targets@@</option></select></label>
-            <label id="metric-option" hidden>@@t:sortBy@@ <select id="board-metric"></select></label>
-            <button class="bordered" id="direction" hidden></button>
-          </div>
-          <div class="board" id="board">
-            <table class="scores">
-              <caption class="sr">@@t:boardCaption@@</caption>
-              <thead><tr><th scope="col">@@t:rank@@</th><th scope="col">@@t:system@@</th><th scope="col">@@t:projectRate@@ <span class="threshold">≥ 75</span></th><th scope="col" class="ordered">@@t:finalScore@@</th><th scope="col">@@t:subtaskRate@@ <span class="threshold">≥ 90</span></th><th scope="col">@@t:processScore@@</th></tr></thead>
-              <tbody>@@ROWS@@</tbody>
-            </table>
-          </div>
-          <div class="sr" role="status" id="sort-status"></div>
-          <p id="metric-hint" class="note" hidden></p>
-          <details class="disclosure">
-            <summary>@@t:readScores@@ @@i:chev@@</summary>
-            <div>
-              <p>@@t:rowIntro@@</p>
-              <p>@@t:scoreDefinition@@</p>
-              <p>@@t:passDefinition@@</p>
-              <p>@@t:confidence@@</p>
+            <div class="board" id="board">
+              <table class="scores">
+                <caption class="sr">@@t:boardCaption@@</caption>
+                <thead><tr><th scope="col">@@t:rank@@</th><th scope="col">@@t:system@@</th><th scope="col">@@t:projectRate@@ <span class="threshold">≥ 75</span></th><th scope="col" class="ordered">@@t:finalScore@@</th><th scope="col">@@t:subtaskRate@@ <span class="threshold">≥ 90</span></th><th scope="col">@@t:processScore@@</th></tr></thead>
+                <tbody>@@ROWS@@</tbody>
+              </table>
             </div>
-          </details>
+            <div class="sr" role="status" id="sort-status"></div>
+            <p id="metric-hint" class="note" hidden></p>
+            <details class="disclosure">
+              <summary>@@t:readScores@@ @@i:chev@@</summary>
+              <div>
+                <p>@@t:rowIntro@@</p>
+                <p>@@t:scoreDefinition@@</p>
+                <p>@@t:passDefinition@@</p>
+                <p>@@t:confidence@@</p>
+              </div>
+            </details>
+          </div>
+          <div id="additional-board" class="initially-hidden" role="tabpanel" aria-labelledby="additional-tab">
+            <noscript><h3>@@t:additionalEvaluation@@ · @@t:additionalProjects@@</h3><a class="link-btn" download href="data/additional@@CSV@@.csv">@@t:additionalCSV@@</a></noscript>
+            <p class="additional-intro">@@t:additionalIntro@@</p>
+            <div class="additional-table">
+              <table data-order="mean">
+                <caption class="sr">@@t:additionalCaption@@</caption>
+                <thead><tr>
+                  <th scope="col">@@t:model@@</th>
+                  <th scope="col">@@t:harness@@</th>
+                  <th scope="col" aria-sort="descending"><button data-additional-sort="mean">@@t:meanScore@@ @@i:down@@</button></th>
+                  <th scope="col" aria-sort="none"><button data-additional-sort="completed">@@t:completed@@ @@i:sort@@</button></th>
+                </tr></thead>
+                <tbody>@@ADDITIONAL@@</tbody>
+              </table>
+            </div>
+            <p class="note">@@t:completionDefinition@@</p>
+          </div>
         </section>
 
         <section class="part" id="motivation" aria-labelledby="why-title">

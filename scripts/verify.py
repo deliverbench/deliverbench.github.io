@@ -7,7 +7,7 @@ import re
 import struct
 from urllib.parse import urlsplit
 
-from records import SYSTEMS, SCORES, PROJECTS, RESULTS, validate
+from records import SYSTEMS, SCORES, PROJECTS, RESULTS, ADDITIONAL, additional_name, validate
 from build import OUT, FILM, render_html
 import language
 
@@ -69,7 +69,7 @@ def local(link, ids):
 def check_csv():
     script=(OUT/"data/downloads.js").read_text(encoding="utf-8")
     archive=json.loads(script.removeprefix("document.currentScript.deliver(").removesuffix(");\n"))
-    assert len(archive)==7
+    assert len(archive)==9
     assert all(text.encode("utf-8")== (OUT/"data"/name).read_bytes() for name,text in archive.items())
     def rows(file):
         with (OUT / "data" / file).open(newline="", encoding="utf-8") as f:
@@ -79,6 +79,10 @@ def check_csv():
     tasks = rows("checkpoints.csv")
     assert (len(board),len(pairs),len(tasks)) == (7,77,1050)
     assert rows("leaderboard.zh.csv") == board
+    for zh in (False, True):
+        extra=rows("additional.zh.csv" if zh else "additional.csv")
+        assert extra==[[additional_name(s,zh),s["harness"],s["meanPercent"],str(s["completed"])]
+                       for s in ADDITIONAL["systems"]]
     for stem, originals in (("projects",pairs),("checkpoints",tasks)):
         translated = rows(stem+".zh.csv")
         assert len(translated) == len(originals)
@@ -127,6 +131,12 @@ def check_page(zh):
     assert html == render_html(zh)
     assert '<html lang="'+lang+'"' in html
     assert html.count('class="language"') == 1
+    assert html.count('role="tab"')==html.count('role="tabpanel"')==2
+    extra = html.split('id="additional-board"',1)[1].split('</section>',1)[0]
+    assert extra.count('data-mean=')==len(ADDITIONAL["systems"])
+    assert all(x not in extra for x in ('class="rate"', 'project pass rate', '≥ 75', '≥ 90', 'process score', '过程得分', '项目通过率'))
+    for row in ADDITIONAL["systems"]:
+        assert additional_name(row,zh) in extra and row["meanPercent"]+"%" in extra
     assert html.index('class="hero-paper"') < html.index('<h1 ')
     assert html.count('href="https://arxiv.org/abs/2611.03412"') == 3
     assert html.count('assets/film/DeliverBench'+suffix+'.mp4') == 4

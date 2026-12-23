@@ -5,7 +5,7 @@ const targetPage=new URL(languageLink.href);
 if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
   targetPage.pathname=targetPage.pathname.slice(0,-'index.html'.length);
 }
-const anchors=['.intro','#leaderboard','.data-bar','#board','#motivation','.workbench','#benchmark','.metrics','.protocol',
+const anchors=['.intro','#leaderboard','.cohorts','.data-bar','#board','#additional-board','.additional-table','#motivation','.workbench','#benchmark','.metrics','.protocol',
   '.evaluations','#findings','.gap-chart','.insights','#cases','.explorer','.case-scores','.case-note','.story-grid','#resources','.links-grid'];
 const watched=['board-project','board-quality','agent-a','agent-b','point-select','case-project','case-system','trace-with','stage-range'];
 function captureLanguage(){
@@ -17,6 +17,7 @@ function captureLanguage(){
     timestamp:Date.now(),to:targetPage.pathname,pos,
     depth:box?(top-box.top)/Math.max(1,box.height):0,atStart:scrollY<5,
     board:{...state},plot:$('#means').hidden?'points':'means',
+    paper:{...overviewSort},additional:{...additionalSort},evaluation:activeEval,
     values:Object.fromEntries(watched.map(id=>[id,id==='stage-range'?String(selectedStep):$('#'+id).value])),
     open:$$('main details.disclosure').map(item=>item.open),
     players:[heroPlayer,workPlayer].map(p=>[p.index(),p.running()])
@@ -27,7 +28,9 @@ function setLanguageLink(event){
   const section=$('[data-link][aria-current="location"]')?.dataset.link;
   const url=new URL(targetPage);
   url.search=location.search;
-  if(overviewSort.by===defaultRank)url.searchParams.delete('rank');
+  if(activeEval==='additional')url.searchParams.set('set','additional');
+  else url.searchParams.delete('set');
+  if(activeEval==='additional'||overviewSort.by===defaultRank)url.searchParams.delete('rank');
   else url.searchParams.set('rank',rankNames[overviewSort.by]);
   url.hash=section==='cases'?shareCase():section||'';
   languageLink.href=url.href;
@@ -44,7 +47,12 @@ function readLanguage(){
   }catch{return null}
 }
 function restoreLanguage(saved){
-  const {board,values,players,open,plot}=saved;
+  const {board,values,players,open,plot,paper,additional,evaluation}=saved;
+  switchEvaluation(evaluation);
+  if(paper&&Number.isInteger(paper.by)&&rankNames[paper.by]){
+    overviewSort.by=paper.by;overviewSort.order=paper.order===1?1:-1
+  }
+  if(additional)sortAdditional(additional.by,additional.order);
   const select=id=>{
     const el=$('#'+id);
     if([...el.options].some(o=>o.value===values[id]&&!o.disabled))el.value=values[id]

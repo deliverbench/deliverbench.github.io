@@ -53,6 +53,12 @@ try{
       overlap('.workhead','.client');
       overlap('.intro','.filmstrip');
       overlap('.case-sub','#case-question');
+      $('#additional-tab').click();
+      for(const s of ['.cohorts','.section-head','.additional-table','#additional-board'])check(s);
+      for(const el of document.querySelectorAll('.cohorts button,.additional-table th,.additional-table td,.additional-table button')){
+        if(el.scrollWidth>el.clientWidth+1)errs.add('additional results overflow')
+      }
+      $('#paper-tab').click();
       for(const w of [0,1,2,3]){
         $('[data-work="'+w+'"]').click();
         ['.workbook','.slides','.memo','.workbook .toolbar','.memo .toolbar','.slides .toolbar','.work-message'].forEach(check);

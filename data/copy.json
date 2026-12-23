@@ -205,5 +205,19 @@
   "newScope": ["New scope", "调整范围"],
   "partial": ["Partial fix", "局部修订"],
   "handoff": ["Handoff", "交付"],
-  "axisChange": ["Change", "分差"]
+  "axisChange": ["Change", "分差"],
+  "additionalCount": ["8 agent systems", "8 套智能体系统"],
+  "evaluationSet": ["Evaluation", "评测组"],
+  "paperEvaluation": ["Paper results", "论文评测"],
+  "paperProjects": ["11 projects", "11 个项目"],
+  "additionalEvaluation": ["Additional results", "补充评测"],
+  "additionalProjects": ["10 projects", "10 个项目"],
+  "additionalCSV": ["Download CSV for the additional evaluation", "下载 CSV（补充评测）"],
+  "additionalIntro": ["This evaluation covers eight systems across ten projects. The project set and scoring rules differ from the paper’s, so scores are comparable only within this group.", "本组评测覆盖 8 套智能体系统和 10 个项目。项目集和评分规则与论文评测不同，平均得分仅供组内比较。"],
+  "additionalCaption": ["Mean scores and completed projects in the ten-project evaluation", "补充评测各模型的平均得分和完赛项目数"],
+  "model": ["Model", "模型"],
+  "harness": ["Harness", "执行框架"],
+  "meanScore": ["Mean score", "平均得分"],
+  "completed": ["Completed", "完赛项目数"],
+  "completionDefinition": ["The completion count includes every project a system finished, regardless of score.", "完赛项目数统计系统完整执行的项目，无论得分是否达到通过门槛。"]
 }
