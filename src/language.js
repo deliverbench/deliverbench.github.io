@@ -1,12 +1,17 @@
 // A normal link handles language changes even without script or storage.
 // A one-use snapshot keeps the reader at the same chart, project and checkpoint.
-const languageLink=$('.language a'),languageKey='deliverbench:language:v1';
+const languageLink=$('.language a'),languageKey='deliverbench:language:v2';
 const targetPage=new URL(languageLink.href);
 if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
   targetPage.pathname=targetPage.pathname.slice(0,-'index.html'.length);
 }
-const anchors=['.intro','#leaderboard','.cohorts','.data-bar','#board','#additional-board','.additional-table','#motivation','.workbench','#benchmark','.metrics','.protocol',
-  '.evaluations','#findings','.gap-chart','.insights','#cases','.explorer','.case-scores','.case-note','.story-grid','#resources','.links-grid'];
+const anchors=['.intro','#leaderboard','.cohorts','.data-bar','#board','#additional-board','.additional-table',
+  '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics',
+  '#construction','.build-method','#units','#input-batches','.protocol','.batch-figure','.batch-reader',
+  '#scoring','.evaluations','.acceptance','#findings','.gap-chart','#project-results','.threshold-map',
+  '#quality-cost','.insights','#harness','.tool-chart','#reliability','.validation','#cases','.explorer',
+  '.case-scores','.case-note','.story-grid','#audit-evidence','.audit-preview','#recovery','.recovery-path',
+  '#stability','#resources','.open-projects','.links-grid'];
 const watched=['board-project','board-quality','agent-a','agent-b','point-select','case-project','case-system','trace-with','stage-range'];
 function captureLanguage(){
   const top=$('.topbar').getBoundingClientRect().bottom+24;
@@ -16,7 +21,7 @@ function captureLanguage(){
   return {
     timestamp:Date.now(),to:targetPage.pathname,pos,
     depth:box?(top-box.top)/Math.max(1,box.height):0,atStart:scrollY<5,
-    board:{...state},plot:$('#means').hidden?'points':'means',
+    study:studyChoice(),board:{...state},plot:$('#means').hidden?'points':'means',
     paper:{...overviewSort},additional:{...additionalSort},evaluation:activeEval,
     values:Object.fromEntries(watched.map(id=>[id,id==='stage-range'?String(selectedStep):$('#'+id).value])),
     open:$$('main details.disclosure').map(item=>item.open),
@@ -32,7 +37,10 @@ function setLanguageLink(event){
   else url.searchParams.delete('set');
   if(activeEval==='additional'||overviewSort.by===defaultRank)url.searchParams.delete('rank');
   else url.searchParams.set('rank',rankNames[overviewSort.by]);
-  url.hash=section==='cases'?shareCase():section||'';
+  const topic=$('.topics a[aria-current="location"]')?.dataset.topic;
+  const atStart=['delegation','gap','trajectories'].includes(topic);
+  url.hash=topic&&!atStart&&$('#'+topic).getBoundingClientRect().top<260?topic:
+    (section==='cases'?shareCase():section||'');
   languageLink.href=url.href;
   if(event.type!=='click'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   try{sessionStorage.setItem(languageKey,JSON.stringify(captureLanguage()))}catch{}
@@ -49,6 +57,7 @@ function readLanguage(){
 function restoreLanguage(saved){
   const {board,values,players,open,plot,paper,additional,evaluation}=saved;
   switchEvaluation(evaluation);
+  restoreStudy(saved.study);
   if(paper&&Number.isInteger(paper.by)&&rankNames[paper.by]){
     overviewSort.by=paper.by;overviewSort.order=paper.order===1?1:-1
   }

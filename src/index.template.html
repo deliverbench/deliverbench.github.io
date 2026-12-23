@@ -167,14 +167,21 @@
 
         <section class="part" id="motivation" aria-labelledby="why-title">
           <div class="eyebrow">@@t:workflow@@</div>
-          <h2 id="why-title">@@t:workflowTitle@@</h2>
-          <p class="standfirst">@@t:workflowIntro@@</p>
-          <p class="prose">@@t:workflowDetail@@</p>
-          @@WORKBENCH@@
+          <h2 id="why-title">@@t:delegationTitle@@</h2>
+          <div id="delegation" class="study-start">
+            <p class="standfirst">@@t:delegationLead@@</p>
+            @@DELEGATION@@
+            <p class="prose">@@t:delegationEnd@@</p>
+          </div>
+          <div id="revision" class="study-block">
+            <h3>@@t:workflowTitle@@</h3>
+            <p class="prose">@@t:workflowIntro@@</p>
+            @@WORKBENCH@@
+            <p class="prose">@@t:workflowDetail@@</p>
+          </div>
         </section>
 
         <section class="part" id="benchmark" aria-labelledby="benchmark-title">
-          <span id="construction" class="old-anchor"></span>
           <div class="eyebrow">@@t:benchmark@@</div>
           <h2 id="benchmark-title">@@t:benchmarkTitle@@</h2>
           <p class="standfirst">@@t:benchmarkIntro@@</p>
@@ -184,7 +191,39 @@
             <div><dt>@@t:finalFiles@@</dt><dd>111</dd></div>
             <div><dt>@@t:uniqueCriteria@@</dt><dd>5,322</dd></div>
           </dl>
-          <div class="protocol" id="evaluation">
+          <div class="study-block" id="construction">
+            <h3>@@t:constructionTitle@@</h3>
+            <p class="prose">@@t:constructionIntro@@</p>
+            <div class="build-method">
+              <ol class="build-steps">
+                <li><h4>@@t:buildCollect@@</h4><p>@@t:buildCollectText@@</p></li>
+                <li><h4>@@t:buildTimeline@@</h4><p>@@t:buildTimelineText@@</p></li>
+                <li><h4>@@t:buildLinks@@</h4><p>@@t:buildLinksText@@</p></li>
+                <li><h4>@@t:buildRules@@</h4><p>@@t:buildRulesText@@</p></li>
+                <li><h4>@@t:buildReview@@</h4><p>@@t:buildReviewText@@</p></li>
+              </ol>
+              <figure id="units" class="unit-figure">
+                <figcaption><span>@@t:unitExample@@</span><b>@@t:unitTitle@@</b></figcaption>
+                <div class="unit-source">
+                  <div class="file-hdr">@@i:sheet@@ @@t:unitSheet@@</div>
+                  <div class="unit-line"><span>@@t:unitAmount@@</span><b>4,800</b>
+                    <span id="source-unit"><span class="unknown">@@t:unitUnknown@@</span><span class="known">@@t:unitSource@@</span></span></div>
+                </div>
+                <span class="unit-join" aria-hidden="true">@@i:down@@</span>
+                <div class="unit-dest"><div class="file-hdr">@@i:paper@@ @@t:unitReport@@</div>
+                  <div class="unit-line"><span>@@t:unitAmount@@</span><b>@@t:unitMemo@@</b></div></div>
+                <p id="unit-result" aria-live="polite"><span class="unknown">@@t:unitBefore@@</span><span class="known">@@t:unitAfter@@</span></p>
+                <button id="unit-toggle" class="bordered js-required" aria-controls="source-unit unit-result">
+                  <span class="unknown">@@t:unitReveal@@</span><span class="known">@@t:unitReset@@</span> @@i:repeat@@
+                </button>
+                <noscript><p>@@t:unitAfter@@</p></noscript>
+              </figure>
+            </div>
+          </div>
+          <div class="study-block" id="input-batches">
+            <h3>@@t:profileTitle@@</h3>
+            <p class="prose">@@t:profileIntro@@</p>
+            <div class="protocol" id="evaluation">
             <div class="flow">
               <div><span>@@i:paper@@</span><div><h3>@@t:objective@@</h3><p>@@t:objectiveText@@</p></div></div>
               <div><span>@@i:layers@@</span><div><h3>@@t:inputs@@</h3><p>@@t:inputsText@@</p></div></div>
@@ -197,7 +236,12 @@
               <p class="note">@@t:inputLegend@@</p>
             </figure>
           </div>
-          <div class="minor-title">@@t:twoEvaluations@@</div>
+            @@RELEASES@@
+            <p class="prose">@@t:profileCompare@@</p>
+            <p class="prose">@@t:feedbackLine@@</p>
+          </div>
+          <div class="study-block" id="scoring">
+          <h3>@@t:twoEvaluations@@</h3>
           <div class="evaluations">
             <article>
               <span class="card-head">@@i:clock@@ @@t:processScore@@</span>
@@ -210,27 +254,30 @@
               <p>@@t:finalText@@</p>
             </article>
           </div>
-          <details class="disclosure">
-            <summary>@@t:reconstruct@@ @@i:chev@@</summary>
-            <div><p>@@t:expertSources@@</p>
-            <p>@@t:expertChecks@@</p></div>
-          </details>
+          <p class="prose">@@t:rubricContext@@</p>
+          <h3 class="study-minor">@@t:rubricTitle@@</h3>
+          <p class="prose">@@t:rubricLead@@</p>
+          <figure class="acceptance">
+            <figcaption><b>@@t:rubricCaption@@</b><span>@@t:rubricLabel@@</span></figcaption>
+            <div class="target-strip" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="target-list">
+              <div><h4><i></i>@@t:rubricFile@@ <b>1,155</b></h4><p>@@t:rubricFileText@@</p></div>
+              <div><h4><i></i>@@t:rubricCross@@ <b>296</b></h4><p>@@t:rubricCrossText@@</p></div>
+              <div><h4><i></i>@@t:rubricWhole@@ <b>157</b></h4><p>@@t:rubricWholeText@@</p></div>
+            </div>
+          </figure>
           <details class="disclosure">
             <summary>@@t:scoring@@ @@i:chev@@</summary>
             <div><p>@@t:criteriaCounts@@</p>
             <p>@@t:gatesText@@</p></div>
           </details>
-          <details class="disclosure">
-            <summary>@@t:validation@@ @@i:chev@@</summary>
-            <div><p>@@t:expertValidation@@</p>
-            <p>@@t:scopeText@@</p></div>
-          </details>
+          </div>
         </section>
 
         <section class="part" id="findings" aria-labelledby="findings-title">
           <div class="eyebrow">@@t:findings@@</div>
           <h2 id="findings-title">@@t:findingsTitle@@</h2>
-          <p class="standfirst">@@t:gapIntro@@</p>
+          <p class="standfirst" id="gap">@@t:gapIntro@@</p>
           <p class="prose">@@t:leaders@@</p>
           <figure class="gap-chart">
             <div class="chart-head">
@@ -257,6 +304,15 @@
             </div>
             <figcaption>@@t:scatterCaption@@</figcaption>
           </figure>
+          <div class="study-block" id="project-results">
+            <h3>@@t:passTitle@@</h3>
+            <p class="prose">@@t:passLede@@</p>
+            @@THRESHOLD@@
+            <p class="prose">@@t:passExplain@@</p>
+          </div>
+          <div class="study-block" id="quality-cost">
+            <h3>@@t:qualityTitle@@</h3>
+            <p class="prose">@@t:qualityBridge@@</p>
           <div class="insights">
             <article>
               <h3>@@t:usabilityTitle@@</h3>
@@ -271,6 +327,25 @@
               <p class="note">@@t:costNote@@</p>
             </article>
           </div>
+          </div>
+          <div class="study-block" id="harness">
+            <h3>@@t:harnessTitle@@</h3>
+            <p class="prose">@@t:harnessIntro@@</p>
+            @@HARNESSES@@
+          </div>
+          <div class="study-block" id="reliability">
+            <h3>@@t:validationTitle@@</h3>
+            <p class="prose">@@t:validationLead@@</p>
+            <div class="validation">
+              <article><div><b>93.81%</b><span>@@t:expertLabel@@</span></div>
+                <div><h4>@@t:expertHeading@@</h4><p>@@t:expertNote@@</p></div></article>
+              <article><div><b>92.67%</b><span>@@t:judgeLabel@@</span></div>
+                <div><h4>@@t:judgeHeading@@</h4><p>@@t:judgeNote@@</p></div></article>
+              <article><div><b>63</b><span>@@t:rerunLabel@@</span></div>
+                <div><h4>@@t:rerunHeading@@</h4><p>@@t:rerunNote@@</p></div></article>
+            </div>
+            <p class="prose">@@t:limits@@</p>
+          </div>
         </section>
 
         <section class="part" id="cases" aria-labelledby="case-title">
@@ -278,7 +353,7 @@
           <div class="eyebrow">@@t:cases@@</div>
           <h2 id="case-title">@@t:caseTitle@@</h2>
           <p class="standfirst">@@t:caseIntro@@</p>
-          <div class="explorer js-required">
+          <div class="explorer js-required" id="trajectories">
             <div class="explorer-lead">
               <div class="explorer-controls">
                 <label>@@t:project@@ <select id="case-project">@@PROJECTS@@</select></label>
@@ -319,12 +394,49 @@
             <button data-case="P05" data-system="1"><span>@@t:finance@@</span><b>@@t:financeTeaser@@</b><small>Claude Opus 5 @@i:arrow@@</small></button>
             <button data-case="P11" data-system="6"><span>@@t:operations@@</span><b>@@t:dataTeaser@@</b><small>Gemini 3.8 Flash @@i:arrow@@</small></button>
           </div>
+          <div class="study-block" id="audit-evidence">
+            <h3>@@t:auditHeading@@</h3>
+            <p class="prose">@@t:auditOpening@@</p>
+            <figure class="file-finding">
+              <div class="audit-preview">
+                <span>@@t:auditQuestion@@</span>
+                <div class="audit-papers">
+                  <div><h4>@@i:paper@@ @@t:auditReport@@</h4><span><mark>@@t:auditFinding@@</mark></span></div>
+                  <div><h4>@@i:sheet@@ @@t:auditIssues@@</h4><span><mark>@@t:auditRecorded@@</mark></span></div>
+                  <div><h4>@@i:table@@ @@t:auditWork@@</h4><span><mark>@@t:auditConflict@@</mark></span></div>
+                </div>
+              </div>
+              <figcaption class="note">@@t:auditCaption@@</figcaption>
+            </figure>
+            <p class="prose">@@t:auditEnd@@</p>
+            <a class="inline-link js-required" href="#cases?project=P03&amp;agent=gpt">@@t:auditAction@@ @@i:arrow@@</a>
+          </div>
+          <div class="study-block" id="recovery">
+            <h3>@@t:repairHeading@@</h3>
+            <p class="prose">@@t:repairIntro@@</p>
+            <figure class="file-finding">
+              <ol class="recovery-path">
+                <li><div><span>T02</span> <b>0<span>/100</span></b></div><h4>@@t:repairMissing@@</h4><p>@@t:repairMissingText@@</p></li>
+                <li><div><span>T03</span> <b>90<span>/100</span></b></div><h4>@@t:repairRebuild@@</h4><p>@@t:repairRebuildText@@</p></li>
+                <li><div><span>@@t:finalScore@@</span> <b>84.15<span>/100</span></b></div><h4>@@t:repairFinal@@</h4><p>@@t:repairFinalText@@</p></li>
+              </ol>
+              <figcaption class="note">@@t:repairCaption@@</figcaption>
+            </figure>
+            <a class="inline-link js-required" href="#cases?project=P05&amp;agent=claude&amp;step=2">@@t:repairAction@@ @@i:arrow@@</a>
+          </div>
+          <div class="study-block" id="stability">
+            <h3>@@t:stabilityHeading@@</h3>
+            <p class="prose">@@t:stabilityIntro@@</p>
+            @@STABILITY@@
+            <a class="inline-link js-required" href="#cases?project=P11&amp;agent=gemini&amp;compare=claude&amp;step=9">@@t:stabilityAction@@ @@i:arrow@@</a>
+          </div>
         </section>
 
         <section class="part" id="resources" aria-labelledby="resources-title">
           <div class="eyebrow">@@t:resources@@</div>
           <h2 id="resources-title">@@t:resourceTitle@@</h2>
           <p class="standfirst">@@t:releaseText@@</p>
+          @@OPENPROJECTS@@
           <div class="links-grid">
             <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.03412">@@i:paper@@ <b>@@t:paper@@</b> <span>@@t:arxiv@@</span> @@i:out@@</a>
             <a target="_blank" rel="noopener noreferrer" href="https://github.com/theseus-labs-rsi/deliverbench">@@i:code@@ <b>@@t:code@@</b> <span>@@t:quickStart@@</span> @@i:out@@</a>

@@ -42,11 +42,20 @@ The [additional evaluation](https://deliverbench.github.io/?set=additional#leade
 
 For a new evaluation, update the data, figures, in-page interpretations, thresholds, cross-checks and film together. Build and verify again. A project or system added to the data will also require updating the fixed coverage checks.
 
+## Reading the project evidence
+
+[Delegation](https://deliverbench.github.io/#motivation) and [expert reconstruction](https://deliverbench.github.io/#construction) explain the project setup. The document illustrations are schematic. The budget and unit example demonstrates a check across two files. The audit summaries paraphrase findings in P03.
+
+- [Input timing](https://deliverbench.github.io/#input-batches) uses the project-relative release counts from Figure 4c. In each array in `data/study.json`, the first value counts files at setup. Each subsequent entry counts one later batch. These counts describe configured inputs, including materials available on request.
+- [Project outcomes](https://deliverbench.github.io/#project-results) use the same 77 final scores as the main table. Cells link to the corresponding case. The [harness comparison](https://deliverbench.github.io/#harness) covers three shared projects only. Its mean and project tables come from the model–harness comparison in the experimental appendix. Columns store Codex, Claude Code, and a native harness where reported. The renderer checks the shared entries against the main table and allows for independent rounding of reported means.
+- [Reliability](https://deliverbench.github.io/#reliability) separates expert review, a second judge on fixed submissions and independent reruns. These analyses cover different subsets of projects.
+- [File recovery](https://deliverbench.github.io/#recovery) uses two preserved P05 checkpoints and the final package. [Stability](https://deliverbench.github.io/#stability) draws each bar directly from the P11 checkpoint record. A case link can pin a checkpoint, for example [P11 at T09](https://deliverbench.github.io/#cases?project=P11&agent=gemini&compare=claude&step=9). Each language keeps the selected batch profile, harness view, highlighted system and checkpoint during a language switch.
+
 ## Source map
 
 - `src/index.template.html` contains the page structure and copy references. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
-- `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
-- `src/app.js`, `leaderboard.js`, `evaluations.js`, `motion.js`, `findings.js`, `cases.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
+- `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `scripts/study.py` builds the paper figures and checks their data. `src/delegation.html` contains the inline SVG illustrations. `src/study.css` styles the explanations and charts. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
+- `src/app.js`, `leaderboard.js`, `evaluations.js`, `motion.js`, `findings.js`, `cases.js`, `study.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
 - `site.json` sets the public base URL for the canonical link, social image and sitemap. Local page resources use relative paths.
 - `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. The model marks come from the earlier project site. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
 - `studio/` contains the film timeline, soundtrack source and share-image layout. The rendered MP4 ships with the project. The website builds without rendering any media.
@@ -62,7 +71,7 @@ BASE=http://127.0.0.1:8768/ npm test
 WK=1 BASE=http://127.0.0.1:8768/ npm test
 ~~~
 
-Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs` and `node tests/language.mjs` without `BASE` for offline checks. Tests include both languages at viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
+Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs`, `node tests/language.mjs`, `node tests/additional.mjs` and `node tests/study.mjs` without `BASE` for offline checks. Tests include both languages at viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
 
 ## Media production
 

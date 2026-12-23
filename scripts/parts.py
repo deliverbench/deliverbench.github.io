@@ -56,11 +56,27 @@ def icon(key):
     return f'<svg class="i i-{key}" aria-hidden="true" focusable="false"><use href="#ico-{key}"/></svg>'
 
 
+SUBNAV = {
+    "motivation": [("delegation", "Delegation"), ("revision", "Revision")],
+    "benchmark": [("construction", "Build"), ("input-batches", "Inputs"), ("scoring", "Score")],
+    "findings": [("gap", "Gap"), ("project-results", "Map"), ("quality-cost", "Uses"),
+                 ("harness", "Tools"), ("reliability", "Validity")],
+    "cases": [("trajectories", "Trace"), ("audit-evidence", "Auditing"),
+              ("recovery", "Repair"), ("stability", "Stability")],
+}
+
+
 def nav(rail=False):
-    return "\n".join(
-        f'<a href="#{key}" data-link="{key}">' + (f'<span>{i:02d}</span>' if rail else "") + label + '</a>'
-        for i, (key, label) in enumerate(NAV.items(), 1)
-    )
+    entries = []
+    for i, (key, label) in enumerate(NAV.items(), 1):
+        number = f"<span>{i:02d}</span>" if rail else ""
+        entries.append(f'<a href="#{key}" data-link="{key}">{number}{label}</a>')
+        if rail and key in SUBNAV:
+            targets = "".join(
+                f'<a data-topic="{anchor}" href="#{anchor}">@@t:rail{name}@@</a>'
+                for anchor, name in SUBNAV[key])
+            entries.append(f'<div class="topics" data-section="{key}">{targets}</div>')
+    return "\n".join(entries)
 
 
 def system_name(s):

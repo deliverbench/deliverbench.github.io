@@ -60,7 +60,35 @@ if(location.protocol==='file:'){
   script.src='data/downloads.js';
   document.head.append(script)
 }
+// Reuse the desktop topics as an accordion in the compact navigation.
+const mobileTopics=[];
+function expandTopic(chosen){
+  mobileTopics.forEach(({toggle,panel})=>{
+    panel.hidden=toggle!==chosen;
+    toggle.setAttribute('aria-expanded',String(toggle===chosen))
+  })
+}
+for(const group of $$('.rail .topics')){
+  const link=$('[data-link="'+group.dataset.section+'"]',navBar);
+  const toggle=document.createElement('button'),panel=document.createElement('div');
+  panel.id='nav-'+group.dataset.section;
+  panel.className='mobile-topics';panel.hidden=true;
+  toggle.className='topic-toggle';toggle.innerHTML=icon('chev');
+  toggle.setAttribute('aria-label',tr(link.textContent+' topics',link.textContent+'小节'));
+  toggle.setAttribute('aria-controls',panel.id);
+  toggle.setAttribute('aria-expanded','false');
+  for(const a of $$('a',group)){
+    const item=document.createElement('a');
+    item.href=a.getAttribute('href');item.textContent=a.textContent;
+    panel.append(item)
+  }
+  link.after(toggle,panel);
+  mobileTopics.push({toggle,panel});
+  toggle.addEventListener('click',()=>expandTopic(panel.hidden?toggle:null))
+}
 function menu(open) {
+  if(open)navBar.scrollTop=0;
+  else expandTopic(null);
   navButton.setAttribute('aria-expanded',String(open));
   navButton.setAttribute('aria-label',open?tr('Close menu','关闭菜单'):tr('Open menu','打开菜单'));
   navButton.innerHTML=icon(open?'close':'menu');
@@ -75,7 +103,8 @@ document.addEventListener('focusin',event=>{
   if(navBar.classList.contains('visible')&&!navBar.contains(event.target)&&event.target!==navButton)menu(false);
 });
 document.addEventListener('click',e=>{
-  if(navBar.classList.contains('visible')&&!e.composedPath().includes(navButton))menu(false);
+  if(navBar.classList.contains('visible')&&!e.composedPath().includes(navButton)
+      &&(!navBar.contains(e.target)||e.target.closest('a')))menu(false);
   const csv=$('.downloads');
   if(csv.open&&(!csv.contains(e.target)||e.target.closest('a')))csv.open=false;
 });
@@ -86,6 +115,20 @@ document.addEventListener('keydown',e=>{
   if(csv.open){csv.open=false;$('summary',csv).focus()}
 });
 const sections=$$('.part'), links=$$('[data-link]'), progress=$('#reading-progress');
+const topicGroups=$$('.topics').map(group=>({
+  section:group.dataset.section,
+  links:$$('a',group).map(a=>({a,section:document.getElementById(a.dataset.topic)}))
+}));
+function updateTopics(id){
+  for(const group of topicGroups) {
+    let active;
+    if(id===group.section)active=group.links.filter(t=>t.section.getBoundingClientRect().top<Math.min(innerHeight*.37,275)).pop()||group.links[0];
+    group.links.forEach(t=>{
+      if(t===active)t.a.setAttribute('aria-current','location');
+      else t.a.removeAttribute('aria-current')
+    })
+  }
+}
 let pending=false;
 function updatePosition() {
   pending=false;
@@ -97,6 +140,7 @@ function updatePosition() {
     if(a.dataset.link===id)a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current')
   });
+  updateTopics(id);
   progress.style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,height))+')'
 }
 function schedulePosition() {

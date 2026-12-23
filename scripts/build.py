@@ -8,14 +8,15 @@ from statistics import mean
 
 import parts
 import language
+import study
 from records import ROOT, PROJECTS, SYSTEMS, RESULTS, DATA, URL, BIB, export_csv, validate
 
 SRC = ROOT / "src"
 OUT = ROOT / "dist"
 FILM = json.loads((DATA / "film.json").read_text(encoding="utf-8"))
 BUNDLES = {
-    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "evaluations.css"],
-    "app.js": ["app.js", "leaderboard.js", "evaluations.js", "motion.js", "findings.js", "cases.js", "language.js"],
+    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "evaluations.css", "study.css"],
+    "app.js": ["app.js", "leaderboard.js", "evaluations.js", "motion.js", "findings.js", "cases.js", "study.js", "language.js"],
 }
 
 
@@ -71,6 +72,10 @@ def render_html(zh=False):
         "SPRITE": parts.svg_sprite(), "NAV": parts.nav(), "RAIL": parts.nav(True),
         "HERO": parts.hero(), "URL": URL, "ROWS": parts.rows(), "WORKBENCH": parts.workbench(),
         "ADDITIONAL": parts.additional_rows(zh),
+        "DELEGATION": (SRC / "delegation.html").read_text(encoding="utf-8"),
+        "RELEASES": study.release_map(projects, zh), "THRESHOLD": study.threshold_map(projects, zh),
+        "STABILITY": study.stability(zh),
+        "HARNESSES": study.harness_chart(), "OPENPROJECTS": study.open_projects(projects),
         "PROJECTS": parts.project_options(projects), "SYSTEMS": parts.system_options(),
         "PAIRS": ''.join(f'<option value="{p["id"]}-{j}">{p["id"]} · {escape(s["name"])}</option>'
                          for p in PROJECTS for j,s in enumerate(SYSTEMS)),
@@ -89,6 +94,7 @@ def render_html(zh=False):
 
 def build():
     validate()
+    study.validate()
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()

@@ -80,6 +80,17 @@ try{
           if(el.scrollWidth>el.clientWidth+1)errs.add('metric overflow '+k+' '+el.className)
         }
       }
+      for(const name of ['.division','.build-method','#units','.batch-layout','.batch-reader','.target-list','.threshold-map','.matrix-row.is-picked','.tool-switch','.tool-view:not([hidden]) table','.validation','.audit-papers','.recovery-path','.stability-plot','.stability-row','.open-projects'])check(name);
+      for(const el of document.querySelectorAll('.tool-switch button,.tool-view td,.tool-view th,.outcome-cell,.build-steps li,.batch-list button,.input-profile h4,.open-projects strong')){
+        if(el.offsetWidth&&el.scrollWidth>el.clientWidth+2)errs.add('reading overflow '+el.tagName+' '+el.textContent.trim().slice(0,32))
+      }
+      const finalLabel=$('.stability-row small');
+      if(finalLabel.offsetHeight>parseFloat(getComputedStyle(finalLabel).lineHeight)+2)errs.add('wrapped final label')
+      const bars=$('.stability-bars').querySelectorAll('b')
+      for(let i=0;i<bars.length-1;i++){
+        const x=bars[i].getBoundingClientRect(),y=bars[i+1].getBoundingClientRect()
+        if(x.right>y.left+1&&Math.min(x.bottom,y.bottom)>Math.max(x.top,y.top)+1)errs.add('overlap in checkpoint chart')
+      }
       $('#compare').click();
       const modal=$('#versus');
       if(modal.scrollWidth>modal.clientWidth+1)errs.add('comparison too wide');

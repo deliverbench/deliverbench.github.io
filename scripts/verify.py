@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from records import SYSTEMS, SCORES, PROJECTS, RESULTS, ADDITIONAL, additional_name, validate
 from build import OUT, FILM, render_html
 import language
+import study
 
 
 class Site(HTMLParser):
@@ -31,7 +32,7 @@ class Site(HTMLParser):
         for name in ("href", "src", "poster"):
             if a.get(name):
                 self.links.append(a[name])
-        for name in ("aria-controls", "aria-labelledby", "for"):
+        for name in ("aria-controls", "aria-labelledby", "aria-describedby", "for"):
             self.refs += a.get(name, "").split()
         if tag == "img":
             assert all(k in a for k in ("alt","width","height"))
@@ -152,6 +153,18 @@ def check_page(zh):
     assert html.count('data-link="motivation"')==2
     assert language.COPY["workflow"][int(zh)] in html
     assert 'class="edition"' not in html
+    assert html.count('data-topic=') == 14
+    assert html.count('data-batch=') == len(PROJECTS)
+    assert html.count('class="outcome-cell') == len(PROJECTS)*len(SYSTEMS)
+    assert html.count('class="outcome-cell passed"') == sum(s["projectsPassed"] for s in SYSTEMS)
+    assert html.count('class="tool-view"') == 4
+    assert all(x in html for x in ('1,155','1,608','3,327','93.81%','92.67%','15,363','14.93'))
+    description = language.COPY['stabilityIntro'][int(zh)]
+    assert description in html
+    assert all(x in description for x in ('T02','T09','T10','62 ','24.29','82.20'))
+    assert html.count('class="stability-bars"') == 2
+    assert html.count('data-harness=') == len(study.VIEWS)
+    assert all(x not in (OUT/'app.js').read_text() for x in ('100 at T02 and T10','T02 和 T10 都拿到 100'))
     for asset in ('app.js','styles.css'):
         digest=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
         assert f'{asset}?v={digest}' in html
@@ -181,6 +194,7 @@ def check_page(zh):
 
 def main():
     validate()
+    study.validate()
     check_csv()
     for zh in (False, True):
         check_page(zh)

@@ -106,7 +106,7 @@ function readout(p,s,v,process,final) {
   if(p.id==='P05'&&s.id==='claude')
     return [tr('A repair that made later analysis possible','补回遗漏的工作簿，继续追踪交易'),tr('At T02 the agent omits the reconciliation workbook and scores zero. At T03 it rebuilds the workbook from retained parsing results, restoring 3,327 transaction rows for later analysis. The original zero remains on record. The final package scores 84.15.','在 T02，智能体漏交了对账工作簿，得分为零。到了 T03，它利用保留的解析结果重建工作簿，恢复了 3,327 行交易记录，后续分析得以继续。T02 的零分仍然保留，最终交付得分为 84.15 分。')];
   if(p.id==='P11'&&s.id==='gemini')
-    return [tr('A high checkpoint can hide an unstable trajectory','单次高分掩盖了过程波动'),tr('The agent reaches 100 at T02 and T10, but drops to 12 at T09. The final package scores 24.29. On the same project, Claude Opus 5 stays between 82 and 100 at every checkpoint.','智能体在 T02 和 T10 都拿到 100 分，在 T09 却只有 12 分，最终交付得分为 24.29 分。在同一项目中，Claude Opus 5 每个检查点的得分都在 82 至 100 分之间。')];
+    return [tr('A high checkpoint can hide an unstable trajectory','单次高分掩盖了过程波动'),tr('The agent scores 100 at T02, drops to 12 at T09 and recovers to 62 at T10. The final package scores 24.29. On the same project, Claude Opus 5 stays between 82 and 100 at every checkpoint.','智能体在 T02 得到 100 分，T09 降至 12 分，T10 回升至 62 分，最终交付得分为 24.29 分。在同一项目中，Claude Opus 5 每个检查点的得分都在 82 至 100 分之间。')];
   if(p.id==='P11'&&s.id==='claude')
     return [tr('Sustained quality through delivery','稳定的表现一直延续到交付'),tr('All 15 checkpoints score at least 82. The final package receives 82.20 in its separate evaluation.','15 个检查点的得分均不低于 82 分。整套交付文件经独立评估，获得 82.20 分。')];
   if(p.id==='P01'&&s.id==='gpt')
@@ -159,6 +159,7 @@ function shareCase(){
   let hash=caseHash();
   if(compareSelect.value!=='')hash+='&compare='+agents[+compareSelect.value].id;
   else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gemini')hash+='&compare=none';
+  if(selectedStep!==stepValues.length)hash+='&step='+selectedStep;
   return hash
 }
 $('#copy-case').addEventListener('click',()=>{
@@ -176,7 +177,11 @@ function followCase(){
     if((other>=0&&other!==k)||params.get('compare')==='none'){
       compareSelect.value=other<0?'':String(other);updateComparison();makeTrace();setCheckpoint(+stageRange.value)
     }
-    requestAnimationFrame(()=>scrollToEl($('#cases')))
+    const step=Number(params.get('step'));
+    const pinned=Number.isInteger(step)&&step>=1&&step<=stepValues.length;
+    if(pinned)setCheckpoint(step);
+    requestAnimationFrame(()=>scrollToEl($(pinned?'.case-scores':'#cases')));
+    return pinned
   }
 }
 document.addEventListener('click',event=>{
@@ -184,8 +189,8 @@ document.addEventListener('click',event=>{
   if(!a||event.button!==0||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
   event.preventDefault();
   if(a.hash!==location.hash)history.pushState(null,'',a.hash);
-  followCase();
-  caseSelect.focus({preventScroll:true});
+  const pinned=followCase();
+  (pinned?stageRange:caseSelect).focus({preventScroll:true});
 });
 chooseCase('P01',0);
 window.addEventListener('hashchange',followCase);
