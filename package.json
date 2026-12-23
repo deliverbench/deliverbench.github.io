@@ -5,7 +5,7 @@
   "description": "Optional local test and film production tools",
   "scripts": {
     "preview": "node scripts/preview.mjs",
-    "test": "node tests/layout.mjs && node tests/interactions.mjs",
+    "test": "node tests/layout.mjs && node tests/interactions.mjs && node tests/language.mjs",
     "social": "node studio/share.mjs"
   },
   "devDependencies": {

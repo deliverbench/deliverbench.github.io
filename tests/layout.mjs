@@ -9,14 +9,16 @@ const isWK=process.env.WK==='1',tag=isWK?'webkit':'edge';
 const b=await (isWK?webkit.launch({headless:true}):openChromium());
 const base=process.env.BASE||pathToFileURL(resolve('dist/index.html')).toString();
 const sizes=[320,340,350,351,360,375,380,381,390,414,430,480,510,511,540,600,640,641,660,700,720,768,810,811,820,834,900,960,961,1024,1050,1051,1161,1180,1200,1280,1366,1440,1536,1800,1920,2560];
-const issues=[];
+
 try{
+ for (const locale of ['en','zh']){
+  const issues=[];
   const p=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>issues.push(['page error',e.message]));
   p.on('console',x=>{if(x.type()==='error')issues.push(['console',x.text().slice(0,160)])});
-  await p.goto(base);await p.evaluate(()=>document.fonts.ready);
+  await p.goto(locale==='en'?base:new URL('zh.html',base).href);await p.evaluate(()=>document.fonts.ready);
   const info=await p.evaluate(()=>Array.from(document.fonts).map(f=>[f.family,f.status]));
-  console.log(tag,info);
+  console.log(tag,locale,info);
   for(const width of sizes){
     await p.setViewportSize({width,height:920});
     await p.evaluate(async()=>{
@@ -38,8 +40,12 @@ try{
           errs.add('overlap '+s+' '+t)
         }
       };
-      for(const s of ['h1','.hero-actions','.chapters','.section-head','.steps','.quality-chart','.costs','.explorer-controls','.reading','.data-bar','.links-grid','.paper-top','.mini-film','.wordmark','.topnav','.intro p','.intro h2','.memo','.workbook','.slides','.memo .toolbar','.workbook .toolbar','.slides .toolbar','.steps button','.score-panel','.tabs','.compact-metrics','.header','.briefs','.main'])check(s);
+      for(const s of ['h1','.language','.mast','.intro h2','.hero-label','.hero-actions','.chapters','.section-head','.steps','.quality-chart','.costs','.explorer-controls','.reading','.data-bar','.links-grid','.paper-top','.mini-film','.wordmark','.topnav','.intro p','.intro h2','.memo','.workbook','.slides','.memo .toolbar','.workbook .toolbar','.slides .toolbar','.steps button','.score-panel','.tabs','.compact-metrics','.header','.briefs','.main'])check(s);
       overlap('.mast .wordmark','.paper-top');
+      overlap('.mast .wordmark','.language');
+      if(innerWidth>1050){
+        overlap('.topnav','.language');overlap('.mast .wordmark','.topnav')
+      }
       overlap('.intro h1','.filmstrip');
       overlap('.primary','.watch');
       overlap('.client','.artifacts');
@@ -57,7 +63,7 @@ try{
         ['.opts','.data-bar','.stacked-head','.compact-metrics'].forEach(check);
       }
       $('[data-tab="overview"]').click();
-      for(let k of [1,2,3,0]){
+      for(let k of [0,2,3,1]){
         if(k<=1)$('[data-rank="'+k+'"]').click();
         else{
           $('#other-rank').value=String(k);
@@ -88,9 +94,11 @@ try{
     const x=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
     return x.violations.map(v=>[v.id,v.nodes.map(it=>[it.target.join(' '),it.failureSummary.slice(0,240)])])
   })
-  const report={engine:tag,fonts:info,sizes,issues,violations}
-  fs.writeFileSync('qa/layout-'+tag+'.json',JSON.stringify(report,null,2))
+  const report={engine:tag,locale,fonts:info,sizes,issues,violations}
+  fs.writeFileSync('qa/layout-'+tag+'-'+locale+'.json',JSON.stringify(report,null,2))
   if(issues.length||violations.length)process.exitCode=1;
   console.log('issues',JSON.stringify(issues).slice(0,1400))
   console.log('violations',JSON.stringify(violations).slice(0,1250))
+  await p.close()
+ }
 }finally{await b.close()}

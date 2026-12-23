@@ -1,20 +1,25 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="@@LANG@@" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DeliverBench — Evaluating AI agents on professional project delivery</title>
-  <meta name="description" content="Can AI agents deliver an entire professional project? Explore the benchmark, compare seven agent systems and trace how work changes from the first brief to the final handoff.">
-  <link rel="canonical" href="@@URL@@">
+  <title>@@t:title@@</title>
+  <meta name="description" content="@@t:description@@">
+  <link rel="canonical" href="@@CANONICAL@@">
+  <link rel="alternate" hreflang="en" href="@@URL@@">
+  <link rel="alternate" hreflang="zh-CN" href="@@URL@@zh.html">
+  <link rel="alternate" hreflang="x-default" href="@@URL@@">
+  <meta property="og:locale" content="@@LOCALE@@">
+  <meta property="og:locale:alternate" content="@@OTHERLOCALE@@">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Humanlaya">
-  <meta property="og:title" content="DeliverBench — From brief to handoff">
-  <meta property="og:description" content="Evaluating AI agents on multi-stage professional projects across seven domains.">
-  <meta property="og:image" content="@@URL@@assets/social-preview.png">
-  <meta property="og:image:alt" content="DeliverBench and a miniature workspace with professionals in several disciplines">
+  <meta property="og:title" content="@@t:shareTitle@@">
+  <meta property="og:description" content="@@t:shareDescription@@">
+  <meta property="og:image" content="@@URL@@assets/social-preview@@SUFFIX@@.png">
+  <meta property="og:image:alt" content="@@t:shareImageAlt@@">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="@@URL@@">
+  <meta property="og:url" content="@@CANONICAL@@">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -25,14 +30,15 @@
 </head>
 <body id="top">
 @@SPRITE@@
-<a href="#main" class="skip">Skip to content</a>
+<a href="#main" class="skip">@@t:skip@@</a>
 <header class="topbar">
   <div class="wrap mast">
-    <a class="wordmark" href="https://humanlaya.com/" aria-label="Humanlaya home"><img width="2000" height="310" src="assets/humanlaya.svg" alt="Humanlaya"></a>
-    <nav class="topnav" id="topnav" aria-label="Main">@@NAV@@</nav>
+    <a class="wordmark" href="https://humanlaya.com/" aria-label="@@t:home@@"><img width="2000" height="310" src="assets/humanlaya.svg" alt="Humanlaya"></a>
+    <nav class="topnav" id="topnav" aria-label="@@t:mainNav@@">@@NAV@@</nav>
     <div class="mast-end">
-      <a class="bordered paper-top" href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv, opens in a new tab">Paper @@i:out@@</a>
-      <button class="menu icon-btn js-required" aria-expanded="false" aria-controls="topnav" aria-label="Open menu">@@i:menu@@</button>
+      <nav class="language" aria-label="@@t:language@@">@@LANGUAGE@@</nav>
+      <a class="bordered paper-top" href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer" aria-label="@@t:paperLabel@@">@@t:paper@@ @@i:out@@</a>
+      <button class="menu icon-btn js-required" aria-expanded="false" aria-controls="topnav" aria-label="@@t:openMenu@@">@@i:menu@@</button>
     </div>
   </div>
   <div id="reading-progress"></div>
@@ -41,13 +47,15 @@
   <section class="hero" aria-labelledby="title">
     <div class="wrap hero-content">
       <div class="intro">
-        <div class="hero-label"><strong>ICLR 2027</strong> Agent evaluation</div>
+        <div class="hero-label"><strong>ICLR 2027</strong>
+          <a class="hero-paper" href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer" aria-label="@@t:readLabel@@">@@t:read@@ @@i:out@@</a>
+        </div>
         <h1 id="title">Deliver<span>Bench</span></h1>
-        <h2>Can AI agents carry a professional project from brief to delivery?</h2>
-        <p>Across seven domains, agents must adapt to new evidence, revise their own work and deliver a set of files a client can use together.</p>
+        <h2>@@t:question@@</h2>
+        <p>@@t:heroSummary@@</p>
         <div class="hero-actions">
-          <a class="primary" href="#leaderboard">View leaderboard @@i:down@@</a>
-          <a href="assets/film/DeliverBench.mp4" class="watch" data-film><span>@@i:play@@</span> Watch the film <small>1:24</small></a>
+          <a class="primary" href="#leaderboard">@@t:seeBoard@@ @@i:down@@</a>
+          <a href="assets/film/DeliverBench@@SUFFIX@@.mp4" class="watch" data-film><span>@@i:play@@</span> @@t:watch@@ <small>1:24</small></a>
         </div>
       </div>
       @@HERO@@
@@ -56,250 +64,250 @@
   <div class="paper">
     <div class="wrap report">
       <aside><div class="rail">
-        <div>On this page</div>
-        <nav aria-label="On this page">@@RAIL@@</nav>
-        <a href="assets/film/DeliverBench.mp4" class="mini-film" data-film>@@i:play@@ Watch the film</a>
+        <div>@@t:contents@@</div>
+        <nav aria-label="@@t:contents@@">@@RAIL@@</nav>
+        <a href="assets/film/DeliverBench@@SUFFIX@@.mp4" class="mini-film" data-film>@@i:play@@ @@t:watch@@</a>
       </div></aside>
       <div class="reading">
         <section class="part" id="leaderboard" aria-labelledby="leader-title">
           <span class="old-anchor" id="results"></span>
           <div class="section-head">
-            <h2 id="leader-title">Leaderboard</h2>
-            <span class="scope">7 agent systems <i></i> 7 domains</span>
+            <h2 id="leader-title">@@t:leaderboard@@</h2>
+            <span class="scope">@@t:systemCount@@ <i></i> @@t:domainCount@@</span>
             <details class="downloads">
-              <summary class="bordered">@@i:download@@ <span>Download </span>CSV @@i:chev@@</summary>
+              <summary class="bordered">@@i:download@@ <span>@@t:download@@ </span>CSV @@i:chev@@</summary>
               <div class="download-list">
-                <a download href="data/leaderboard.csv">Leaderboard <span>7 systems</span></a>
-                <a download href="data/projects.csv">Project results <span>77 outcomes</span></a>
-                <a download href="data/checkpoints.csv">Checkpoints <span>1,050 scores</span></a>
+                <a download href="data/leaderboard@@CSV@@.csv">@@t:leaderboard@@ <span>@@t:systems@@</span></a>
+                <a download href="data/projects@@CSV@@.csv">@@t:projectResults@@ <span>@@t:outcomes@@</span></a>
+                <a download href="data/checkpoints@@CSV@@.csv">@@t:checkpoints@@ <span>@@t:scores@@</span></a>
               </div>
             </details>
           </div>
           <div class="data-bar js-required">
-            <div class="tabs" role="group" aria-label="Leaderboard view" id="views">
-              <button data-tab="overview" aria-pressed="true">Overview</button>
-              <button data-tab="project" aria-pressed="false">By project</button>
-              <button data-tab="quality" aria-pressed="false">Quality</button>
-              <button data-tab="resources" aria-pressed="false">Resources</button>
+            <div class="tabs" role="group" aria-label="@@t:viewLabel@@" id="views">
+              <button data-tab="overview" aria-pressed="true">@@t:overview@@</button>
+              <button data-tab="project" aria-pressed="false">@@t:byProject@@</button>
+              <button data-tab="quality" aria-pressed="false">@@t:quality@@</button>
+              <button data-tab="resources" aria-pressed="false">@@t:costTab@@</button>
             </div>
             <div class="data-actions">
-              <button class="link-btn" id="compare">@@i:compare@@ Compare agents</button>
-              <div class="twin" role="group" aria-label="Display">
-                <button aria-pressed="true" data-layout="table" aria-label="Table">@@i:table@@</button>
-                <button aria-pressed="false" data-layout="chart" aria-label="Bar chart">@@i:chart@@</button>
+              <button class="link-btn" id="compare">@@i:compare@@ @@t:compare@@</button>
+              <div class="twin" role="group" aria-label="@@t:displayLabel@@">
+                <button aria-pressed="true" data-layout="table" aria-label="@@t:table@@">@@i:table@@</button>
+                <button aria-pressed="false" data-layout="chart" aria-label="@@t:bars@@">@@i:chart@@</button>
               </div>
             </div>
           </div>
           <div class="opts js-required" hidden id="extra">
-            <div id="rank-options" role="group" aria-label="Rank agents by" hidden>
-              <span class="rank-label">Rank by</span>
+            <div id="rank-options" role="group" aria-label="@@t:rankLabel@@" hidden>
+              <span class="rank-label">@@t:rankBy@@</span>
               <div class="rank-switch">
-                <button data-rank="0" aria-pressed="true" aria-controls="board">Final score <span>/ 100</span></button>
-                <button data-rank="1" aria-pressed="false" aria-controls="board" aria-label="Project pass rate ≥ 75"><span class="project-word">Project </span>pass rate <span>≥ 75</span></button>
+                <button data-rank="0" aria-pressed="false" aria-controls="board" aria-label="@@t:projectRateLabel@@"><span class="project-word">@@t:projectPrefix@@</span>@@t:passRate@@ <span>≥ 75</span></button>
+                <button data-rank="1" aria-pressed="true" aria-controls="board">@@t:finalScore@@ <span>/ 100</span></button>
                 <label class="more-metrics">
-                  <span id="more-name" aria-hidden="true">More</span>@@i:chev@@
-                  <select id="other-rank" aria-label="More ranking metrics" aria-controls="board">
-                    <option value="" disabled>More metrics</option>
-                    <option value="2">Process score</option>
-                    <option value="3">Subtask pass rate ≥ 90</option>
+                  <span id="more-name" aria-hidden="true">@@t:more@@</span>@@i:chev@@
+                  <select id="other-rank" aria-label="@@t:otherMetricsLabel@@" aria-controls="board">
+                    <option value="" disabled>@@t:moreMetrics@@</option>
+                    <option value="2">@@t:subtaskLimit@@</option>
+                    <option value="3">@@t:processScore@@</option>
                   </select>
                 </label>
               </div>
             </div>
-            <label id="project-option" hidden>Project <select id="board-project">@@PROJECTS@@</select></label>
-            <label id="quality-option" hidden>Show <select id="board-quality"><option value="dimensions">Quality dimensions</option><option value="targets">Delivery targets</option></select></label>
-            <label id="metric-option" hidden>Sort by <select id="board-metric"></select></label>
+            <label id="project-option" hidden>@@t:project@@ <select id="board-project">@@PROJECTS@@</select></label>
+            <label id="quality-option" hidden>@@t:show@@ <select id="board-quality"><option value="dimensions">@@t:dimensions@@</option><option value="targets">@@t:targets@@</option></select></label>
+            <label id="metric-option" hidden>@@t:sortBy@@ <select id="board-metric"></select></label>
             <button class="bordered" id="direction" hidden></button>
           </div>
           <div class="board" id="board">
             <table class="scores">
-              <caption class="sr">Agent systems ordered by average final delivery score</caption>
-              <thead><tr><th scope="col">Rank</th><th scope="col">Agent system</th><th scope="col" class="ordered">Final score</th><th scope="col">Project pass rate <span class="threshold">≥ 75</span></th><th scope="col">Process score</th><th scope="col">Subtask pass rate <span class="threshold">≥ 90</span></th></tr></thead>
+              <caption class="sr">@@t:boardCaption@@</caption>
+              <thead><tr><th scope="col">@@t:rank@@</th><th scope="col">@@t:system@@</th><th scope="col">@@t:projectRate@@ <span class="threshold">≥ 75</span></th><th scope="col" class="ordered">@@t:finalScore@@</th><th scope="col">@@t:subtaskRate@@ <span class="threshold">≥ 90</span></th><th scope="col">@@t:processScore@@</th></tr></thead>
               <tbody>@@ROWS@@</tbody>
             </table>
           </div>
           <div class="sr" role="status" id="sort-status"></div>
           <p id="metric-hint" class="note" hidden></p>
           <details class="disclosure">
-            <summary>How to read these results @@i:chev@@</summary>
+            <summary>@@t:readScores@@ @@i:chev@@</summary>
             <div>
-              <p>Each row pairs a model with its execution harness. Both scores range from 0 to 100 and give each project equal weight.</p>
-              <p><strong>Final score</strong> measures the quality of the package submitted for handoff, including any acceptance gates. <strong>Process score</strong> averages checkpoint scores within each project, then averages across projects.</p>
-              <p><strong>Project pass rate</strong> is the share of 11 projects with a final score of at least 75. <strong>Subtask pass rate</strong> is the share of 150 checkpoint submissions scoring at least 90.</p>
-              <p>The two highest mean final scores differ by 1.42 points. The 95% confidence interval for that difference is −3.80 to 7.20 points, based on paired bootstrap samples of projects.</p>
+              <p>@@t:rowIntro@@</p>
+              <p>@@t:scoreDefinition@@</p>
+              <p>@@t:passDefinition@@</p>
+              <p>@@t:confidence@@</p>
             </div>
           </details>
         </section>
 
         <section class="part" id="motivation" aria-labelledby="why-title">
-          <div class="eyebrow">Project workflow</div>
-          <h2 id="why-title">When the brief changes, which files need revision?</h2>
-          <p class="standfirst">Professional projects connect many tasks to a single goal. A change in one assumption can affect several deliverables.</p>
-          <p class="prose">An analysis feeds into a report. A presentation draws on both. When new evidence changes the analysis, the agent must trace its effects across the files and revise each conclusion that depends on it. Even files that agree can share the same error.</p>
+          <div class="eyebrow">@@t:workflow@@</div>
+          <h2 id="why-title">@@t:workflowTitle@@</h2>
+          <p class="standfirst">@@t:workflowIntro@@</p>
+          <p class="prose">@@t:workflowDetail@@</p>
           @@WORKBENCH@@
         </section>
 
         <section class="part" id="benchmark" aria-labelledby="benchmark-title">
           <span id="construction" class="old-anchor"></span>
-          <div class="eyebrow">The benchmark</div>
-          <h2 id="benchmark-title">One project, one continuous workspace</h2>
-          <p class="standfirst">DeliverBench takes an entire professional project as the unit of evaluation. With domain experts, we reconstructed 11 projects from real records, drafts, client feedback and acceptance standards. The original work spanned weeks to months.</p>
+          <div class="eyebrow">@@t:benchmark@@</div>
+          <h2 id="benchmark-title">@@t:benchmarkTitle@@</h2>
+          <p class="standfirst">@@t:benchmarkIntro@@</p>
           <dl class="metrics">
-            <div><dt>Linked subtasks</dt><dd>150</dd></div>
-            <div><dt>Defined input files</dt><dd>669</dd></div>
-            <div><dt>Required final files</dt><dd>111</dd></div>
-            <div><dt>Unique criteria</dt><dd>5,322</dd></div>
+            <div><dt>@@t:linkedTasks@@</dt><dd>150</dd></div>
+            <div><dt>@@t:definedFiles@@</dt><dd>669</dd></div>
+            <div><dt>@@t:finalFiles@@</dt><dd>111</dd></div>
+            <div><dt>@@t:uniqueCriteria@@</dt><dd>5,322</dd></div>
           </dl>
           <div class="protocol" id="evaluation">
             <div class="flow">
-              <div><span>@@i:paper@@</span><div><h3>A shared objective</h3><p>Each project specifies the agent’s role, the client’s goal and what the recipient needs to review, use or continue the work.</p></div></div>
-              <div><span>@@i:layers@@</span><div><h3>New evidence over time</h3><p>Projects have 2 to 15 later releases. In three projects, a client or reviewer can also respond to the agent’s actual questions or submitted files.</p></div></div>
-              <div><span>@@i:workflow@@</span><div><h3>Earlier work stays in play</h3><p>The same agent reuses its own files. The runner never replaces them with reference answers. A mistake can spread, and a later repair can save the project.</p></div></div>
+              <div><span>@@i:paper@@</span><div><h3>@@t:objective@@</h3><p>@@t:objectiveText@@</p></div></div>
+              <div><span>@@i:layers@@</span><div><h3>@@t:inputs@@</h3><p>@@t:inputsText@@</p></div></div>
+              <div><span>@@i:workflow@@</span><div><h3>@@t:continuity@@</h3><p>@@t:continuityText@@</p></div></div>
             </div>
             <figure class="inputs">
-              <figcaption><b>When do inputs arrive?</b><p><strong>64.3%</strong> belong to later releases.</p></figcaption>
+              <figcaption><b>@@t:whenInputs@@</b><p>@@t:inputShare@@</p></figcaption>
               <div class="input-map" aria-hidden="true">@@INPUTS@@</div>
-              <div class="input-key"><span><i></i>239 at kickoff</span><span><i></i>430 later</span></div>
-              <p class="note">Each mark represents a defined file. Later releases include feedback and materials available on request.</p>
+              <div class="input-key"><span><i></i>@@t:atStart@@</span><span><i></i>@@t:later@@</span></div>
+              <p class="note">@@t:inputLegend@@</p>
             </figure>
           </div>
-          <div class="minor-title">Two independent evaluations</div>
+          <div class="minor-title">@@t:twoEvaluations@@</div>
           <div class="evaluations">
             <article>
-              <span class="card-head">@@i:clock@@ Process score</span>
-              <h3>How good was the work at each step?</h3>
-              <p>The runner saves a snapshot at every submission. Judges check the version available at that point against expert-reviewed criteria.</p>
+              <span class="card-head">@@i:clock@@ @@t:processScore@@</span>
+              <h3>@@t:processQuestion@@</h3>
+              <p>@@t:processText@@</p>
             </article>
             <article>
-              <span class="card-head">@@i:package@@ Final score</span>
-              <h3>Can the recipient use the package?</h3>
-              <p>Judges examine the files prepared for handoff. They check the evidence within each file, agreement across files and whether the package meets the client’s acceptance conditions.</p>
+              <span class="card-head">@@i:package@@ @@t:finalScore@@</span>
+              <h3>@@t:finalQuestion@@</h3>
+              <p>@@t:finalText@@</p>
             </article>
           </div>
           <details class="disclosure">
-            <summary>How experts reconstruct projects @@i:chev@@</summary>
-            <div><p>Thirteen domain experts supplied source materials and explained how the original work unfolded. Researchers map dependencies between files and decide when to release each input. The team distinguishes source records from reconstructed material and scenario assumptions.</p>
-            <p>Experts then review the tasks and rubrics for professional fidelity, sufficient evidence and alignment between instructions and scoring. Future inputs and evaluation references stay outside the agent’s current workspace.</p></div>
+            <summary>@@t:reconstruct@@ @@i:chev@@</summary>
+            <div><p>@@t:expertSources@@</p>
+            <p>@@t:expertChecks@@</p></div>
           </details>
           <details class="disclosure">
-            <summary>Scoring, rubric reuse and acceptance gates @@i:chev@@</summary>
-            <div><p>The inventory includes 4,520 checkpoint criteria and 1,608 final criteria. Of these, 806 apply at both stages, leaving 5,322 distinct criteria. The final evaluation covers 1,155 checks of individual artifacts, 296 checks across files and 157 package-level checks.</p>
-            <p>A model-based judge examines submitted evidence with extraction and integrity checks. The scoring code combines signed weights and normalizes against available positive credit. A fatal acceptance failure sets the final score to zero. The quality breakdowns show performance before these gates.</p></div>
+            <summary>@@t:scoring@@ @@i:chev@@</summary>
+            <div><p>@@t:criteriaCounts@@</p>
+            <p>@@t:gatesText@@</p></div>
           </details>
           <details class="disclosure">
-            <summary>Expert validation and scope @@i:chev@@</summary>
-            <div><p>Eight experts reviewed GPT-5.6 Sol with Codex on the strategy, forensic investigation and legal projects. Experts and the GPT-5.6 Luna evaluator agreed on 1,485 of 1,583 binary rubric decisions (93.81%, Cohen’s κ = 0.809). This check covers one agent system and three projects.</p>
-            <p>The benchmark models professional projects through scheduled inputs and bounded interactions. Live client communication and business decisions can be more open-ended.</p></div>
+            <summary>@@t:validation@@ @@i:chev@@</summary>
+            <div><p>@@t:expertValidation@@</p>
+            <p>@@t:scopeText@@</p></div>
           </details>
         </section>
 
         <section class="part" id="findings" aria-labelledby="findings-title">
-          <div class="eyebrow">Key findings</div>
-          <h2 id="findings-title">Every system scores lower at delivery</h2>
-          <p class="standfirst">Across seven systems, the final package scores <strong>11.86 points lower</strong> on average than the work submitted along the way. The gap ranges from 6.84 to 14.75 points.</p>
-          <p class="prose">GPT-5.6 Sol with Codex has the highest mean final score at <strong>64.96</strong>. Claude Opus 5 with Claude Code leads on both pass rates, passing <strong>36.4%</strong> of projects (4/11) and <strong>48.7%</strong> of subtasks (73/150).</p>
+          <div class="eyebrow">@@t:findings@@</div>
+          <h2 id="findings-title">@@t:findingsTitle@@</h2>
+          <p class="standfirst">@@t:gapIntro@@</p>
+          <p class="prose">@@t:leaders@@</p>
           <figure class="gap-chart">
             <div class="chart-head">
-              <h3>Process and final scores</h3>
-              <div class="tabs sub js-required" role="group" aria-label="View outcomes by">
-                <button data-plot="means" aria-pressed="true">System means</button>
-                <button data-plot="points" aria-pressed="false">Project outcomes</button>
+              <h3>@@t:meansTitle@@</h3>
+              <div class="tabs sub js-required" role="group" aria-label="@@t:outcomeLabel@@">
+                <button data-plot="means" aria-pressed="true">@@t:means@@</button>
+                <button data-plot="points" aria-pressed="false">@@t:pairs@@</button>
               </div>
             </div>
             <div id="means">
-              <div class="legend"><span><i></i>Process score</span><span><i></i>Final score</span><span class="right">Points out of 100</span></div>
+              <div class="legend"><span><i></i>@@t:processScore@@</span><span><i></i>@@t:finalScore@@</span><span class="right">@@t:points@@</span></div>
               <div class="means-plot">@@GAPS@@</div>
             </div>
             <div id="points" hidden>
               <div class="scatter-wrap">
                 <div id="scatter"></div>
                 <div class="scatter-side">
-                  <div class="legend vertical"><span><i></i>Lower at delivery</span><span><i></i>Equal or higher</span></div>
-                  <p>Each dot represents one system on one project. The diagonal marks equal scores.</p>
-                  <label>Inspect a result<select id="point-select">@@PAIRS@@</select></label>
+                  <div class="legend vertical"><span><i></i>@@t:lower@@</span><span><i></i>@@t:higher@@</span></div>
+                  <p>@@t:scatterIntro@@</p>
+                  <label>@@t:inspect@@<select id="point-select">@@PAIRS@@</select></label>
                   <div id="point-detail" role="status"></div>
                 </div>
               </div>
             </div>
-            <figcaption>In <strong>59 of 77</strong> system–project pairs, the final score falls below the process score. The 95% project-bootstrap interval for the overall mean gap is 5.08 to 18.83 points. Differences use unrounded scores.</figcaption>
+            <figcaption>@@t:scatterCaption@@</figcaption>
           </figure>
           <div class="insights">
             <article>
-              <h3>Usability is the weakest dimension</h3>
-              <p>Agents often supply the requested content yet leave the recipient with work that is hard to verify or use.</p>
+              <h3>@@t:usabilityTitle@@</h3>
+              <p>@@t:usabilityText@@</p>
               <div class="quality-chart">@@QUALITY@@</div>
-              <p class="note">Means across systems before final acceptance gates.</p>
+              <p class="note">@@t:qualityNote@@</p>
             </article>
             <article>
-              <h3>Similar scores, different costs</h3>
-              <p>The two highest mean delivery scores differ by 1.42 points. Claude Code with Claude Opus 5 takes nearly five times as long per project as Codex with GPT-5.6 Sol.</p>
+              <h3>@@t:costTitle@@</h3>
+              <p>@@t:costText@@</p>
               <div class="costs">@@COSTS@@</div>
-              <p class="note">Mean execution hours and millions of tokens per project. Results reflect the model and harness together.</p>
+              <p class="note">@@t:costNote@@</p>
             </article>
           </div>
         </section>
 
         <section class="part" id="cases" aria-labelledby="case-title">
           <span id="projects" class="old-anchor"></span>
-          <div class="eyebrow">Case studies</div>
-          <h2 id="case-title">Trace a project through delivery</h2>
-          <p class="standfirst">What survives from one submission to the next? Explore the changing requirements, the agent’s checkpoint scores and the final result.</p>
+          <div class="eyebrow">@@t:cases@@</div>
+          <h2 id="case-title">@@t:caseTitle@@</h2>
+          <p class="standfirst">@@t:caseIntro@@</p>
           <div class="explorer js-required">
             <div class="explorer-lead">
               <div class="explorer-controls">
-                <label>Project <select id="case-project">@@PROJECTS@@</select></label>
-                <label>Agent system <select id="case-system">@@SYSTEMS@@</select></label>
+                <label>@@t:project@@ <select id="case-project">@@PROJECTS@@</select></label>
+                <label>@@t:system@@ <select id="case-system">@@SYSTEMS@@</select></label>
               </div>
-              <div class="case-sub"><span id="case-description"></span><button id="copy-case" class="link-btn">@@i:share@@ Copy link</button></div>
+              <div class="case-sub"><span id="case-description"></span><button id="copy-case" class="link-btn">@@i:share@@ @@t:copyLink@@</button></div>
               <h3 id="case-question"></h3>
               <div class="briefs">
-                <div><span>@@i:paper@@ Brief</span><p id="brief"></p></div>
-                <div><span>@@i:workflow@@ What changes</span><p id="change"></p></div>
-                <div><span>@@i:package@@ Delivery</span><p id="delivery"></p></div>
+                <div><span>@@i:paper@@ @@t:brief@@</span><p id="brief"></p></div>
+                <div><span>@@i:workflow@@ @@t:change@@</span><p id="change"></p></div>
+                <div><span>@@i:package@@ @@t:delivery@@</span><p id="delivery"></p></div>
               </div>
-              <a class="link-btn case-files" id="case-files" hidden target="_blank" rel="noopener noreferrer">Browse public case files @@i:out@@</a>
+              <a class="link-btn case-files" id="case-files" hidden target="_blank" rel="noopener noreferrer">@@t:caseFiles@@ @@i:out@@</a>
             </div>
             <div class="case-scores">
               <div class="chart-head">
-                <h3>Checkpoint scores</h3>
-                <div class="numbers"><span>Process score <b id="pval"></b></span><span>Final score <b id="fval"></b></span></div>
+                <h3>@@t:checkpointScores@@</h3>
+                <div class="numbers"><span>@@t:processScore@@ <b id="pval"></b></span><span>@@t:finalScore@@ <b id="fval"></b></span></div>
               </div>
               <div class="trace-compare">
-                <label>Compare checkpoints <select id="trace-with"><option value="">One system</option>@@SYSTEMS@@</select></label>
+                <label>@@t:traceCompare@@ <select id="trace-with"><option value="">@@t:oneSystem@@</option>@@SYSTEMS@@</select></label>
                 <div id="trace-key"></div>
               </div>
               <div id="curve"></div>
               <div class="scrubber">
-                <button class="icon-btn" id="trace-play" aria-label="Replay checkpoint scores">@@i:play@@</button>
-                <input id="stage-range" type="range" aria-label="Inspect subtask" min="1" max="18" step="1" value="18">
+                <button class="icon-btn" id="trace-play" aria-label="@@t:replayLabel@@">@@i:play@@</button>
+                <input id="stage-range" type="range" aria-label="@@t:stageLabel@@" min="1" max="18" step="1" value="18">
                 <output for="stage-range" id="checkpoint"></output>
               </div>
-              <p class="note">Lines connect checkpoint submissions. Final delivery is evaluated separately on the handoff package.</p>
+              <p class="note">@@t:traceNote@@</p>
               <div class="case-note" id="case-note"></div>
-              <details class="disclosure"><summary>All checkpoint scores @@i:chev@@</summary><div id="case-table"></div></details>
+              <details class="disclosure"><summary>@@t:allScores@@ @@i:chev@@</summary><div id="case-table"></div></details>
             </div>
           </div>
           <noscript>@@FALLBACK@@</noscript>
           <div class="story-grid js-required">
-            <button data-case="P03" data-system="0"><span>Audit</span><b>One finding, two conflicting conclusions</b><small>GPT-5.6 Sol @@i:arrow@@</small></button>
-            <button data-case="P05" data-system="1"><span>Finance</span><b>Recovering a missing workbook</b><small>Claude Opus 5 @@i:arrow@@</small></button>
-            <button data-case="P11" data-system="6"><span>Data operations</span><b>High scores that didn’t hold up</b><small>Gemini 3.8 Flash @@i:arrow@@</small></button>
+            <button data-case="P03" data-system="0"><span>@@t:audit@@</span><b>@@t:auditTeaser@@</b><small>GPT-5.6 Sol @@i:arrow@@</small></button>
+            <button data-case="P05" data-system="1"><span>@@t:finance@@</span><b>@@t:financeTeaser@@</b><small>Claude Opus 5 @@i:arrow@@</small></button>
+            <button data-case="P11" data-system="6"><span>@@t:operations@@</span><b>@@t:dataTeaser@@</b><small>Gemini 3.8 Flash @@i:arrow@@</small></button>
           </div>
         </section>
 
         <section class="part" id="resources" aria-labelledby="resources-title">
-          <div class="eyebrow">Resources</div>
-          <h2 id="resources-title">Read the paper and explore the release</h2>
-          <p class="standfirst">Explore three complete projects on refinancing, drug safety reporting and legal agreements.</p>
+          <div class="eyebrow">@@t:resources@@</div>
+          <h2 id="resources-title">@@t:resourceTitle@@</h2>
+          <p class="standfirst">@@t:releaseText@@</p>
           <div class="links-grid">
-            <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.03412">@@i:paper@@ <b>Paper</b> <span>arXiv preprint</span> @@i:out@@</a>
-            <a target="_blank" rel="noopener noreferrer" href="https://github.com/theseus-labs-rsi/deliverbench">@@i:code@@ <b>Code</b> <span>GitHub · Quick start</span> @@i:out@@</a>
-            <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/deliverbench/DeliverBench">@@i:files@@ <b>Dataset</b> <span>Hugging Face · 3 cases</span> @@i:out@@</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.03412">@@i:paper@@ <b>@@t:paper@@</b> <span>@@t:arxiv@@</span> @@i:out@@</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://github.com/theseus-labs-rsi/deliverbench">@@i:code@@ <b>@@t:code@@</b> <span>@@t:quickStart@@</span> @@i:out@@</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/deliverbench/DeliverBench">@@i:files@@ <b>@@t:dataset@@</b> <span>@@t:huggingFace@@</span> @@i:out@@</a>
           </div>
           <details class="disclosure citation">
-            <summary>Cite DeliverBench @@i:chev@@</summary>
+            <summary>@@t:cite@@ @@i:chev@@</summary>
             <div>
-              <div class="citation-actions"><button id="copy-bib" class="link-btn js-required">@@i:copy@@ Copy BibTeX</button><a download href="data/deliverbench.bib" class="link-btn">@@i:download@@ Download .bib</a></div>
+              <div class="citation-actions"><button id="copy-bib" class="link-btn js-required">@@i:copy@@ @@t:copyBib@@</button><a download href="data/deliverbench.bib" class="link-btn">@@i:download@@ @@t:downloadBib@@</a></div>
               <pre id="bib">@@BIB@@</pre>
             </div>
           </details>
@@ -312,28 +320,28 @@
   <div class="wrap foot-inner">
     <a class="wordmark" href="https://humanlaya.com/"><img alt="Humanlaya" width="2000" height="310" src="assets/humanlaya.svg"></a>
     <div><a href="https://humanlaya.com/">Humanlaya</a> <span>·</span> <a href="https://theseus-labs-rsi.github.io/">Theseus Labs</a></div>
-    <a class="to-top" href="#top">Back to top @@i:up@@</a>
+    <a class="to-top" href="#top">@@t:top@@ @@i:up@@</a>
   </div>
 </footer>
 <dialog id="film" aria-labelledby="film-title" class="film-dialog">
-  <div class="dialog-title"><h2 id="film-title">DeliverBench <span>From brief to handoff</span></h2>
-    <button class="icon-btn" aria-label="Close film" data-close>@@i:close@@</button>
+  <div class="dialog-title"><h2 id="film-title">DeliverBench <span>@@t:filmTitle@@</span></h2>
+    <button class="icon-btn" aria-label="@@t:closeFilm@@" data-close>@@i:close@@</button>
   </div>
-  <video preload="none" playsinline controls poster="assets/film/poster.webp" aria-label="DeliverBench overview" src="assets/film/DeliverBench.mp4"></video>
+  <video preload="none" playsinline controls poster="assets/film/poster@@SUFFIX@@.webp" aria-label="@@t:filmLabel@@" src="assets/film/DeliverBench@@SUFFIX@@.mp4"></video>
   <div id="film-caption" hidden></div>
   <div class="film-options">
-    <label><span>Captions</span> <select aria-label="Captions" id="cc"><option value="off">Off</option><option value="en">English</option><option value="zh">中文</option></select></label>
-    <a href="assets/film/DeliverBench.mp4" download class="link-btn">@@i:download@@ Download film</a>
+    <label><span>@@t:captions@@</span> <select aria-label="@@t:captions@@" id="cc"><option value="off">@@t:off@@</option><option value="en">English</option><option value="zh"@@CAPTION@@>中文</option></select></label>
+    <a href="assets/film/DeliverBench@@SUFFIX@@.mp4" download class="link-btn">@@i:download@@ @@t:downloadFilm@@</a>
   </div>
-  <div class="film-nav" aria-label="Film chapters" role="group">@@CHAPTERS@@</div>
-  <details class="transcript"><summary>Film transcript @@i:chev@@</summary><p>@@TRANSCRIPT@@</p></details>
+  <div class="film-nav" aria-label="@@t:chapters@@" role="group">@@CHAPTERS@@</div>
+  <details class="transcript"><summary>@@t:transcript@@ @@i:chev@@</summary><p>@@TRANSCRIPT@@</p></details>
 </dialog>
 <dialog id="versus" aria-labelledby="comparison-title">
-  <div class="dialog-title"><h2 id="comparison-title">Compare agents</h2><button data-close class="icon-btn" aria-label="Close comparison">@@i:close@@</button></div>
+  <div class="dialog-title"><h2 id="comparison-title">@@t:compare@@</h2><button data-close class="icon-btn" aria-label="@@t:closeCompare@@">@@i:close@@</button></div>
   <div class="compare-options">
-    <label>Agent A<select id="agent-a">@@SYSTEMS@@</select></label>
-    <button class="icon-btn" id="swap" aria-label="Swap agents">@@i:compare@@</button>
-    <label>Agent B<select id="agent-b">@@SYSTEMS@@</select></label>
+    <label>@@t:agentA@@<select id="agent-a">@@SYSTEMS@@</select></label>
+    <button class="icon-btn" id="swap" aria-label="@@t:swap@@">@@i:compare@@</button>
+    <label>@@t:agentB@@<select id="agent-b">@@SYSTEMS@@</select></label>
   </div>
   <div id="comparison"></div>
 </dialog>

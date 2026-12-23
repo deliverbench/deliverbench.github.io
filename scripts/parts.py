@@ -1,14 +1,14 @@
 """Accessible static fragments. JavaScript enhances the default reading experience."""
 from html import escape
-from records import PROJECTS, SYSTEMS, RESULTS
+from records import SYSTEMS, RESULTS
 
 NAV = {
-    "leaderboard": "Leaderboard",
-    "motivation": "Project workflow",
-    "benchmark": "Benchmark",
-    "findings": "Key findings",
-    "cases": "Case studies",
-    "resources": "Resources",
+    "leaderboard": "@@t:leaderboard@@",
+    "motivation": "@@t:workflow@@",
+    "benchmark": "@@t:benchmarkLink@@",
+    "findings": "@@t:findings@@",
+    "cases": "@@t:cases@@",
+    "resources": "@@t:resources@@",
 }
 ICONS = {
     "out": "M5 19 19 5M6 5h13v13",
@@ -77,17 +77,17 @@ def rows():
     result = []
     for i, s in enumerate(SYSTEMS, 1):
         result.append(f"""<tr><td class="rank">{i:02d}</td><th scope="row">{system_name(s)}</th>
-        <td class="ordered">{s['final']:.2f}</td>{rate_cell(s['projectsPassed'], RESULTS['projects'])}
-        <td>{s['process']:.2f}</td>{rate_cell(s['tasksPassed'], RESULTS['subtasks'])}</tr>""")
+        {rate_cell(s['projectsPassed'], RESULTS['projects'])}<td class="ordered">{s['final']:.2f}</td>
+        {rate_cell(s['tasksPassed'], RESULTS['subtasks'])}<td>{s['process']:.2f}</td></tr>""")
     return "\n".join(result)
 
 
 def hero():
     # Coordinates match the studio model's native artboard. The scene itself remains still.
-    return f"""<figure class="stage" aria-label="From the brief through new evidence and revision to delivery">
+    return f"""<figure class="stage" aria-label="@@t:stageLabelFull@@">
       <div class="model-art">
         <img class="diorama" src="assets/workspace.webp" fetchpriority="high" width="1402" height="1122"
-             alt="A shared miniature workspace connects a design studio, analysts, a research bench and a client meeting.">
+             alt="@@t:stageImage@@">
         <svg class="overlay" viewBox="0 0 1402 1122" aria-hidden="true">
           <defs><filter id="shine" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="7"/></filter></defs>
           <path id="route" d="M843 838 L870 826 L941 756 Q957 747 926 739 L757 678 Q729 667 746 649 L774 620 Q794 601 737 583 L669 568 L605 600 L528 627 L272 703 L528 627 L613 601 L729 565 Q746 562 746 545 L746 460 Q746 444 761 440 L804 426 L693 388 Q673 380 688 368 L732 342"/>
@@ -95,16 +95,16 @@ def hero():
           <g id="beacon"><circle r="25" fill="#ff9705" opacity=".87" filter="url(#shine)"/><circle r="13" fill="#fa8113" stroke="white" stroke-width="5"/></g>
         </svg>
         <div class="stages" aria-hidden="true">
-          <div class="tag tag-0">{icon("paper")}Project brief</div>
-          <div class="tag tag-1">{icon("sheet")}New evidence</div>
-          <div class="tag tag-2">{icon("workflow")}Revise files</div>
-          <div class="tag tag-3">{icon("package")}Final handoff</div>
+          <div class="tag tag-0">{icon("paper")}@@t:stageBrief@@</div>
+          <div class="tag tag-1">{icon("sheet")}@@t:stageInput@@</div>
+          <div class="tag tag-2">{icon("workflow")}@@t:stageRevise@@</div>
+          <div class="tag tag-3">{icon("package")}@@t:stageFinish@@</div>
         </div>
       </div>
       <figcaption class="filmstrip js-required">
-        <button class="icon-btn small motion-button" aria-label="Pause illustration">{icon("pause")}</button>
-        <div class="chapters" role="group" aria-label="Illustration stage">
-        {''.join(f'<button data-step="{i}"><i></i>{t}</button>' for i,t in enumerate(['Brief','New inputs','Revision','Delivery']))}
+        <button class="icon-btn small motion-button" aria-label="@@t:pauseStage@@">{icon("pause")}</button>
+        <div class="chapters" role="group" aria-label="@@t:stageChoice@@">
+        {''.join(f'<button data-step="{i}"><i></i>{t}</button>' for i,t in enumerate(['@@t:phaseBrief@@','@@t:phaseInputs@@','@@t:phaseRevise@@','@@t:phaseDelivery@@']))}
         </div>
       </figcaption>
     </figure>"""
@@ -113,63 +113,63 @@ def hero():
 def workbench():
     return f"""<div class="workbench" data-phase="0">
       <div class="workhead">
-        <div class="minor">{icon('workflow')}Illustrative workflow</div>
+        <div class="minor">{icon('workflow')}@@t:example@@</div>
         <div class="controls js-required">
-          <button class="icon-btn bench-play" aria-label="Play workflow">{icon('play')}</button>
-          <button class="icon-btn bench-back" aria-label="Previous step">{icon('back')}</button>
-          <button class="icon-btn bench-next" aria-label="Next step">{icon('arrow')}</button>
+          <button class="icon-btn bench-play" aria-label="@@t:workPlay@@">{icon('play')}</button>
+          <button class="icon-btn bench-back" aria-label="@@t:workPrev@@">{icon('back')}</button>
+          <button class="icon-btn bench-next" aria-label="@@t:workNext@@">{icon('arrow')}</button>
         </div>
       </div>
       <div class="work-message">
-        <div class="client"><span id="who">Client brief</span><b id="says">“Plan a review of three sites. Allow two days per site.”</b></div>
-        <p id="comment">The agent calculates the duration once and carries the result into three files.</p>
+        <div class="client"><span id="who">@@t:clientBrief@@</span><b id="says">@@t:briefQuote@@</b></div>
+        <p id="comment">@@t:briefNote@@</p>
       </div>
-      <div class="artifacts" role="group" aria-label="Illustrative project files">
+      <div class="artifacts" role="group" aria-label="@@t:exampleFiles@@">
         <div class="file workbook" data-artifact="0">
-          <div class="toolbar"><i>{icon("sheet")}</i>Schedule.xlsx <span class="doc-state">Draft</span></div>
+          <div class="toolbar"><i>{icon("sheet")}</i>@@t:schedule@@ <span class="doc-state">@@t:draft@@</span></div>
           <div class="grid-sheet">
             <span></span><span>A</span><span>B</span>
-            <span>1</span><b>Review plan</b><b>Quantity</b>
-            <span>2</span><span>Sites</span><strong data-number="sites">3</strong>
-            <span>3</span><span>Days per site</span><span>2</span>
-            <span>4</span><span>Total days</span><strong data-number="days">6</strong>
+            <span>1</span><b>@@t:plan@@</b><b>@@t:quantity@@</b>
+            <span>2</span><span>@@t:sites@@</span><strong data-number="sites">3</strong>
+            <span>3</span><span>@@t:perSite@@</span><span>2</span>
+            <span>4</span><span>@@t:totalDays@@</span><strong data-number="days">6</strong>
           </div>
         </div>
         <div class="file slides" data-artifact="2">
-          <div class="toolbar"><i>{icon("slides")}</i>Review.pptx <span class="doc-state">Draft</span></div>
+          <div class="toolbar"><i>{icon("slides")}</i>@@t:slides@@ <span class="doc-state">@@t:draft@@</span></div>
           <div class="slide-body">
-            <small>SITE REVIEW</small><h4>Delivery timeline</h4>
+            <small>@@t:review@@</small><h4>@@t:timeline@@</h4>
             <div class="ticks">{''.join(f'<i>{n}</i>' for n in range(1,9))}</div>
             <div class="timeline">{''.join(f'<span></span>' for _ in range(4))}</div>
-            <div class="sum"><strong data-number="sites">3</strong> sites <i></i> <strong data-number="days">6</strong> days</div>
+            <div class="sum"><strong data-number="sites">3</strong>@@t:siteUnit@@<i></i> <strong data-number="days">6</strong>@@t:daysUnit@@</div>
           </div>
         </div>
         <div class="file memo" data-artifact="1">
-          <div class="toolbar"><i>{icon("paper")}</i>Brief.docx <span class="doc-state">Draft</span></div>
+          <div class="toolbar"><i>{icon("paper")}</i>@@t:memo@@ <span class="doc-state">@@t:draft@@</span></div>
           <div class="memo-body">
-            <small>REVIEW MEMO</small><h4>Scope of work</h4>
-            <p>The team will visit <mark><span data-number="sites">3</span> sites</mark>. At two days per site, the review will take <mark><span data-number="days">6</span> days</mark>.</p>
+            <small>@@t:reviewMemo@@</small><h4>@@t:scopeOfWork@@</h4>
+            <p>@@t:memoBody@@</p>
           </div>
         </div>
       </div>
-      <div class="steps js-required" role="group" aria-label="Change the workflow stage">
-        {''.join(f'<button data-work="{i}" aria-pressed="{str(i==0).lower()}"><span>0{i+1}</span>{s}</button>' for i,s in enumerate(['First draft','New scope','Partial fix','Handoff']))}
+      <div class="steps js-required" role="group" aria-label="@@t:stageSwitch@@">
+        {''.join(f'<button data-work="{i}" aria-pressed="{str(i==0).lower()}"><span>0{i+1}</span>{s}</button>' for i,s in enumerate(['@@t:firstDraft@@','@@t:newScope@@','@@t:partial@@','@@t:handoff@@']))}
       </div>
     </div>"""
 
 
-def project_options():
-    return ''.join(f'<option value="{p["id"]}">{p["id"]} · {escape(p["title"])}</option>' for p in PROJECTS)
+def project_options(projects):
+    return ''.join(f'<option value="{p["id"]}">{p["id"]} · {escape(p["title"])}</option>' for p in projects)
 
 
 def system_options():
     return ''.join(f'<option value="{i}">{escape(s["name"])} · {escape(s["harness"])}</option>' for i,s in enumerate(SYSTEMS))
 
 
-def fallback_cases():
+def fallback_cases(projects):
     return ''.join(f'<details><summary>{p["id"]} · {escape(p["title"])}</summary>'
                    f'<p>{escape(p["brief"])} {escape(p["change"])} {escape(p["delivery"])}</p></details>'
-                   for p in PROJECTS)
+                   for p in projects)
 
 
 def chapters(film):

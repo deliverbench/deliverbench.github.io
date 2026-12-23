@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from records import SYSTEMS, SCORES, PROJECTS, RESULTS, validate
 from build import OUT, FILM, render_html
+import language
 
 
 class Site(HTMLParser):
@@ -66,6 +67,10 @@ def local(link, ids):
 
 
 def check_csv():
+    script=(OUT/"data/downloads.js").read_text(encoding="utf-8")
+    archive=json.loads(script.removeprefix("document.currentScript.deliver(").removesuffix(");\n"))
+    assert len(archive)==7
+    assert all(text.encode("utf-8")== (OUT/"data"/name).read_bytes() for name,text in archive.items())
     def rows(file):
         with (OUT / "data" / file).open(newline="", encoding="utf-8") as f:
             return list(csv.reader(f))[1:]
@@ -73,6 +78,13 @@ def check_csv():
     pairs = rows("projects.csv")
     tasks = rows("checkpoints.csv")
     assert (len(board),len(pairs),len(tasks)) == (7,77,1050)
+    assert rows("leaderboard.zh.csv") == board
+    for stem, originals in (("projects",pairs),("checkpoints",tasks)):
+        translated = rows(stem+".zh.csv")
+        assert len(translated) == len(originals)
+        for zh, en in zip(translated, originals):
+            case = language.ZH_CASES[en[0]]
+            assert zh == [en[0], case["domain"], case["title"], *en[3:]]
     for i,s in enumerate(SYSTEMS):
         a = board[i]
         assert a[:2] == [s["name"],s["harness"]]
@@ -91,8 +103,9 @@ def check_csv():
             assert [q[5] for q in stages]==[f"T{n+1:02d}" for n in range(p["subtasks"])]
 
 
-def check_film():
-    data=(OUT/"assets/film/DeliverBench.mp4").read_bytes()
+def check_film(suffix):
+    data=(OUT/f"assets/film/DeliverBench{suffix}.mp4").read_bytes()
+    assert (OUT/f"assets/film/poster{suffix}.webp").read_bytes()[8:12]==b"WEBP"
     assert b'ftyp' in data[:20] and b'avc1' in data and b'mp4a' in data
     assert data.index(b'moov') < data.index(b'mdat')
     pos=data.index(b'mvhd')+4
@@ -106,13 +119,29 @@ def check_film():
         assert (OUT/f"assets/film/{lang}.vtt").read_text().count("-->")==len(FILM["captions"])
 
 
-def main():
-    validate()
-    check_csv()
-    check_film()
-    html = (OUT/"index.html").read_text(encoding="utf-8")
+def check_page(zh):
+    name, suffix, lang = ("zh.html", "-zh", "zh-CN") if zh else ("index.html", "", "en")
+    check_film(suffix)
+    html = (OUT/name).read_text(encoding="utf-8")
     css = (OUT/"styles.css").read_text(encoding="utf-8")
-    assert html == render_html()
+    assert html == render_html(zh)
+    assert '<html lang="'+lang+'"' in html
+    assert html.count('class="language"') == 1
+    assert html.index('class="hero-paper"') < html.index('<h1 ')
+    assert html.count('href="https://arxiv.org/abs/2611.03412"') == 3
+    assert html.count('assets/film/DeliverBench'+suffix+'.mp4') == 4
+    assert '<link rel="alternate" hreflang="zh-CN"' in html
+    assert '<link rel="alternate" hreflang="en"' in html
+    assert html.index('data-rank="0"') < html.index('data-rank="1"')
+    header = html.split("<thead>",1)[1].split("</thead>",1)[0]
+    labels = ["projectRate","finalScore","subtaskRate","processScore"]
+    order = [header.index(language.COPY[key][int(zh)]) for key in labels]
+    assert order == sorted(order)
+    assert ('59 个' if zh else '59 of 77') in html
+    assert '11.86' in html and '64.96' in html
+    assert html.count('data-link="motivation"')==2
+    assert language.COPY["workflow"][int(zh)] in html
+    assert 'class="edition"' not in html
     for asset in ('app.js','styles.css'):
         digest=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
         assert f'{asset}?v={digest}' in html
@@ -120,14 +149,33 @@ def main():
     doc.feed(html)
     assert doc.h1==1 and doc.images>=10
     assert all(x in doc.ids for x in doc.refs)
-    assert json.loads(doc.payload)=={"results":RESULTS,"projects":PROJECTS,"film":FILM}
+    results,projects,film = language.content(FILM, zh)
+    assert json.loads(doc.payload)=={"results":results,"projects":projects,"film":film}
+    assert results["systems"]==SYSTEMS and results["scores"]==SCORES
+    assert [p.get("files") for p in projects]==[p.get("files") for p in PROJECTS]
+    assert [t for t,_ in film["chapters"]]==[t for t,_ in FILM["chapters"]]
     for a in doc.links + re.findall(r'url\([\'"]?([^\'"\)]+)',css):
         local(a,doc.ids)
     assert {"top","results","leaderboard","motivation","benchmark","projects","construction",
             "evaluation","findings","cases","resources","film"} <= doc.ids
     for s in SYSTEMS:
         assert (OUT/"assets/models"/s["logo"]).is_file()
-    assert (OUT/"assets/social-preview.png").read_bytes()[16:24]==struct.pack(">II",1200,630)
+    assert (OUT/f"assets/social-preview{suffix}.png").read_bytes()[16:24]==struct.pack(">II",1200,630)
+    for s in SYSTEMS:
+        for field,key in [('tasksPassed','subtasks'),('projectsPassed','projects')]:
+            n,total=s[field],RESULTS[key]
+            assert f'<span class="rate">{100*n/total:.1f}%</span><small class="count">{n}/{total}</small>' in html
+    print(f"Verified {lang}, {doc.images} images, {len(doc.links)} links and references, 7 systems, 77 outcomes, 1,050 checkpoints, MP4 and two subtitle tracks.")
+    print("Page SHA-256", hashlib.sha256(html.encode()).hexdigest())
+
+
+def main():
+    validate()
+    check_csv()
+    for zh in (False, True):
+        check_page(zh)
+    assert all(len(m)==2 and all(m) for m in language.COPY.values())
+    assert (OUT/"sitemap.xml").read_text().count("<loc>")==2
     for f in OUT.rglob("*"):
         if not f.is_file():
             continue
@@ -138,15 +186,6 @@ def main():
             assert not any(p in s for p in ["feishu.cn","overleaf.com","/Users/","file:///",
                       "localhost","127.0.0.1","BEGIN PRIVATE","@@","PROVISIONAL","Project Mars",
                       "69 of 77","69/77","69 out of 77","93.31%"]), f
-    assert "59 of 77" in html and "11.86" in html and "64.96" in html
-    assert html.count('data-link="motivation"')==2 and "Project workflow" in html
-    assert 'class="edition"' not in html
-    for s in SYSTEMS:
-        for field,key in [('tasksPassed','subtasks'),('projectsPassed','projects')]:
-            n,total=s[field],RESULTS[key]
-            assert f'<span class="rate">{100*n/total:.1f}%</span><small class="count">{n}/{total}</small>' in html
-    print(f"Verified {doc.images} images, {len(doc.links)} links and references, 7 systems, 77 outcomes, 1,050 checkpoints, MP4 and two subtitle tracks.")
-    print("Page SHA-256", hashlib.sha256(html.encode()).hexdigest())
 
 
 if __name__=="__main__":

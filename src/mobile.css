@@ -435,7 +435,7 @@
 @media (max-width:380px){
   .compact-metrics.overview,.compact-metrics.project{display:flex}
   .rank-switch button,.opts .more-metrics{font-size:12px;gap:2px;padding-inline:3px}
-  .rank-switch button:first-child span{display:none}
+  .rank-switch [data-rank="1"] span{display:none}
   .compact-metrics.overview>div,.compact-metrics.project>div{font-size:11px}
 }
 @media (max-width:350px){

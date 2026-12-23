@@ -1,0 +1,68 @@
+/* Shared navigation. Both language links work in a locally opened copy. */
+.language{display:inline-flex;align-items:center;background:var(--wash);border:1px solid var(--edge);border-radius:10px;padding:3px;flex:none;color:var(--muted)}
+.language>*{display:grid;place-items:center;min-width:40px;min-height:31px;padding:0 8px;border-radius:7px;font:605 13.5px/1 var(--sans);white-space:nowrap}
+.language [lang=zh-CN]{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-weight:550}
+.language [aria-current]{background:white;color:var(--accent);box-shadow:0 1px 4px #162c511c}
+.language a:hover{color:var(--accent);background:#e8f0fd}
+.language a:focus-visible{outline-offset:1px}
+.mast-end{gap:14px}
+.hero-paper{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-weight:630;min-height:34px}
+.hero-paper .i{width:16px;height:16px;stroke-width:2;transition:transform .2s var(--ease)}
+.hero-paper:hover{text-decoration:underline;text-underline-offset:4px}
+.hero-paper:hover .i{transform:translate(1px,-1px)}
+.hero-label{gap:15px}
+@media (min-width:1051px) and (max-width:1260px){
+  .mast{gap:18px}
+  .mast-end{gap:9px}
+  .paper-top{padding-inline:12px;gap:6px}
+  .topnav{gap:16px;font-size:14px}
+}
+@media (min-width:1051px) and (max-width:1140px),(max-width:470px){
+  .paper-top{display:none}
+}
+@media (max-width:620px){
+  .mast-end{gap:9px}
+  .language>*{font-size:13px;min-width:36px;min-height:28px;padding-inline:6px}
+  .hero-label{gap:11px}
+  .hero-paper .i{width:14px;height:14px}
+}
+@media (max-width:359px){.mast-end{gap:6px}.language>*{min-width:33px;padding-inline:4px}}
+/* Keep the brand and tabular Latin numerals identical across locales. */
+:root[lang=zh-CN]{
+  --cjk:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --sans:Fig,var(--cjk);--text:DM,var(--cjk);
+  line-break:strict;
+}
+:lang(zh-CN):is(h2,h3,h4,.standfirst,.prose,.eyebrow,.minor-title,.case-note,.rail,.intro p,.client b,.case-sub,.briefs p,.case-scores,.hero-actions,.steps button,.metrics dt,.insights,.workhead,.work-message,.card-head,.story-grid b,.section-head){letter-spacing:0}
+:lang(zh-CN):is(h2,h3,h4,.client b,.story-grid b){line-height:1.4;font-weight:600;text-wrap:balance}
+html[lang=zh-CN] .intro h2{letter-spacing:-.022em;max-width:none;line-height:1.36;font-weight:600;font-size:clamp(26px,2.3vw,35px)}
+html[lang=zh-CN] .intro p{line-height:1.78;max-width:min(90%,28em);text-wrap:pretty}
+html[lang=zh-CN] :is(.prose,.standfirst,.disclosure p,.briefs p,.case-note p,.flow p,.evaluations p,.insights p,.transcript p,.work-message p){line-height:1.8;letter-spacing:0}
+html[lang=zh-CN] .part>h2{font-size:clamp(29px,2.5vw,40px);line-height:1.38;letter-spacing:-.02em}
+html[lang=zh-CN] .eyebrow{letter-spacing:.06em}
+html[lang=zh-CN] :is(.system,.numbers,.count,.rank,.pair-a,.pair-b,.costs,.rate){line-break:auto}
+html[lang=zh-CN] .chapters{gap:22px}
+html[lang=zh-CN] .chapters button{font-size:14px}
+html[lang=zh-CN] #film-caption{letter-spacing:0;line-height:1.6}
+html[lang=zh-CN] .rank-switch .project-word{display:inline}
+@media(min-width:1051px){html[lang=zh-CN] .slide-body{padding-block:6%}}
+@media(max-width:1050px){
+  html[lang=zh-CN] .intro h2{font-size:clamp(23px,2.58vw,27px)}
+  html[lang=zh-CN] .intro p{max-width:96%}
+}
+@media(max-width:810px){
+  html[lang=zh-CN] .intro h2{font-size:clamp(21px,5.35vw,31px)}
+  html[lang=zh-CN] .intro p{max-width:min(97%,27em);text-wrap:balance}
+  html[lang=zh-CN] .part>h2{font-size:clamp(24px,5.4vw,30px)}
+}
+@media(max-width:620px){
+  html[lang=zh-CN] .intro p{line-height:1.72;text-wrap:pretty;max-width:min(95%,26em)}
+  html[lang=zh-CN] .chapters{gap:15px}
+  html[lang=zh-CN] .chapters button{font-size:12.5px}
+  html[lang=zh-CN] .rank-switch button{letter-spacing:0}
+}
+@media(max-width:380px){
+  html[lang=zh-CN] .chapters{gap:10px}
+  html[lang=zh-CN] .intro h2{font-size:clamp(19px,5.6vw,21px)}
+}
+@media(max-width:370px){html[lang=zh-CN] .rank-switch [data-rank="1"] span{display:none}}

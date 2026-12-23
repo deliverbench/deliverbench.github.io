@@ -15,6 +15,14 @@ node scripts/preview.mjs
 
 Open [the local preview](http://127.0.0.1:8768/) or open `dist/index.html` directly. Set `PORT` to change the port. The server binds only to the loopback address and supports byte ranges for seeking within the film. Keep the entire `dist` folder together for offline use.
 
+## Languages
+
+[English](https://deliverbench.github.io/) and [简体中文](https://deliverbench.github.io/zh.html) each have an HTML page, social card, film and CSV downloads. The navigation works without JavaScript. During a language change the site uses a one-time, tab-local snapshot to restore the reader’s section, plot, ranking options and selected checkpoints. The public URL also carries the main ranking metric or active case. No tracking service or translation API is involved.
+
+Both pages use the same project identifiers, model order, numerical records and chapter times. Edit the English and Chinese entries in `data/copy.json` together. Each pair contains the English text followed by the Chinese text. The template expands these static entries as reviewed HTML. `data/projects.zh.json` supplies the Chinese case descriptions by ID. `scripts/language.py` localizes the chapter names, quality labels, metadata and CSV headers. The Chinese CSVs use UTF-8 with a byte order mark for spreadsheet compatibility.
+
+For offline readers, the build also emits `data/downloads.js`. Under a local file URL it supplies an exact copy of each CSV and BibTeX file to the browser's download handler. Hosted pages link directly to the files.
+
 ## Sources and reporting
 
 [DeliverBench](https://arxiv.org/abs/2611.03412) evaluates entire professional projects. Each system receives a process score for work submitted along the way and a separate final score for the completed package.
@@ -31,9 +39,9 @@ For a new evaluation, update the data, figures, in-page interpretations, thresho
 
 ## Source map
 
-- `src/index.template.html` contains the page structure and editorial text. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
+- `src/index.template.html` contains the page structure and copy references. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
 - `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
-- `src/app.js`, `leaderboard.js`, `motion.js`, `findings.js` and `cases.js` share a single scoped build. No client-side framework or CDN is required.
+- `src/app.js`, `leaderboard.js`, `motion.js`, `findings.js`, `cases.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
 - `site.json` sets the public base URL for the canonical link, social image and sitemap. Local page resources use relative paths.
 - `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. The model marks come from the earlier project site. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
 - `studio/` contains the film timeline, soundtrack source and share-image layout. The rendered MP4 ships with the project. The website builds without rendering any media.
@@ -49,7 +57,7 @@ BASE=http://127.0.0.1:8768/ npm test
 WK=1 BASE=http://127.0.0.1:8768/ npm test
 ~~~
 
-Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs` without `BASE` for an offline check. Tests include viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
+Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs` and `node tests/language.mjs` without `BASE` for offline checks. Tests include both languages at viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
 
 ## Media production
 
@@ -64,9 +72,16 @@ export FFMPEG_BIN="$(.venv/bin/python -c 'import imageio_ffmpeg as f; print(f.ge
 node studio/render.mjs media --preview
 node studio/render.mjs media
 npm run social
+mkdir -p media/zh
+cp media/score.wav media/zh/
+node studio/render.mjs media/zh --zh --preview
+node studio/render.mjs media/zh --zh
+npm run social -- --zh
 ~~~
 
 Review the frames and sound in `media/` before replacing `assets/film/DeliverBench.mp4` and its poster. Keep the chapter times aligned with the timeline. The share image is a 1200 by 630 browser capture of `studio/share.html`.
+
+The Chinese renderer uses `studio/film.zh.json` and a local Simplified Chinese font such as PingFang SC or Noto Sans CJK SC. Review the contact sheet, poster and film in `media/zh/` before updating `assets/film/DeliverBench-zh.mp4` and `assets/film/poster-zh.webp`.
 
 ## Publication
 

@@ -9,6 +9,7 @@ const home = dirname(fileURLToPath(import.meta.url))
 const root = resolve(home,'..')
 const folder=resolve(process.argv[2]||'./media')
 const frames=30*84
+const zh=process.argv.includes('--zh')
 const load=name=>JSON.parse(fs.readFileSync(join(root,'data',name+'.json'),'utf8'))
 fs.mkdirSync(folder,{recursive:true})
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--disable-default-apps','--disable-background-networking','--no-first-run']})
@@ -16,8 +17,17 @@ try{
   const p=await b.newPage({viewport:{width:1600,height:900}})
   p.on('pageerror',e=>console.error(e))
   await p.goto(pathToFileURL(join(home,'film.html')).toString())
+  if(zh)await p.evaluate(messages=>{
+    document.documentElement.lang='zh-CN'
+    window.filmText=messages
+  },JSON.parse(fs.readFileSync(join(home,'film.zh.json'),'utf8')))
   await p.evaluate(async ([a,b,logo])=>window.movie.setup(a,b,logo),[load('results'),load('projects'),'data:image/svg+xml;base64,'+fs.readFileSync(join(root,'assets','humanlaya.svg')).toString('base64')])
   if(process.argv.includes('--preview')){
+    const poster=await p.evaluate(()=>{
+      window.movie.renderAt(4.5)
+      return document.querySelector('canvas').toDataURL('image/webp',.92).split(',')[1]
+    })
+    fs.writeFileSync(join(folder,'poster.webp'),Buffer.from(poster,'base64'))
     const samples=[4.5,14.9,24,34.4,37.1,48.1,59,70,78.6,82.5]
     const album=await p.evaluate(samples=>{
       const board=document.createElement('canvas')
@@ -37,7 +47,7 @@ try{
     const enc=spawn(command,['-nostdin','-hide_banner','-v','error','-y','-f','image2pipe','-r','30','-c:v','mjpeg','-i','-','-i',join(folder,'score.wav'),
       '-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','17','-preset','fast','-threads','4','-g','60',
       '-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','160k',
-      '-metadata','title=DeliverBench | From brief to handoff','-metadata','artist=Humanlaya','-movflags','+faststart','-t','84',join(folder,'deliverbench.mp4')],{stdio:['pipe','ignore','inherit']})
+      '-metadata','title=DeliverBench | '+(zh?'从最初需求到最终交付':'From brief to handoff'),'-metadata','artist=Humanlaya','-movflags','+faststart','-t','84',join(folder,'deliverbench.mp4')],{stdio:['pipe','ignore','inherit']})
     const done=once(enc,'close')
     for(let i=0;i<frames;i++){
       const frame=await p.evaluate(t=>{

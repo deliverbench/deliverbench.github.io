@@ -7,7 +7,7 @@ function makePlayer({root, button, count, period, label, draw, autoplay=true, re
   }
   function refresh() {
     button.innerHTML=icon(running?'pause':'play');
-    button.setAttribute('aria-label',(running?'Pause ':'Play ')+label);
+    button.setAttribute('aria-label',(running?tr('Pause ','暂停'):tr('Play ','播放'))+label);
     root.classList.toggle('running',running);
     paint();schedule()
   }
@@ -42,7 +42,7 @@ function makePlayer({root, button, count, period, label, draw, autoplay=true, re
   document.addEventListener('visibilitychange',schedule);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   refresh();
-  return {seek,index:()=>Math.floor(clock/period)%count};
+  return {seek,index:()=>Math.floor(clock/period)%count,running:()=>running};
 }
 
 function initHero(){
@@ -65,7 +65,7 @@ function initHero(){
   const phases=$$('.chapters button'),labels=$$('.tag');
   let active=-1;
   const hero=makePlayer({
-    root:$('.stage'),button:$('.motion-button'),count:4,period:3450,label:'illustration',
+    root:$('.stage'),button:$('.motion-button'),count:4,period:3450,label:tr('illustration','项目演示'),
     draw(k,p,playing){
       if(active!==k){
         active=k;
@@ -84,14 +84,20 @@ function initHero(){
       phases[k].style.setProperty('--progress',playing?String(Math.max(p,.095)):'1')
     }
   });
-  phases.forEach((btn,i)=>btn.addEventListener('click',()=>hero.seek(i)))
+  phases.forEach((btn,i)=>btn.addEventListener('click',()=>hero.seek(i)));
+  return hero
 }
-initHero();
+const heroPlayer=initHero();
 
 function initWorkbench(){
   const root=$('.workbench');
   const steps=$$('[data-work]');
-  const scripts=[
+  const scripts=isZh?[
+    ['客户需求','“请安排三处场地的现场评审，每处两天。”','智能体算出总工期，将同一个结果写入三份文件。'],
+    ['客户新消息','“请再加一处场地，一共四处。”','三份文件仍然一致，都写着六天。但它们依据的场地数量已经过时。'],
+    ['局部修订','日程表已将工期改为八天。','评审说明和演示文稿上依然写着六天。计算结果已经修正，执行团队看到的却还是旧安排。'],
+    ['最终交付','四处场地，共八天。三份文件全部更新。','从计算表、工作范围说明到评审时间表，智能体逐一修订了受影响的内容。客户现在可以配套使用这些文件。']
+  ]:[
     ['Client brief','“Plan a review of three sites. Allow two days per site.”','The agent calculates the duration once and carries the result into three files.'],
     ['New client message','“Please include a fourth site in the review.”','All three files still agree on six days. They now share the same outdated assumption.'],
     ['Partial revision','The workbook now allows eight days.','The memo and slides still promise six. A correct calculation has yet to reach the people who will act on it.'],
@@ -99,7 +105,7 @@ function initWorkbench(){
   ];
   let shown=-1;
   const work=makePlayer({
-    root,button:$('.bench-play'),count:4,period:5700,label:'workflow',restart:false,
+    root,button:$('.bench-play'),count:4,period:5700,label:tr('workflow','项目流程'),restart:false,
     draw(k,p,playing){
       steps[k].style.setProperty('--progress',playing?String(p):'1');
       if(shown===k)return;
@@ -112,7 +118,7 @@ function initWorkbench(){
         const revised=k===3||(k===2&&idx===0);
         const status=k===0?'Draft':revised?'Revised':'Outdated';
         el.setAttribute('data-state',status);
-        $('.doc-state',el).textContent=status;
+        $('.doc-state',el).textContent=tr(status,{Draft:'初稿',Revised:'已修订',Outdated:'待更新'}[status]);
         $$('[data-number]',el).forEach(n=>{
           const val=String((revised?4:3)*(n.dataset.number==='sites'?1:2));
           if(n.textContent!==val&&!reduced.matches)n.animate([{backgroundColor:'#ffd47e',color:'#502a09'},{backgroundColor:'transparent'}],{duration:1100});
@@ -123,6 +129,7 @@ function initWorkbench(){
   });
   steps.forEach((el,i)=>el.addEventListener('click',()=>work.seek(i)));
   $('.bench-back').addEventListener('click',()=>work.seek(work.index()-1));
-  $('.bench-next').addEventListener('click',()=>work.seek(work.index()+1))
+  $('.bench-next').addEventListener('click',()=>work.seek(work.index()+1));
+  return work
 }
-initWorkbench();
+const workPlayer=initWorkbench();

@@ -70,7 +70,7 @@ try {
  }
  await verifyRates()
  assert.equal(await p.locator('#board tbody tr:first-child td.ordered').innerText(),'64.96')
- await click(p,'[data-rank="1"]')
+ await click(p,'[data-rank="0"]')
  await verifyRates()
  assert.deepEqual(await p.locator('#board .rank b').allTextContents(),['1','2','3','3','5','5','5'])
  assert.equal(await p.locator('#board tbody tr:first-child td.ordered .rate').textContent(),'36.4%')
@@ -78,15 +78,15 @@ try {
  if(process.env.BASE){
    await p.waitForURL(url=>url.searchParams.get('rank')==='pass')
    await p.reload()
-   assert.equal(await p.locator('[data-rank="1"]').getAttribute('aria-pressed'),'true')
+   assert.equal(await p.locator('[data-rank="0"]').getAttribute('aria-pressed'),'true')
  }
  await click(p,'[data-layout="chart"]')
  assert.equal(await p.locator('.chart-row .count').first().textContent(),'4/11')
  assert.equal(await p.locator('.chart-row .rate').first().textContent(),'36.4%')
- await p.selectOption('#other-rank','3')
+ await p.selectOption('#other-rank','2')
  assert.equal(await p.locator('.chart-row .rate').first().textContent(),'48.7%')
  await click(p,'[data-layout="table"]')
- await click(p,'[data-rank="0"]')
+ await click(p,'[data-rank="1"]')
  add('Final scores, both pass rates, counts and shared ranks verified')
  for(const id of ['overview','quality','project','resources']){
    await click(p,'[data-tab="'+id+'"]');
@@ -109,8 +109,8 @@ try {
    }
    await click(p,'[data-layout="chart"]');
    assert.equal(await p.locator('.chart-row').count(),7);
-   if(id==='overview')await click(p,'[data-rank="1"]')
-   else await p.selectOption('#board-metric','1')
+   if(id==='overview')await click(p,'[data-rank="0"]')
+   else await p.selectOption('#board-metric','0')
    await click(p,'#direction')
    await click(p,'[data-layout="table"]');
    if(id==='quality'){
@@ -135,7 +135,7 @@ try {
  for(const file of ['leaderboard','projects','checkpoints']){
    await click(p,'.downloads summary');
    const downloaded=p.waitForEvent('download');
-   await click(p,'[href="data/'+file+'.csv"]')
+   await click(p,'[href="data/'+file+'.csv"],[download="'+file+'.csv"]')
    const dl=await downloaded
    await dl.saveAs(dir+'/'+file+'.csv')
    assert.deepEqual(fs.readFileSync('dist/data/'+file+'.csv'),fs.readFileSync(dir+'/'+file+'.csv'))
@@ -238,7 +238,7 @@ try {
  assert.equal(await first.locator('.mobile-focus b').innerText(),'64.96')
  assert.deepEqual(await first.locator('.rate').allTextContents(),['27.3%','34.7%'])
  assert.match(await first.innerText(),/Process score/)
- await click(mobile,'[data-rank="1"]')
+ await click(mobile,'[data-rank="0"]')
  assert.equal(await first.locator('.mobile-focus .rate').innerText(),'36.4%')
  assert.equal(await first.locator('.mobile-focus .count span').first().innerText(),'4/11')
  assert.equal(await first.locator('.compact-metrics .rate').count(),1)
@@ -246,13 +246,13 @@ try {
  await checkAxe(mobile,'pass rates')
  await click(mobile,'#direction')
  assert.equal(await first.locator('.mobile-focus .rate').innerText(),'0.0%')
- await click(mobile,'[data-rank="0"]')
+ await click(mobile,'[data-rank="1"]')
  assert.equal(await first.locator('.mobile-focus b').innerText(),'64.96')
  add('Mobile ranking switch and complementary metrics')
  await click(mobile,'[data-tab="project"]')
  await mobile.selectOption('#board-project','P07')
  assert.equal(await mobile.locator('.mobile-row').count(),7)
- await mobile.selectOption('#board-metric','1')
+ await mobile.selectOption('#board-metric','0')
  await click(mobile,'#direction')
  await sshot(mobile,'phone-board')
  await click(mobile,'#compare')

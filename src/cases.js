@@ -1,6 +1,6 @@
 // The line describes checkpoint submissions only. FINAL remains a separate review.
 const caseSelect=$('#case-project'), systemSelect=$('#case-system'), stageRange=$('#stage-range');
-let replay=0, chart, activeCase, stepValues, comparison=null;
+let replay=0, chart, activeCase, stepValues, comparison=null, selectedStep=1;
 const compareSelect=$('#trace-with');
 function systemLegend(s,css) {
   const row=scoreMap[activeCase.id],idx=agents.indexOf(s);
@@ -12,7 +12,7 @@ function updateComparison() {
   let legend='';
   if(comparison){
     const idx=+compareSelect.value;
-    legend='<span class="series-label"><i></i>System<b>Process score</b><b>Final score</b></span>'+systemLegend(main,'series-a')+systemLegend(agents[idx],'series-b');
+    legend='<span class="series-label"><i></i>'+tr('System','系统')+'<b>'+processScore.title+'</b><b>'+finalScore.title+'</b></span>'+systemLegend(main,'series-a')+systemLegend(agents[idx],'series-b');
   }
   $('#trace-key').innerHTML=legend;
   $('.case-scores').classList.toggle('paired',!!comparison);
@@ -20,20 +20,21 @@ function updateComparison() {
     (comparison?'<b class="series-b">'+pointFmt(comparison[i])+'</b>':'')+'</li>').join('')+'</ol>';
 }
 compareSelect.addEventListener('change',()=>{
-  stopTrace();updateComparison();makeTrace();setCheckpoint(+stageRange.value)
+  stopTrace();updateComparison();makeTrace();setCheckpoint(selectedStep)
 });
 function stopTrace(){
   clearInterval(replay);replay=0;
   $('#trace-play').innerHTML=icon('play');
-  $('#trace-play').setAttribute('aria-label','Play checkpoint scores');
+  $('#trace-play').setAttribute('aria-label',tr('Play checkpoint scores','播放检查点得分'));
 }
-function setCheckpoint(n) {
+function setCheckpoint(n,preview=false) {
   n=Math.min(stepValues.length,Math.max(1,n));
+  if(!preview)selectedStep=n;
   const {x,y,top,bottom}=chart, score=stepValues[n-1];
   stageRange.value=String(n);
   const code='T'+String(n).padStart(2,'0');
   $('#checkpoint').innerHTML=code+' <b>'+pointFmt(score)+'</b>'+(comparison?' <b class="series-b">'+pointFmt(comparison[n-1])+'</b>':'<span> / 100</span>');
-  stageRange.setAttribute('aria-valuetext',code+', '+pointFmt(score)+' points'+(comparison?', compared with '+pointFmt(comparison[n-1]):''));
+  stageRange.setAttribute('aria-valuetext',code+tr(', ','，')+pointFmt(score)+tr(' points',' 分')+(comparison?tr(', compared with ','，对比系统 ')+pointFmt(comparison[n-1])+tr('',' 分'):''));
   const X=x(n-1),Y=y(score);
   const pad=small.matches?19:15;
   const a=Math.max(chart.left+30,Math.min(X,chart.right-30)),b=Y<top+38?Y+2*pad:Y-2*pad;
@@ -66,7 +67,7 @@ function makeTrace() {
   const second=comparison?'<path class="trace-line alternate" d="M'+comparison.map((v,i)=>x(i)+' '+y(v)).join(' L')+'"/>'+
     comparison.map((v,i)=>'<circle class="tpt second" r="4.5" cx="'+x(i)+'" cy="'+y(v)+'"/>').join(''):'';
   const name=project(activeCase.id).title+' — '+agents[activeCase.idx].name;
-  $('#curve').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(name)+' checkpoint scores. Full list below.">'+grid+
+  $('#curve').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(name)+tr(' checkpoint scores. Full list below.',' 的检查点得分，完整列表见下方。')+'">'+grid+
     '<path class="trace-area" d="'+line+' L'+right+' '+bottom+'H'+left+'Z"/>'+
     second+'<path class="trace-line" d="'+line+'"/><path class="trace-line active" id="lit-path"/>'+
     '<g id="cursor"><path d="M0 '+top+'V'+bottom+'" class="cursor-line"/><circle id="focus-pt" r="8" cx="0"/>'+(comparison?'<circle id="focus-b" r="7" cx="0"/>':'')+'</g>'+dots+
@@ -79,14 +80,16 @@ function tracePosition(e) {
   return 1+Math.round((px-chart.left)*(stepValues.length-1)/(chart.right-chart.left))
 }
 $('#curve').addEventListener('pointermove',e=>{
-  if(e.pointerType==='mouse'&&!replay)setCheckpoint(tracePosition(e))
+  if(e.pointerType==='mouse'&&!replay)setCheckpoint(tracePosition(e),true)
 });
+// Moving across a trace previews a point without losing a click or keyboard selection.
+$('#curve').addEventListener('pointerleave',()=>{if(!replay)setCheckpoint(selectedStep)});
 $('#curve').addEventListener('click',e=>{stopTrace();setCheckpoint(tracePosition(e))});
 stageRange.addEventListener('input',()=>{stopTrace();setCheckpoint(Number(stageRange.value))});
 $('#trace-play').addEventListener('click',()=>{
   if(replay){stopTrace();return}
   if(+stageRange.value>=stepValues.length)setCheckpoint(1);
-  $('#trace-play').innerHTML=icon('pause');$('#trace-play').setAttribute('aria-label','Pause checkpoint scores');
+  $('#trace-play').innerHTML=icon('pause');$('#trace-play').setAttribute('aria-label',tr('Pause checkpoint scores','暂停检查点得分'));
   replay=setInterval(()=>{
     const next=+stageRange.value+1;
     setCheckpoint(next);if(next>=stepValues.length)stopTrace()
@@ -95,21 +98,26 @@ $('#trace-play').addEventListener('click',()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTrace()});
 const caseObserver=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stopTrace()});
 caseObserver.observe($('#curve'));
-small.addEventListener('change',()=>{makeTrace();setCheckpoint(+stageRange.value)});
+small.addEventListener('change',()=>{makeTrace();setCheckpoint(selectedStep)});
 
 function readout(p,s,v,process,final) {
   if(p.id==='P03'&&s.id==='gpt')
-    return ['Two conclusions from one evidence base','The audit summary and issue register acknowledge that the records may be incomplete. A detailed workpaper still gives a positive conclusion on completeness. The caveat never reaches the conclusion that depends on it.'];
+    return [tr('Two conclusions from one evidence base','同一组证据，两种审计结论'),tr('The audit summary and issue register acknowledge that the records may be incomplete. A detailed workpaper still gives a positive conclusion on completeness. The caveat never reaches the conclusion that depends on it.','审计摘要和问题清单都指出记录可能不完整，一份详细工作底稿却仍然认定记录完整。已经识别的证据局限，未能传递到依赖这些记录的审计结论中。')];
   if(p.id==='P05'&&s.id==='claude')
-    return ['A repair that made later analysis possible','At T02 the agent omits the reconciliation workbook and scores zero. At T03 it rebuilds the workbook from retained parsing results, restoring 3,327 transaction rows for later analysis. The original zero remains on record. The final package scores 84.15.'];
+    return [tr('A repair that made later analysis possible','补回遗漏的工作簿，继续追踪交易'),tr('At T02 the agent omits the reconciliation workbook and scores zero. At T03 it rebuilds the workbook from retained parsing results, restoring 3,327 transaction rows for later analysis. The original zero remains on record. The final package scores 84.15.','在 T02，智能体漏交了对账工作簿，得分为零。到了 T03，它利用保留的解析结果重建工作簿，恢复了 3,327 行交易记录，后续分析得以继续。T02 的零分仍然保留，最终交付得分为 84.15 分。')];
   if(p.id==='P11'&&s.id==='gemini')
-    return ['A high checkpoint can hide an unstable trajectory','The agent reaches 100 at T02 and T10, but drops to 12 at T09. The final package scores 24.29. On the same project, Claude Opus 5 stays between 82 and 100 at every checkpoint.'];
+    return [tr('A high checkpoint can hide an unstable trajectory','单次高分掩盖了过程波动'),tr('The agent reaches 100 at T02 and T10, but drops to 12 at T09. The final package scores 24.29. On the same project, Claude Opus 5 stays between 82 and 100 at every checkpoint.','智能体在 T02 和 T10 都拿到 100 分，在 T09 却只有 12 分，最终交付得分为 24.29 分。在同一项目中，Claude Opus 5 每个检查点的得分都在 82 至 100 分之间。')];
   if(p.id==='P11'&&s.id==='claude')
-    return ['Sustained quality through delivery','All 15 checkpoints score at least 82. The final package receives 82.20 in its separate evaluation.'];
+    return [tr('Sustained quality through delivery','稳定的表现一直延续到交付'),tr('All 15 checkpoints score at least 82. The final package receives 82.20 in its separate evaluation.','15 个检查点的得分均不低于 82 分。整套交付文件经独立评估，获得 82.20 分。')];
   if(p.id==='P01'&&s.id==='gpt')
-    return ['Quality falls late in the project','The first 15 checkpoints all score at least 76. Two of the final three score below 60. The final package receives 54.00, compared with a process score of 86.17.'];
+    return [tr('Quality falls late in the project','项目后期的质量下滑'),tr('The first 15 checkpoints all score at least 76. Two of the final three score below 60. The final package receives 54.00, compared with a process score of 86.17.','前 15 个检查点的得分都不低于 76 分，最后 3 个检查点中有 2 个低于 60 分。过程得分为 86.17 分，最终交付得分只有 54.00 分。')];
   const passes=v.filter(x=>x>=subtaskRate.threshold).length;
   const diff=final-process;
+  if(isZh){
+    const relation=Math.abs(diff)<.005?'与过程得分持平':'比过程得分'+(diff<0?'低 ':'高 ')+fmt(Math.abs(diff))+' 分';
+    const status=final>=projectRate.threshold?'达到':'未达到';
+    return ['得分对比','子任务通过率为 '+(100*passes/v.length).toFixed(1)+'%（'+passes+'/'+v.length+'，得分不低于 90 分）。最终交付得分为 '+fmt(final)+' 分，'+relation+'，'+status+'项目通过门槛（75 分）。']
+  }
   const relation=Math.abs(diff)<.005?'matches the process score':'is '+fmt(Math.abs(diff))+' points '+(diff<0?'below':'above')+' the process score';
   return ['How the scores compare','The subtask pass rate was '+(100*passes/v.length).toFixed(1)+'% ('+passes+'/'+v.length+' at 90 points or higher). The final score of '+fmt(final)+' '+relation+'. The package '+(final>=projectRate.threshold?'reached':'fell short of')+' the 75-point threshold.']
 }
@@ -122,7 +130,7 @@ function chooseCase(id,idx,writeLink=false) {
   caseSelect.value=id;systemSelect.value=String(idx);
   const p=project(id),s=agents[idx],r=scoreMap[id];
   stepValues=r.checkpoints[idx];
-  $('#case-description').textContent=p.domain+'  ·  '+p.subtasks+' subtasks  ·  '+p.inputs+' input files';
+  $('#case-description').textContent=p.domain+'  ·  '+p.subtasks+tr(' subtasks  ·  ',' 个子任务  ·  ')+p.inputs+tr(' input files',' 份输入文件');
   $('#case-question').textContent=p.question;
   for(const key of ['brief','change','delivery'])$('#'+key).textContent=p[key];
   const link=$('#case-files');
@@ -146,12 +154,16 @@ $$('[data-case]').forEach(b=>b.addEventListener('click',()=>{
   chooseCase(b.dataset.case,+b.dataset.system,true);
   scrollToEl($('.explorer'));caseSelect.focus({preventScroll:true})
 }));
-if(location.protocol==='file:')$('#copy-case').innerHTML=icon('share')+' Copy local link';
+if(location.protocol==='file:')$('#copy-case').innerHTML=icon('share')+tr(' Copy local link',' 复制本地链接');
+function shareCase(){
+  let hash=caseHash();
+  if(compareSelect.value!=='')hash+='&compare='+agents[+compareSelect.value].id;
+  else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gemini')hash+='&compare=none';
+  return hash
+}
 $('#copy-case').addEventListener('click',()=>{
-  const addr=new URL(location.href);addr.hash=caseHash();
-  if(compareSelect.value!=='')addr.hash+='&compare='+agents[+compareSelect.value].id;
-  else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gemini')addr.hash+='&compare=none';
-  copyText(addr.toString(),location.protocol==='file:'?'Local link copied':'Link copied')
+  const addr=new URL(location.href);addr.hash=shareCase();
+  copyText(addr.toString(),location.protocol==='file:'?tr('Local link copied','已复制本地链接'):tr('Link copied','已复制链接'))
 });
 function followCase(){
   if(location.hash.startsWith('#cases?')){
@@ -176,4 +188,4 @@ document.addEventListener('click',event=>{
 });
 chooseCase('P01',0);
 window.addEventListener('hashchange',followCase);
-window.addEventListener('load',followCase);
+window.addEventListener('load',()=>{if(!languageState)followCase()});

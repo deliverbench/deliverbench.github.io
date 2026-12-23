@@ -36,7 +36,15 @@ function line(x,y,X,Y,col,width=1,dash=[]){
   c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=width;
   c.setLineDash(dash);c.stroke();c.setLineDash([]);
 }
+const words=txt=>window.filmText?.[txt]??txt;
+const chineseFont='"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
 function type(txt,x,y,sz,weight=550,col=ink,align='left',family='Fig',spacing=-.025){
+  txt=words(txt);
+  if(/\p{Script=Han}/u.test(txt)){
+    family='Fig, '+chineseFont;
+    spacing=spacing>0 ? .045 : 0;
+    weight=Math.min(600,weight);
+  }
   c.font=weight+' '+sz+'px '+family;
   c.textAlign=align;c.textBaseline='alphabetic';
   c.letterSpacing=(spacing*sz)+'px';
@@ -71,8 +79,8 @@ function checkpoint(x,y,v,r=12,col=blue){
 }
 function chip(x,y,col,s,label){
   layer(()=>{
-    c.font='600 20px Fig';c.letterSpacing='0px';
-    const w=c.measureText(label).width;
+    c.font='600 20px Fig, '+chineseFont;c.letterSpacing='0px';
+    const w=c.measureText(words(label)).width;
     c.translate(x,y);
     box(-w/2-25,-20,w+50,40,20,col);
     type(label,0,7,20,630,s,'center','Fig',0);
@@ -135,7 +143,7 @@ function chapter(t,n,txt,dark=false){
   const col=dark?'#a4bbdc':soft;
   rise(t,-.06,()=>{
     box(87,69,10,10,2,orange);
-    mono('0'+n+'   /   '+txt,114,81,18,col);
+    mono('0'+n+'   /   '+words(txt),114,81,18,col);
     type('DeliverBench',1510,84,26,740,dark?white:ink,'right','Fig',-.033);
   },15);
 }

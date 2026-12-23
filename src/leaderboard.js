@@ -1,30 +1,32 @@
 // Each sortable column owns its definition, raw comparator, scale and precision.
-const rankNames=['final','pass','process','subtasks'];
-const overviewSort={by:Math.max(0,rankNames.indexOf(new URLSearchParams(location.search).get('rank'))),order:-1};
+const rankNames=['pass','final','subtasks','process'];
+const defaultRank=rankNames.indexOf('final');
+const requestedRank=rankNames.indexOf(new URLSearchParams(location.search).get('rank'));
+const overviewSort={by:requestedRank<0?defaultRank:requestedRank,order:-1};
 const state={view:'overview',layout:'table',...overviewSort};
 const qaSelect=$('#board-quality'),pSelect=$('#board-project'),sortSelect=$('#board-metric'),sortDirection=$('#direction');
 const rankOptions=$('#rank-options'),otherRank=$('#other-rank');
 const labels={
   overview:'',
-  quality:'Quality scores measure the submitted work before final acceptance gates apply.',
-  resources:'Hours and tokens are averages per project. Runtime includes time spent waiting for model responses and running tools.'
+  quality:tr('Quality scores measure the submitted work before final acceptance gates apply.','质量得分反映应用最终验收门槛前的表现。'),
+  resources:tr('Hours and tokens are averages per project. Runtime includes time spent waiting for model responses and running tools.','展示每个项目的平均耗时和 Token 用量。耗时包含等待模型响应和运行工具的时间。')
 };
 const boardBreakpoint=matchMedia('(max-width: 810px)');
-const finalScore={title:'Final score',value:s=>s.final};
-const processScore={title:'Process score',value:s=>s.process};
-const projectRate={title:'Project pass rate',threshold:75,value:s=>s.projectsPassed,total:research.projects};
-const subtaskRate={title:'Subtask pass rate',threshold:90,value:s=>s.tasksPassed,total:research.subtasks};
-const overviewColumns=[finalScore,projectRate,processScore,subtaskRate];
+const finalScore={title:tr('Final score','最终交付得分'),value:s=>s.final};
+const processScore={title:tr('Process score','过程得分'),value:s=>s.process};
+const projectRate={title:tr('Project pass rate','项目通过率'),threshold:75,value:s=>s.projectsPassed,total:research.projects};
+const subtaskRate={title:tr('Subtask pass rate','子任务通过率'),threshold:90,value:s=>s.tasksPassed,total:research.subtasks};
+const overviewColumns=[projectRate,finalScore,subtaskRate,processScore];
 function cols(){
   if(state.view==='overview')return overviewColumns;
   if(state.view==='project'){
     const group=scoreMap[pSelect.value];
     const total=project(pSelect.value).subtasks;
     return [
+      {title:tr('Project passed','项目是否通过'),threshold:projectRate.threshold,value:(_,i)=>Number(group.final[i]>=projectRate.threshold),binary:true,total:1},
       {...finalScore,value:(_,i)=>group.final[i]},
-      {title:'Project passed',threshold:projectRate.threshold,value:(_,i)=>Number(group.final[i]>=projectRate.threshold),binary:true,total:1},
-      {...processScore,value:(_,i)=>group.process[i]},
-      {...subtaskRate,value:(_,i)=>group.checkpoints[i].filter(v=>v>=subtaskRate.threshold).length,total}
+      {...subtaskRate,value:(_,i)=>group.checkpoints[i].filter(v=>v>=subtaskRate.threshold).length,total},
+      {...processScore,value:(_,i)=>group.process[i]}
     ]
   }
   if(state.view==='quality'){
@@ -32,8 +34,8 @@ function cols(){
     return research[attr==='dimensions'?'quality':'targets'].map((q,k)=>({title:q,value:s=>s[attr][k],precision:1}))
   }
   return [finalScore,processScore,
-    {title:'Runtime (h)',value:s=>s.hours,max:11,less:true},
-    {title:'Tokens (M)',value:s=>s.tokens,max:170,less:true,precision:1}];
+    {title:tr('Runtime (h)','耗时（小时）'),value:s=>s.hours,max:11,less:true},
+    {title:tr('Tokens (M)','Token（百万）'),value:s=>s.tokens,max:170,less:true,precision:1}];
 }
 function metricLabel(col,html=false){
   const limit=col.threshold?'≥ '+col.threshold:'';
@@ -41,7 +43,7 @@ function metricLabel(col,html=false){
   return col.title+(html?' <span class="threshold">'+limit+'</span>':' '+limit);
 }
 function pretty(v,col,compact=false) {
-  if(col.binary)return v?'Yes':'No';
+  if(col.binary)return v?tr('Yes','通过'):tr('No','未通过');
   if(col.total){
     const limit=compact?'<span class="compact-limit"> · ≥'+col.threshold+'</span>':'';
     return '<span class="rate">'+(100*v/col.total).toFixed(1)+'%</span><small class="count"><span>'+v+'/'+col.total+'</span>'+limit+'</small>';
@@ -53,7 +55,8 @@ function percent(value,column){
 }
 function displaySystem(s) {
   if(state.view!=='project')return systemHTML(s);
-  const label='Explore '+s.name+' on '+project(pSelect.value).title;
+  const name=project(pSelect.value).title;
+  const label=tr('Explore '+s.name+' on '+name,'查看 '+s.name+' 在「'+name+'」中的表现');
   return '<a class="open-run" title="'+esc(label)+'" href="#cases?project='+pSelect.value+'&amp;agent='+s.id+'">'+
       systemHTML(s)+icon('chev-right')+'</a>'
 }
@@ -76,7 +79,7 @@ function boardTable(sorted,columns,orderKey){
     }).join('');
     return '<tr><td class="rank"><b>'+rank+'</b></td><th scope="row">'+displaySystem(s)+'</th>'+cells+'</tr>'
   }).join('');
-  return '<table class="scores '+state.view+(dense?' dense':'')+'"><caption class="sr">Ranking of agent systems by '+metricLabel(columns[orderKey])+'</caption><thead><tr><th scope="col">Rank</th><th scope="col">Agent system</th>'+heading+'</tr></thead><tbody>'+rows+'</tbody></table>'
+  return '<table class="scores '+state.view+(dense?' dense':'')+'"><caption class="sr">'+tr('Ranking of agent systems by ','智能体系统排名，依据为')+metricLabel(columns[orderKey])+'</caption><thead><tr><th scope="col">'+tr('Rank','排名')+'</th><th scope="col">'+tr('Agent system','智能体系统')+'</th>'+heading+'</tr></thead><tbody>'+rows+'</tbody></table>'
 }
 function boardCards(sorted,columns,by) {
   const col=columns[by];
@@ -104,25 +107,26 @@ function renderBoard(restoreSort=false){
     press('[data-rank]',$('[data-rank="'+by+'"]'));
     otherRank.value=by>1?String(by):'';
     otherRank.parentElement.classList.toggle('selected',by>1);
-    $('#more-name').textContent=by===2?'Process':by===3?'Subtasks':'More';
+    $('#more-name').textContent=by===2?tr('Subtasks','子任务'):by===3?tr('Process','过程分'):tr('More','更多');
   }
   $('#project-option').hidden=view!=='project';
   $('#quality-option').hidden=view!=='quality';
   $('#metric-option').hidden=overview||!controls;
   sortDirection.hidden=!overview&&!controls;
-  const direction=order===-1?'High first':'Low first';
+  const direction=order===-1?tr('High first','从高到低'):tr('Low first','从低到高');
   sortDirection.innerHTML=icon(order===-1?'down':'up')+'<span>'+direction+'</span>';
-  sortDirection.setAttribute('aria-label',direction+'. Reverse order');
+  sortDirection.setAttribute('aria-label',direction+tr('. Reverse order','，点击反向排序'));
   sortSelect.innerHTML=columns.map((c,i)=>'<option value="'+i+'">'+metricLabel(c)+'</option>').join('');
   sortSelect.value=String(by);
   let hint=labels[view];
   if(view==='project'){
     const chosen=project(pSelect.value);
-    hint='A project passes with a final score of at least 75. Select an agent to explore all '+chosen.subtasks+' checkpoints.';
+    hint=tr('A project passes with a final score of at least 75. Select an agent to explore all '+chosen.subtasks+' checkpoints.',
+      '最终交付得分达到 75 分即为通过。选择一套系统，可查看全部 '+chosen.subtasks+' 个检查点的得分。');
   }
   $('#metric-hint').textContent=hint;
   $('#metric-hint').hidden=!hint;
-  $('#sort-status').textContent='Showing '+metricLabel(col)+(order===-1?', highest first.':', lowest first.');
+  $('#sort-status').textContent=tr('Showing '+metricLabel(col)+(order===-1?', highest first.':', lowest first.'),'已按'+metricLabel(col)+'排序，'+direction+'。');
   $('#board').innerHTML=layout==='chart'?boardChart(sorted,col):compact?boardCards(sorted,columns,by):boardTable(sorted,columns,by);
   if(restoreSort)$('[data-sort="'+by+'"]')?.focus({preventScroll:true});
 }
@@ -133,7 +137,7 @@ function syncRankLink(i){
   clearTimeout(rankLinkTimer);
   rankLinkTimer=setTimeout(()=>{
     const url=new URL(location);
-    if(i===0)url.searchParams.delete('rank');
+    if(i===defaultRank)url.searchParams.delete('rank');
     else url.searchParams.set('rank',rankNames[i]);
     if(url.href!==location.href)history.replaceState(history.state,'',url)
   },130)
@@ -154,7 +158,7 @@ $('#board').addEventListener('click',e=>{
 $$('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
   press('[data-tab]',btn);
   state.view=btn.dataset.tab;
-  Object.assign(state,state.view==='overview'?overviewSort:{by:0,order:-1});
+  Object.assign(state,state.view==='overview'?overviewSort:{by:state.view==='project'?defaultRank:0,order:-1});
   renderBoard()
 }));
 $$('[data-layout]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -175,13 +179,13 @@ function compareAgents(){
   const a=agents[ia],b=agents[ib];
   for(const o of left.options)o.disabled=+o.value===ib;
   for(const o of right.options)o.disabled=+o.value===ia;
-  const stats=[...overviewColumns,{title:'Hours / project',value:s=>s.hours},{title:'Tokens (M)',value:s=>s.tokens,precision:1}];
+  const stats=[...overviewColumns,{title:tr('Hours / project','单项目耗时（小时）'),value:s=>s.hours},{title:tr('Tokens (M)','Token（百万）'),value:s=>s.tokens,precision:1}];
   const header=stats.map(c=>'<div><span>'+metricLabel(c,true)+'</span><strong>'+pretty(c.value(a),c)+'</strong><strong>'+pretty(c.value(b),c)+'</strong></div>').join('');
   const pairs=projects.map(p=>{
     const [x,y]=[scoreMap[p.id].final[ia],scoreMap[p.id].final[ib]];
     return '<div class="mini-row"><span>'+p.id+' · '+esc(p.short)+'</span><div class="pair-bars"><i style="width:'+x+'%"></i><i style="width:'+y+'%"></i></div><b class="pair-a">'+fmt(x)+'</b><b class="pair-b">'+fmt(y)+'</b></div>'
   }).join('');
-  $('#comparison').innerHTML='<div class="legend"><span><i></i>'+esc(a.name)+'</span><span><i></i>'+esc(b.name)+'</span></div><div class="compare-stats">'+header+'</div><h3 class="compare-caption">Final scores by project</h3>'+pairs;
+  $('#comparison').innerHTML='<div class="legend"><span><i></i>'+esc(a.name)+'</span><span><i></i>'+esc(b.name)+'</span></div><div class="compare-stats">'+header+'</div><h3 class="compare-caption">'+tr('Final scores by project','各项目的最终交付得分')+'</h3>'+pairs;
 }
 $('#compare').addEventListener('click',()=>{
   compareAgents();

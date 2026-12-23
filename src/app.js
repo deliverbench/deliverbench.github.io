@@ -1,3 +1,5 @@
+const isZh=document.documentElement.lang==='zh-CN';
+const tr=(en,zh)=>isZh?zh:en;
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
 const {results: research, projects, film} = JSON.parse($('#research-data').textContent);
@@ -35,16 +37,32 @@ async function copyText(text,success) {
     document.body.append(box);box.select();
     const copied=document.execCommand('copy');
     box.remove();focus?.focus({preventScroll:true});
-    if(!copied){window.prompt('Copy the selected text',text);return}
+    if(!copied){window.prompt(tr('Copy the selected text','请复制选中的文字'),text);return}
   }
   notify(success)
 }
-$('#copy-bib').addEventListener('click',()=>copyText($('#bib').textContent,'BibTeX copied'));
+$('#copy-bib').addEventListener('click',()=>copyText($('#bib').textContent,tr('BibTeX copied','已复制 BibTeX')));
 
 const navButton=$('.menu'), navBar=$('#topnav');
+if(location.protocol==='file:'){
+  // A local WebKit download link can open the CSV over the current page.
+  const script=document.createElement('script');
+  script.deliver=files=>{
+    for(const a of $$('a[download][href^="data/"]')){
+      const name=a.getAttribute('href').slice(5);
+      if(!Object.hasOwn(files,name))continue;
+      const type=name.endsWith('.csv')?'text/csv;charset=utf-8':'text/plain;charset=utf-8';
+      a.href=URL.createObjectURL(new Blob([files[name]],{type}));
+      a.download=name
+    }
+    script.remove()
+  };
+  script.src='data/downloads.js';
+  document.head.append(script)
+}
 function menu(open) {
   navButton.setAttribute('aria-expanded',String(open));
-  navButton.setAttribute('aria-label',open?'Close menu':'Open menu');
+  navButton.setAttribute('aria-label',open?tr('Close menu','关闭菜单'):tr('Open menu','打开菜单'));
   navButton.innerHTML=icon(open?'close':'menu');
   navBar.classList.toggle('visible',open)
 }
@@ -159,7 +177,7 @@ movie.addEventListener('seeked',renderCaption);
 movie.addEventListener('timeupdate',renderCaption);
 function playMovie() {
   movie.play().catch(()=>{
-    if(filmDialog.open&&movie.error)$('.film-options a').textContent='Open the MP4 in a video player';
+    if(filmDialog.open&&movie.error)$('.film-options a').textContent=tr('Open the MP4 in a video player','在播放器中打开 MP4');
   })
 }
 $$('[data-film]').forEach(a=>a.addEventListener('click',e=>{
@@ -171,7 +189,7 @@ $$('[data-film]').forEach(a=>a.addEventListener('click',e=>{
 }));
 $$('[data-seek]').forEach(btn=>btn.addEventListener('click',()=>{
   const start=+btn.dataset.seek;
-  movie.currentTime=start===0?0:start+.74;playMovie()
+  movie.currentTime=start===0?0:start+.74;renderCaption();playMovie()
 }));
 movie.addEventListener('timeupdate',()=>{
   const buttons=$$('[data-seek]');
