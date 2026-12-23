@@ -153,7 +153,14 @@ def check_page(zh):
     assert html.count('data-link="motivation"')==2
     assert language.COPY["workflow"][int(zh)] in html
     assert 'class="edition"' not in html
-    assert html.count('data-topic=') == 14
+    assert html.count('data-topic=') == 15
+    assert 'data-topic="feedback" href="#feedback"' in html
+    assert html.count('class="exchange-result"') == 6
+    assert html.count('name="exchange"') == 3
+    for key in ('ask', 'request', 'review'):
+        assert html.count(f'name="exchange-{key}"') == 2
+        assert f'{key}First-answer' in html and f'{key}Second-answer' in html
+    assert ('8 个项目中设置了 47 个反馈事件' if zh else '47 feedback events across 8 projects') in html
     assert html.count('data-batch=') == len(PROJECTS)
     assert html.count('class="outcome-cell') == len(PROJECTS)*len(SYSTEMS)
     assert html.count('class="outcome-cell passed"') == sum(s["projectsPassed"] for s in SYSTEMS)

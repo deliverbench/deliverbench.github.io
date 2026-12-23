@@ -40,6 +40,8 @@ ICONS = {
     "code": "M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18",
     "repeat": "M3 11a9 9 0 1 1 2 7M3 4v7h7",
     "files": "M3 6h7l2 2h9v12H3zM5 3h6l2 2h6",
+    "message": "M4 4h16v12H9l-5 4zM8 9h8M8 12h5",
+    "review": "M4 3h15v6M4 3v18h7M8 8h6M8 12h3M13 18l7-7 2 2-7 7-3 1z",
     "sheet": "M5 3h14v18H5zM5 8h14M5 12h14M5 16h14M11 8v13",
     "slides": "M3 5h18v12H3zM12 17v4M7 13l4-4 4 3 3-3",
 }
@@ -58,7 +60,8 @@ def icon(key):
 
 SUBNAV = {
     "motivation": [("delegation", "Delegation"), ("revision", "Revision")],
-    "benchmark": [("construction", "Build"), ("input-batches", "Inputs"), ("scoring", "Score")],
+    "benchmark": [("construction", "Build"), ("input-batches", "Inputs"),
+                  ("feedback", "Feedback"), ("scoring", "Score")],
     "findings": [("gap", "Gap"), ("project-results", "Map"), ("quality-cost", "Uses"),
                  ("harness", "Tools"), ("reliability", "Validity")],
     "cases": [("trajectories", "Trace"), ("audit-evidence", "Auditing"),

@@ -53,6 +53,16 @@ try{
       overlap('.workhead','.client');
       overlap('.intro','.filmstrip');
       overlap('.case-sub','#case-question');
+      for(const mode of ['ask','request','review']){
+        $('.exchange-modes [value="'+mode+'"]').checked=true;
+        for(const s of ['.exchange','.exchange-modes','#example-'+mode,'#feedback .feedback-scope'])check(s);
+        overlap('.exchange figcaption','.exchange-modes');
+        overlap('#example-'+mode+' .exchange-pick','#example-'+mode+' .exchange-answers');
+        for(const el of document.querySelectorAll('.exchange label span,#example-'+mode+' p')){
+          if(el.clientWidth&&el.scrollWidth>el.clientWidth+2)errs.add('feedback overflow '+mode+' '+el.textContent.slice(0,22));
+        }
+      }
+      $('.exchange-modes [value="ask"]').checked=true;
       $('#additional-tab').click();
       for(const s of ['.cohorts','.section-head','.additional-table','#additional-board'])check(s);
       for(const el of document.querySelectorAll('.cohorts button,.additional-table th,.additional-table td,.additional-table button')){

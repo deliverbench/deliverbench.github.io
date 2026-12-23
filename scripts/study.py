@@ -89,6 +89,41 @@ def release_map(projects, zh):
         <p class="note">@@t:releasesNotes@@</p></figure>'''
 
 
+def feedback_examples():
+    """Paired examples use local radio groups, including for offline and script-free readers."""
+    modes, examples = [], []
+    for key, icon in (("ask", "message"), ("request", "files"), ("review", "review")):
+        selected = " checked" if key == "ask" else ""
+        modes.append(f'''<label><input type="radio" name="exchange" value="{key}"{selected}
+            aria-controls="example-{key}"><span>@@i:{icon}@@ @@t:{key}Label@@</span></label>''')
+        choices, replies = [], []
+        for i, option in enumerate(("First", "Second")):
+            name = key + option
+            selected = "" if i else " checked"
+            choices.append(f'''<label><input type="radio" name="exchange-{key}" value="{i}"{selected}
+                aria-controls="{name}-answer"><span>@@t:{name}@@</span></label>''')
+            replies.append(f'''<div class="exchange-result" id="{name}-answer">
+              <div><b>@@t:{key}Role@@</b><p>@@t:{name}Reply@@</p></div>
+              <div><b>@@t:exchangeUpdate@@</b><p>@@t:{name}Next@@</p></div>
+            </div>''')
+        examples.append(f'''<div class="exchange-example" id="example-{key}">
+          <div class="exchange-pick" role="radiogroup" aria-labelledby="prompt-{key}">
+            <b id="prompt-{key}">@@t:{key}Prompt@@</b>{"".join(choices)}
+          </div>
+          <div class="exchange-route" aria-hidden="true">
+            <svg viewBox="0 0 80 100" preserveAspectRatio="none">
+              <path d="M0 25C40 25 40 50 80 50"/><path d="M0 75C40 75 40 50 80 50"/>
+            </svg>
+          </div>
+          <div class="exchange-answers" aria-live="polite" aria-atomic="true">{"".join(replies)}</div>
+        </div>''')
+    return f'''<figure class="exchange">
+      <figcaption>@@t:exchangeCaption@@</figcaption>
+      <div class="exchange-modes" role="radiogroup" aria-label="@@t:exchangeChoose@@">{"".join(modes)}</div>
+      {"".join(examples)}
+    </figure>'''
+
+
 def threshold_map(projects, zh):
     # The same cells become one model at a time on small screens.
     header = ''.join(f'<span title="{escape(p["title"])}">{p["id"]}</span>' for p in projects)

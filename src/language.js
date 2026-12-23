@@ -8,6 +8,7 @@ if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
 const anchors=['.intro','#leaderboard','.cohorts','.data-bar','#board','#additional-board','.additional-table',
   '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics',
   '#construction','.build-method','#units','#input-batches','.protocol','.batch-figure','.batch-reader',
+  '#feedback','.exchange',
   '#scoring','.evaluations','.acceptance','#findings','.gap-chart','#project-results','.threshold-map',
   '#quality-cost','.insights','#harness','.tool-chart','#reliability','.validation','#cases','.explorer',
   '.case-scores','.case-note','.story-grid','#audit-evidence','.audit-preview','#recovery','.recovery-path',
