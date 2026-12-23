@@ -140,6 +140,24 @@ try{
   assert.equal(await q.inputValue('#case-project'),'P03')
   ok('Touch navigation, project selector, score grid and language continuity')
   await q.close()
+
+  // WebKit can resolve a fragment without moving the viewport on a cold navigation.
+  const landing=await b.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+  landing.on('pageerror',err=>test.issues.push(err.message))
+  await landing.addInitScript(()=>{
+    window.addEventListener('pageshow',()=>{
+      document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+        window.scrollTo({top:location.hash==='#motivation'?0:240,behavior:'instant'})
+      }))
+    },{once:true})
+  })
+  await navigate(landing,new URL('zh.html#motivation',base).href)
+  const chapter=await landing.locator('#motivation').boundingBox()
+  assert(chapter.y>55&&chapter.y<180,'Initial fragment stayed at the top of the page: '+chapter.y)
+  await navigate(landing,new URL('index.html#scoring',base).href)
+  assert.equal(await landing.evaluate(()=>scrollY),240,'Existing scroll position must survive loading')
+  await landing.close()
+  ok('Direct chapter navigation on cold load preserves an existing reading position')
   assert.deepEqual(test.issues,[])
 }catch(e){
   test.issues.push(e.stack)

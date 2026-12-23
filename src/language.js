@@ -97,4 +97,19 @@ if(languageState){
     restorePosition(languageState);
     document.fonts.ready.then(()=>requestAnimationFrame(()=>restorePosition(languageState)))
   })
+}else if(location.hash){
+  // A cold WebKit navigation can resolve :target but leave the viewport at the top.
+  const hash=location.hash;
+  const chapter=document.getElementById(hash.slice(1));
+  const navigation=performance.getEntriesByType('navigation')[0];
+  if(chapter&&(!navigation||navigation.type==='navigate')){
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted)return;
+      document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+        if(location.hash===hash&&scrollY===0&&chapter.getBoundingClientRect().top>$('.topbar').offsetHeight){
+          chapter.scrollIntoView({block:'start',behavior:'instant'})
+        }
+      }))
+    },{once:true})
+  }
 }
