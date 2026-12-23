@@ -80,6 +80,8 @@ function tracePosition(e) {
   return 1+Math.round((px-chart.left)*(stepValues.length-1)/(chart.right-chart.left))
 }
 $('#curve').addEventListener('pointermove',e=>{
+  // Scrolling a shared checkpoint under a stationary mouse can fire pointermove in WebKit.
+  if(e.movementX===0&&e.movementY===0)return;
   if(e.pointerType==='mouse'&&!replay)setCheckpoint(tracePosition(e),true)
 });
 // Moving across a trace previews a point without losing a click or keyboard selection.
