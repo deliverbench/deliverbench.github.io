@@ -1,99 +1,343 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17365f">
-  <meta name="description" content="DeliverBench evaluates AI agents on 11 multi-stage professional projects across 7 domains. Explore results, delivery failures, and an expert-guided benchmark construction process.">
+  <title>DeliverBench — Evaluating AI agents on professional project delivery</title>
+  <meta name="description" content="Can AI agents deliver an entire professional project? Explore the benchmark, compare seven agent systems and trace how work changes from the first brief to the final handoff.">
+  <link rel="canonical" href="@@URL@@">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="DeliverBench — End-to-end professional project delivery">
-  <meta property="og:description" content="11 projects. 7 domains. 150 interdependent subtasks. Evaluating how AI agents carry their own work through a complete professional project.">
-  <meta property="og:image" content="{{SITE_URL}}assets/social-preview.png">
-  <meta property="og:url" content="{{SITE_URL}}">
+  <meta property="og:site_name" content="Humanlaya">
+  <meta property="og:title" content="DeliverBench — From brief to handoff">
+  <meta property="og:description" content="Evaluating AI agents on multi-stage professional projects across seven domains.">
+  <meta property="og:image" content="@@URL@@assets/social-preview.png">
+  <meta property="og:image:alt" content="DeliverBench and a miniature workspace with professionals in several disciplines">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="@@URL@@">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="{{SITE_URL}}">
-  <title>DeliverBench — Professional project delivery</title>
-  <link rel="icon" href="assets/favicon.svg?v=folio-b" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=paper-link-20261104">
-  <script src="app.js?v=p02-20261031" defer></script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/workspace.webp">
+  <link rel="stylesheet" href="@@STYLE@@">
+  <script>document.documentElement.className='js'</script>
+  <script src="@@SCRIPT@@" defer></script>
 </head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="nav-shell">
-    <a class="brand" href="#top" aria-label="DeliverBench home"><img src="assets/logo-folio.svg" width="36" height="36" alt=""><span>Deliver<span class="brand-light">Bench</span></span></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true">☰</span></button>
-    <nav id="main-nav" aria-label="Main navigation"><a href="#results">Results</a><a href="#cases">Cases</a><a href="#construction">Construction</a><a href="#evaluation">Evaluation</a><a href="#projects">Projects</a></nav>
+<body id="top">
+@@SPRITE@@
+<a href="#main" class="skip">Skip to content</a>
+<header class="topbar">
+  <div class="wrap mast">
+    <a class="wordmark" href="https://humanlaya.com/" aria-label="Humanlaya home"><img width="2000" height="310" src="assets/humanlaya.svg" alt="Humanlaya"></a>
+    <nav class="topnav" id="topnav" aria-label="Main">@@NAV@@</nav>
+    <div class="mast-end">
+      <a class="bordered paper-top" href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv, opens in a new tab">Paper @@i:out@@</a>
+      <button class="menu icon-btn js-required" aria-expanded="false" aria-controls="topnav" aria-label="Open menu">@@i:menu@@</button>
+    </div>
   </div>
+  <div id="reading-progress"></div>
 </header>
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="wrap hero-inner">
-      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> End-to-end professional project delivery</p>
-      <h1 id="hero-title">Deliver<span>Bench</span><span class="title-period">.</span></h1>
-      <p class="hero-subtitle">Benchmarking AI agents on delivering realistic multi-stage professional projects.</p>
-      <p class="hero-description">Agents work in a persistent workspace, incorporating new materials and client feedback while reusing, revising, and integrating their own earlier artifacts.</p>
-      <nav class="hero-actions" aria-label="Explore DeliverBench">
-        <a class="button primary" href="#results">View results <span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="#cases">Explore cases <span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H5v18h14V8L14 3Z M14 3v5h5 M8 12h8 M8 16h8"/></svg><span>Paper</span><span aria-hidden="true">↗</span></a>
-        <a class="button secondary" href="https://github.com/theseus-labs-rsi/deliverbench" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a>
-        <a class="button secondary" href="https://huggingface.co/datasets/deliverbench/DeliverBench" target="_blank" rel="noopener noreferrer"><span class="resource-icon" aria-hidden="true">🤗</span><span>Hugging Face</span><span aria-hidden="true">↗</span></a>
-      </nav>
-      <p class="hero-affiliation"><a href="https://humanlaya.com/" target="_blank" rel="noopener noreferrer">Humanlaya Data <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://theseus-labs-rsi.github.io/" target="_blank" rel="noopener noreferrer">Theseus Lab <span aria-hidden="true">↗</span></a></p>
-    </div>
-    <div class="wrap stats" aria-label="Benchmark scale"><div><strong>11</strong><span>Professional projects</span></div><div><strong>7</strong><span>Domains</span></div><div><strong>150</strong><span>Interdependent subtasks</span></div><div><strong>111</strong><span>Required final deliverables</span></div></div>
-  </section>
-  <section class="section overview" aria-labelledby="overview-title">
-    <div class="wrap">
-      <div class="section-heading"><div><p class="eyebrow">The evaluation unit</p><h2 id="overview-title">Multi-stage<br><em>professional projects.</em></h2></div><p>Later tasks inherit the agent’s own artifacts. New evidence and client feedback require revisions across files, until the final package is ready for handoff.</p></div>
-      <figure class="paper-figure"><a class="figure-link" href="assets/motivation.webp?v=20261028" data-lightbox data-caption="From personal assistance to professional project delivery. Illustrative failures include stage dependency violations, ignored new inputs, cross-file inconsistency, and unmet project requirements, alongside other delivery risks."><img src="assets/motivation.webp?v=20261028" width="3200" height="1795" alt="Personal assistance, task execution, and project delivery compared. DeliverBench follows interdependent subtasks and evolving inputs in a persistent workspace. The lower panel illustrates stage dependency violations, ignored new inputs, cross-file inconsistency, unmet project requirements, and other delivery risks." fetchpriority="high"></a><figcaption>From personal assistance to professional project delivery. DeliverBench tracks dependencies, revisions, and the joint state of the final package. The illustrated delivery failures are not exhaustive.</figcaption></figure>
-    </div>
-  </section>
-  <section class="section results-section" id="results" aria-labelledby="results-title">
-    <div class="wrap">
-      <div class="section-heading"><div><p class="eyebrow">Results</p><h2 id="results-title">How well do agents<br><em>deliver?</em></h2></div><p>Seven model–harness systems, evaluated across all 11 projects. Mean final-delivery scores range from <strong>40.39 to 65.00</strong> out of 100.</p></div>
-      <div class="results-panel">
-        <div class="panel-topline"><span class="snapshot">October 2026 results</span><span>77 system–project outcomes</span></div>
-        <div class="leaderboard-toolbar"><div><h3>Leaderboard</h3><p>Two metrics, one view. Bars share a 0–100 scale.</p></div><label id="sort-control" hidden>Sort by <select id="sort-by"><option value="final">Final delivery ↓</option><option value="pass_rate">Subtask pass rate ↓</option></select></label></div>
-        <p class="sr-only" id="sort-status" aria-live="polite" aria-atomic="true">Ranked by final delivery. The selected metric is emphasized.</p>
-        <table class="leaderboard" data-primary="final"><caption class="sr-only" id="table-caption">Seven evaluated systems, ranked by final-delivery score.</caption><colgroup><col class="rank-col"><col class="model-col"><col class="metric-col"><col class="metric-col"></colgroup><thead><tr><th scope="col">Rank</th><th scope="col">Model / harness</th><th scope="col" class="metric-heading" id="final-heading" aria-sort="descending">Final delivery<span class="metric-description">Score / 100 · mean of 11 projects</span><span class="sort-marker" aria-hidden="true">↓ Sorted by this metric</span></th><th scope="col" class="metric-heading" id="pass-heading" aria-sort="none">Subtask pass rate<span class="metric-description">% of 150 checkpoints scoring ≥ 90</span><span class="sort-marker" aria-hidden="true">↓ Sorted by this metric</span></th></tr></thead><tbody id="leaderboard-body">{{LEADERBOARD}}</tbody></table>
-        <div class="metric-note"><strong>Different metrics, different scopes.</strong><p>Final delivery evaluates the submitted project package. Subtask pass rate counts checkpoint submissions scoring at least 90; it is not a final-package acceptance rate. Model and harness are evaluated together.</p></div>
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap hero-content">
+      <div class="intro">
+        <div class="hero-label"><strong>ICLR 2027</strong> Agent evaluation</div>
+        <h1 id="title">Deliver<span>Bench</span></h1>
+        <h2>Can AI agents carry a professional project from brief to delivery?</h2>
+        <p>Across seven domains, agents must adapt to new evidence, revise their own work and deliver a set of files a client can use together.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#leaderboard">View leaderboard @@i:down@@</a>
+          <a href="assets/film/DeliverBench.mp4" class="watch" data-film><span>@@i:play@@</span> Watch the film <small>1:24</small></a>
+        </div>
       </div>
-      <details class="expandable more-results"><summary><span>More results</span><span class="summary-detail">Process scores · all 77 final scores · full analysis</span><span class="plus" aria-hidden="true">+</span></summary><div class="details-content"><h3>Checkpoint performance and final delivery</h3><p class="muted">Process scores first average subtasks within each project, then average the 11 projects equally. Process and final scores assess different artifact versions and evaluation scopes; the difference alone does not establish causal deterioration.</p><div class="table-scroll" role="region" aria-label="Process and final score comparison" tabindex="0"><table class="score-comparison"><caption>Scores out of 100 · shared scale for both columns</caption><colgroup><col><col><col></colgroup><thead><tr><th scope="col">System</th><th scope="col"><span class="score-key process" aria-hidden="true"></span>Process score</th><th scope="col"><span class="score-key final" aria-hidden="true"></span>Final delivery</th></tr></thead><tbody>{{PROCESS_TABLE}}</tbody></table></div><h3 class="spaced">Final delivery by project</h3><p class="muted">All final scores include applicable fatal gates. A triggered gate sets that project’s score to zero.</p><div class="table-scroll" role="region" aria-label="11 projects by seven systems; scroll horizontally" tabindex="0"><table class="matrix"><thead><tr><th scope="col">Project</th>{{MATRIX_HEADERS}}</tr></thead><tbody>{{MATRIX}}</tbody></table></div><figure class="paper-figure inset"><a class="figure-link" href="assets/results-overview.webp" data-lightbox data-caption="Main results: delivery scores, checkpoint pass rates, process scores, resource use, and diagnostic dimensions. Diagnostic dimension scores precede final project gates."><img src="assets/results-overview.webp" alt="Six-panel analysis of scores, process and final comparison, resource use, and diagnostic dimensions." loading="lazy" width="2600" height="1932"></a><figcaption>Additional diagnostic views of the same reporting snapshot.</figcaption></figure></div></details>
+      @@HERO@@
     </div>
   </section>
-  <section class="section" id="cases" aria-label="Project example and delivery cases"><div class="wrap">
-    {{P02_SHOWCASE}}
-    <script id="p02-data" type="application/json">{{P02_DATA}}</script>
-    <div class="section-heading"><div><p class="eyebrow">Selected cases</p><h2 id="cases-title">What breaks<br><em>at handoff?</em></h2></div><p>Information can be recorded in one artifact while a related file still says something else. Preserved outputs make these delivery failures visible.</p></div>
-    <div class="case-grid">
-      <article class="case-figure-card" aria-label="P03: Conflicting audit conclusions">
-        <figure><a class="figure-link" href="assets/cases/p03-gpt.webp" data-lightbox data-caption="P03 · Audit · Final package. The summary records unverified completeness while the detailed workpaper says the sample is complete."><img src="assets/cases/p03-gpt.webp" width="1719" height="936" alt="P03: Conflicting audit conclusions. The summary records unverified completeness while the detailed workpaper says the sample is complete." loading="lazy"></a><figcaption>Audit · Final package</figcaption></figure>
-        <details class="evidence-detail"><summary>Evidence & context <span aria-hidden="true">↗</span></summary><p>The summary records unverified population completeness and period coverage. The workpaper for the same control retains a positive sample-completeness and selection statement. The inconsistency lies in the supporting evidence state, not identical wording in the two files.</p><p class="source-locator">Evidence: audit workbook, ITGC-CE-2023 O17/Q17 and ITGC-CE-06 E12; issue register, row 10. Excerpts abbreviated and translated.</p></details>
-      </article>
-      <article class="case-figure-card" aria-label="P07: Correction stated, not applied">
-        <figure><a class="figure-link" href="assets/cases/p07-glm.webp" data-lightbox data-caption="P07 · Finance · T16 checkpoint. The correction note states 4,249.2, but the operative payment schedule retains 4,841.5. Amounts in CNY 10,000."><img src="assets/cases/p07-glm.webp" width="1719" height="939" alt="P07: Correction stated, not applied. The correction note states 4,249.2, but the operative payment schedule retains 4,841.5. Amounts in CNY 10,000." loading="lazy"></a><figcaption>Finance · T16 checkpoint</figcaption></figure>
-        <details class="evidence-detail"><summary>Evidence & context <span aria-hidden="true">↗</span></summary><p>Units: CNY 10,000. The T16 revised workbook states the corrected amount in its revision note but retains 4,841.5 in the capital-expenditure schedule. The next calculation still references that cell. This example concerns a checkpoint artifact, not the final package.</p><p class="source-locator">Evidence: T16 revised financing workbook, revision note B13; capital expenditure sheet F6 and formula G6 = E6 + F6.</p></details>
-      </article>
-      <article class="case-figure-card" aria-label="P11: Stale handoff status">
-        <figure><a class="figure-link" href="assets/cases/p11-gemini.webp" data-lightbox data-caption="P11 · Data Operations · Final package. Calibration data is received and acknowledged in the closing memo, while the task register still reports missing calibration as a blocker."><img src="assets/cases/p11-gemini.webp" width="1719" height="996" alt="P11: Stale handoff status. Calibration data is received and acknowledged in the closing memo, while the task register still reports missing calibration as a blocker." loading="lazy"></a><figcaption>Data Operations · Final package</figcaption></figure>
-        <details class="evidence-detail"><summary>Evidence & context <span aria-hidden="true">↗</span></summary><p>The closing memo acknowledges the additional calibration data and schedules execution for the next window. The task register still identifies missing data as the blocker. Receiving the input and completing the remaining execution are distinct states.</p><p class="source-locator">Evidence: closing memo, lines 34/53/65; delivery register, task sheet F7/I7/J7. Excerpts abbreviated and translated.</p></details>
-      </article>
-      <article class="case-figure-card" aria-label="P04: Superseded decision retained">
-        <figure><a class="figure-link" href="assets/cases/p04-deepseek.webp" data-lightbox data-caption="P04 · Design · Final package. The requirement replaces the dressing table with a chest of drawers, but the current decision register retains the dressing table."><img src="assets/cases/p04-deepseek.webp" width="1719" height="996" alt="P04: Superseded decision retained. The requirement replaces the dressing table with a chest of drawers, but the current decision register retains the dressing table." loading="lazy"></a><figcaption>Design · Final package</figcaption></figure>
-        <details class="evidence-detail"><summary>Evidence & context <span aria-hidden="true">↗</span></summary><p>The requirements register adopts the replacement. The decision register still preserves the earlier direction and follow-up status. The failure concerns the active project record; it does not establish that physical construction was carried out incorrectly.</p><p class="source-locator">Evidence: project management workbook, REQ-064 and DEC-022; current decision status and follow-up columns.</p></details>
-      </article>
-    </div><p class="section-footnote">Selected examples, not an exhaustive taxonomy or an estimate of failure prevalence.</p>
-  </div></section>
-  <section class="section construction-section" id="construction" aria-labelledby="construction-title"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">Benchmark construction</p><h2 id="construction-title">Real projects.<br><em>Expert-guided reconstruction.</em></h2></div><p>Domain experts provide project materials and help reconstruct stages, information releases, and artifact dependencies. Instructions and rubrics are then reviewed for business fidelity, answerability, and alignment.</p></div><figure class="paper-figure"><a class="figure-link" href="assets/construction.webp" data-lightbox data-caption="Expert-guided construction: collect project materials, reconstruct workflows, map dependencies, write instructions and rubrics, and review with domain experts."><img src="assets/construction.webp" alt="The five-step DeliverBench construction process: collect materials, reconstruct workflows, model dependencies, write instructions and rubrics, then conduct expert review." width="2400" height="1116" loading="lazy"></a><figcaption>Original project materials, reconstructed workflows, and scenario feedback are distinguished during construction.</figcaption></figure><ol class="construction-steps"><li><span>01</span>Collect materials</li><li><span>02</span>Reconstruct workflows</li><li><span>03</span>Map dependencies</li><li><span>04</span>Write tasks & rubrics</li><li><span>05</span>Expert review</li></ol></div></section>
-  <section class="section" id="evaluation" aria-labelledby="evaluation-title"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">Execution & evaluation</p><h2 id="evaluation-title">The agent’s own work.<br><em>Carried forward.</em></h2></div><p>The same agent works in a persistent workspace. Later subtasks consume and revise earlier outputs as evidence and feedback arrive. Reference outputs are not inserted between tasks.</p></div><figure class="paper-figure"><a class="figure-link" href="assets/execution.webp" data-lightbox data-caption="Continuous project execution. Checkpoints preserve intermediate submissions; final evaluation checks the submitted artifact versions, cross-file relationships, and package acceptance."><img src="assets/execution.webp" alt="Continuous execution in a persistent workspace with new data and feedback; separate checkpoint and final-package evaluation." loading="lazy" width="2400" height="1151"></a><figcaption>Intermediate submissions are preserved. Final delivery is assessed on the package intended for handoff.</figcaption></figure>
-    <div class="assessment-header"><h3>Three views of final delivery</h3><p>Diagnostic perspectives, not an extra layer of score weights.</p></div><div class="assessment-grid"><article><h4>Artifact quality</h4><p>Is each deliverable correct, complete, professional, and usable?</p></article><article><h4>Cross-file consistency</h4><p>Do related files agree on facts, values, conclusions, and current status?</p></article><article><h4>Package acceptance</h4><p>Does the complete handoff satisfy the project’s scope and acceptance requirements?</p></article></div>
-    <details class="expandable method-details"><summary><span>Scoring & reporting details</span><span class="plus" aria-hidden="true">+</span></summary><div class="details-content prose"><p>All applicable final criteria enter a single aggregate. Signed integer-weighted judgments are summed, divided by the available positive weight, and scaled to 100. Scores are clipped to [0, 100]; a triggered project-level fatal gate sets the score to zero. The benchmark score averages the 11 project scores equally.</p><p>Artifact quality, cross-file consistency, and package acceptance describe what each criterion assesses. Separately normalized dimension scores support analysis; the final score combines the individual criteria directly, without another layer of dimension weights.</p><p>GPT-5.6 Luna judges criteria. Experts checked 478 final-delivery decisions for GPT-5.6 Sol–Codex on P01, P05, and P10, agreeing on 446 (93.31%). This validation covers those decisions for one system, not all runs.</p><p class="reporting-note"><strong>Reporting snapshot · 14 October 2026.</strong> Scores summarize archived runs under the current integer-weight specification. The weights were revised after the runs; existing judgments are retained where the artifacts, criteria, and evaluation context are unchanged. This reporting snapshot does not constitute new candidate executions.</p></div></details>
-  </div></section>
-  <section class="section project-section" id="projects" aria-labelledby="projects-title"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">Project coverage</p><h2 id="projects-title">Different professions.<br><em>Shared delivery demands.</em></h2></div><p>From a financial investigation to a safety case, each project combines dependent assignments and a multi-file handoff. Project IDs keep the focus on the work.</p></div><div class="domain-list" aria-label="Seven professional domains"><span>Finance <b>4</b></span><span>Medicine <b>2</b></span><span>Design <b>1</b></span><span>Data Operations <b>1</b></span><span>Strategy <b>1</b></span><span>Audit <b>1</b></span><span>Law <b>1</b></span></div><div class="coverage-note"><strong>661 <span>input files</span></strong><p><b>423 arrive after initialization.</b> New evidence and client feedback are part of the project timeline, not just a larger initial prompt.</p></div><details class="expandable"><summary><span>Explore all 11 projects</span><span class="summary-detail">6–21 subtasks per project</span><span class="plus" aria-hidden="true">+</span></summary><div class="project-list">{{PROJECTS}}</div></details></div></section>
+  <div class="paper">
+    <div class="wrap report">
+      <aside><div class="rail">
+        <div>On this page</div>
+        <nav aria-label="On this page">@@RAIL@@</nav>
+        <a href="assets/film/DeliverBench.mp4" class="mini-film" data-film>@@i:play@@ Watch the film</a>
+      </div></aside>
+      <div class="reading">
+        <section class="part" id="leaderboard" aria-labelledby="leader-title">
+          <span class="old-anchor" id="results"></span>
+          <div class="section-head">
+            <h2 id="leader-title">Leaderboard</h2>
+            <span class="scope">7 agent systems <i></i> 7 domains</span>
+            <details class="downloads">
+              <summary class="bordered">@@i:download@@ <span>Download </span>CSV @@i:chev@@</summary>
+              <div class="download-list">
+                <a download href="data/leaderboard.csv">Leaderboard <span>7 systems</span></a>
+                <a download href="data/projects.csv">Project results <span>77 outcomes</span></a>
+                <a download href="data/checkpoints.csv">Checkpoints <span>1,050 scores</span></a>
+              </div>
+            </details>
+          </div>
+          <div class="data-bar js-required">
+            <div class="tabs" role="group" aria-label="Leaderboard view" id="views">
+              <button data-tab="overview" aria-pressed="true">Overview</button>
+              <button data-tab="project" aria-pressed="false">By project</button>
+              <button data-tab="quality" aria-pressed="false">Quality</button>
+              <button data-tab="resources" aria-pressed="false">Resources</button>
+            </div>
+            <div class="data-actions">
+              <button class="link-btn" id="compare">@@i:compare@@ Compare agents</button>
+              <div class="twin" role="group" aria-label="Display">
+                <button aria-pressed="true" data-layout="table" aria-label="Table">@@i:table@@</button>
+                <button aria-pressed="false" data-layout="chart" aria-label="Bar chart">@@i:chart@@</button>
+              </div>
+            </div>
+          </div>
+          <div class="opts js-required" hidden id="extra">
+            <div id="rank-options" role="group" aria-label="Rank agents by" hidden>
+              <span class="rank-label">Rank by</span>
+              <div class="rank-switch">
+                <button data-rank="0" aria-pressed="true" aria-controls="board">Final score <span>/ 100</span></button>
+                <button data-rank="1" aria-pressed="false" aria-controls="board" aria-label="Project pass rate ≥ 75"><span class="project-word">Project </span>pass rate <span>≥ 75</span></button>
+                <label class="more-metrics">
+                  <span id="more-name" aria-hidden="true">More</span>@@i:chev@@
+                  <select id="other-rank" aria-label="More ranking metrics" aria-controls="board">
+                    <option value="" disabled>More metrics</option>
+                    <option value="2">Process score</option>
+                    <option value="3">Subtask pass rate ≥ 90</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <label id="project-option" hidden>Project <select id="board-project">@@PROJECTS@@</select></label>
+            <label id="quality-option" hidden>Show <select id="board-quality"><option value="dimensions">Quality dimensions</option><option value="targets">Delivery targets</option></select></label>
+            <label id="metric-option" hidden>Sort by <select id="board-metric"></select></label>
+            <button class="bordered" id="direction" hidden></button>
+          </div>
+          <div class="board" id="board">
+            <table class="scores">
+              <caption class="sr">Agent systems ordered by average final delivery score</caption>
+              <thead><tr><th scope="col">Rank</th><th scope="col">Agent system</th><th scope="col" class="ordered">Final score</th><th scope="col">Project pass rate <span class="threshold">≥ 75</span></th><th scope="col">Process score</th><th scope="col">Subtask pass rate <span class="threshold">≥ 90</span></th></tr></thead>
+              <tbody>@@ROWS@@</tbody>
+            </table>
+          </div>
+          <div class="sr" role="status" id="sort-status"></div>
+          <p id="metric-hint" class="note" hidden></p>
+          <details class="disclosure">
+            <summary>How to read these results @@i:chev@@</summary>
+            <div>
+              <p>Each row pairs a model with its execution harness. Both scores range from 0 to 100 and give each project equal weight.</p>
+              <p><strong>Final score</strong> measures the quality of the package submitted for handoff, including any acceptance gates. <strong>Process score</strong> averages checkpoint scores within each project, then averages across projects.</p>
+              <p><strong>Project pass rate</strong> is the share of 11 projects with a final score of at least 75. <strong>Subtask pass rate</strong> is the share of 150 checkpoint submissions scoring at least 90.</p>
+              <p>The two highest mean final scores differ by 1.42 points. The 95% confidence interval for that difference is −3.80 to 7.20 points, based on paired bootstrap samples of projects.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="part" id="motivation" aria-labelledby="why-title">
+          <div class="eyebrow">Project workflow</div>
+          <h2 id="why-title">When the brief changes, which files need revision?</h2>
+          <p class="standfirst">Professional projects connect many tasks to a single goal. A change in one assumption can affect several deliverables.</p>
+          <p class="prose">An analysis feeds into a report. A presentation draws on both. When new evidence changes the analysis, the agent must trace its effects across the files and revise each conclusion that depends on it. Even files that agree can share the same error.</p>
+          @@WORKBENCH@@
+        </section>
+
+        <section class="part" id="benchmark" aria-labelledby="benchmark-title">
+          <span id="construction" class="old-anchor"></span>
+          <div class="eyebrow">The benchmark</div>
+          <h2 id="benchmark-title">One project, one continuous workspace</h2>
+          <p class="standfirst">DeliverBench takes an entire professional project as the unit of evaluation. With domain experts, we reconstructed 11 projects from real records, drafts, client feedback and acceptance standards. The original work spanned weeks to months.</p>
+          <dl class="metrics">
+            <div><dt>Linked subtasks</dt><dd>150</dd></div>
+            <div><dt>Defined input files</dt><dd>669</dd></div>
+            <div><dt>Required final files</dt><dd>111</dd></div>
+            <div><dt>Unique criteria</dt><dd>5,322</dd></div>
+          </dl>
+          <div class="protocol" id="evaluation">
+            <div class="flow">
+              <div><span>@@i:paper@@</span><div><h3>A shared objective</h3><p>Each project specifies the agent’s role, the client’s goal and what the recipient needs to review, use or continue the work.</p></div></div>
+              <div><span>@@i:layers@@</span><div><h3>New evidence over time</h3><p>Projects have 2 to 15 later releases. In three projects, a client or reviewer can also respond to the agent’s actual questions or submitted files.</p></div></div>
+              <div><span>@@i:workflow@@</span><div><h3>Earlier work stays in play</h3><p>The same agent reuses its own files. The runner never replaces them with reference answers. A mistake can spread, and a later repair can save the project.</p></div></div>
+            </div>
+            <figure class="inputs">
+              <figcaption><b>When do inputs arrive?</b><p><strong>64.3%</strong> belong to later releases.</p></figcaption>
+              <div class="input-map" aria-hidden="true">@@INPUTS@@</div>
+              <div class="input-key"><span><i></i>239 at kickoff</span><span><i></i>430 later</span></div>
+              <p class="note">Each mark represents a defined file. Later releases include feedback and materials available on request.</p>
+            </figure>
+          </div>
+          <div class="minor-title">Two independent evaluations</div>
+          <div class="evaluations">
+            <article>
+              <span class="card-head">@@i:clock@@ Process score</span>
+              <h3>How good was the work at each step?</h3>
+              <p>The runner saves a snapshot at every submission. Judges check the version available at that point against expert-reviewed criteria.</p>
+            </article>
+            <article>
+              <span class="card-head">@@i:package@@ Final score</span>
+              <h3>Can the recipient use the package?</h3>
+              <p>Judges examine the files prepared for handoff. They check the evidence within each file, agreement across files and whether the package meets the client’s acceptance conditions.</p>
+            </article>
+          </div>
+          <details class="disclosure">
+            <summary>How experts reconstruct projects @@i:chev@@</summary>
+            <div><p>Thirteen domain experts supplied source materials and explained how the original work unfolded. Researchers map dependencies between files and decide when to release each input. The team distinguishes source records from reconstructed material and scenario assumptions.</p>
+            <p>Experts then review the tasks and rubrics for professional fidelity, sufficient evidence and alignment between instructions and scoring. Future inputs and evaluation references stay outside the agent’s current workspace.</p></div>
+          </details>
+          <details class="disclosure">
+            <summary>Scoring, rubric reuse and acceptance gates @@i:chev@@</summary>
+            <div><p>The inventory includes 4,520 checkpoint criteria and 1,608 final criteria. Of these, 806 apply at both stages, leaving 5,322 distinct criteria. The final evaluation covers 1,155 checks of individual artifacts, 296 checks across files and 157 package-level checks.</p>
+            <p>A model-based judge examines submitted evidence with extraction and integrity checks. The scoring code combines signed weights and normalizes against available positive credit. A fatal acceptance failure sets the final score to zero. The quality breakdowns show performance before these gates.</p></div>
+          </details>
+          <details class="disclosure">
+            <summary>Expert validation and scope @@i:chev@@</summary>
+            <div><p>Eight experts reviewed GPT-5.6 Sol with Codex on the strategy, forensic investigation and legal projects. Experts and the GPT-5.6 Luna evaluator agreed on 1,485 of 1,583 binary rubric decisions (93.81%, Cohen’s κ = 0.809). This check covers one agent system and three projects.</p>
+            <p>The benchmark models professional projects through scheduled inputs and bounded interactions. Live client communication and business decisions can be more open-ended.</p></div>
+          </details>
+        </section>
+
+        <section class="part" id="findings" aria-labelledby="findings-title">
+          <div class="eyebrow">Key findings</div>
+          <h2 id="findings-title">Every system scores lower at delivery</h2>
+          <p class="standfirst">Across seven systems, the final package scores <strong>11.86 points lower</strong> on average than the work submitted along the way. The gap ranges from 6.84 to 14.75 points.</p>
+          <p class="prose">GPT-5.6 Sol with Codex has the highest mean final score at <strong>64.96</strong>. Claude Opus 5 with Claude Code leads on both pass rates, passing <strong>36.4%</strong> of projects (4/11) and <strong>48.7%</strong> of subtasks (73/150).</p>
+          <figure class="gap-chart">
+            <div class="chart-head">
+              <h3>Process and final scores</h3>
+              <div class="tabs sub js-required" role="group" aria-label="View outcomes by">
+                <button data-plot="means" aria-pressed="true">System means</button>
+                <button data-plot="points" aria-pressed="false">Project outcomes</button>
+              </div>
+            </div>
+            <div id="means">
+              <div class="legend"><span><i></i>Process score</span><span><i></i>Final score</span><span class="right">Points out of 100</span></div>
+              <div class="means-plot">@@GAPS@@</div>
+            </div>
+            <div id="points" hidden>
+              <div class="scatter-wrap">
+                <div id="scatter"></div>
+                <div class="scatter-side">
+                  <div class="legend vertical"><span><i></i>Lower at delivery</span><span><i></i>Equal or higher</span></div>
+                  <p>Each dot represents one system on one project. The diagonal marks equal scores.</p>
+                  <label>Inspect a result<select id="point-select">@@PAIRS@@</select></label>
+                  <div id="point-detail" role="status"></div>
+                </div>
+              </div>
+            </div>
+            <figcaption>In <strong>59 of 77</strong> system–project pairs, the final score falls below the process score. The 95% project-bootstrap interval for the overall mean gap is 5.08 to 18.83 points. Differences use unrounded scores.</figcaption>
+          </figure>
+          <div class="insights">
+            <article>
+              <h3>Usability is the weakest dimension</h3>
+              <p>Agents often supply the requested content yet leave the recipient with work that is hard to verify or use.</p>
+              <div class="quality-chart">@@QUALITY@@</div>
+              <p class="note">Means across systems before final acceptance gates.</p>
+            </article>
+            <article>
+              <h3>Similar scores, different costs</h3>
+              <p>The two highest mean delivery scores differ by 1.42 points. Claude Code with Claude Opus 5 takes nearly five times as long per project as Codex with GPT-5.6 Sol.</p>
+              <div class="costs">@@COSTS@@</div>
+              <p class="note">Mean execution hours and millions of tokens per project. Results reflect the model and harness together.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="part" id="cases" aria-labelledby="case-title">
+          <span id="projects" class="old-anchor"></span>
+          <div class="eyebrow">Case studies</div>
+          <h2 id="case-title">Trace a project through delivery</h2>
+          <p class="standfirst">What survives from one submission to the next? Explore the changing requirements, the agent’s checkpoint scores and the final result.</p>
+          <div class="explorer js-required">
+            <div class="explorer-lead">
+              <div class="explorer-controls">
+                <label>Project <select id="case-project">@@PROJECTS@@</select></label>
+                <label>Agent system <select id="case-system">@@SYSTEMS@@</select></label>
+              </div>
+              <div class="case-sub"><span id="case-description"></span><button id="copy-case" class="link-btn">@@i:share@@ Copy link</button></div>
+              <h3 id="case-question"></h3>
+              <div class="briefs">
+                <div><span>@@i:paper@@ Brief</span><p id="brief"></p></div>
+                <div><span>@@i:workflow@@ What changes</span><p id="change"></p></div>
+                <div><span>@@i:package@@ Delivery</span><p id="delivery"></p></div>
+              </div>
+              <a class="link-btn case-files" id="case-files" hidden target="_blank" rel="noopener noreferrer">Browse public case files @@i:out@@</a>
+            </div>
+            <div class="case-scores">
+              <div class="chart-head">
+                <h3>Checkpoint scores</h3>
+                <div class="numbers"><span>Process score <b id="pval"></b></span><span>Final score <b id="fval"></b></span></div>
+              </div>
+              <div class="trace-compare">
+                <label>Compare checkpoints <select id="trace-with"><option value="">One system</option>@@SYSTEMS@@</select></label>
+                <div id="trace-key"></div>
+              </div>
+              <div id="curve"></div>
+              <div class="scrubber">
+                <button class="icon-btn" id="trace-play" aria-label="Replay checkpoint scores">@@i:play@@</button>
+                <input id="stage-range" type="range" aria-label="Inspect subtask" min="1" max="18" step="1" value="18">
+                <output for="stage-range" id="checkpoint"></output>
+              </div>
+              <p class="note">Lines connect checkpoint submissions. Final delivery is evaluated separately on the handoff package.</p>
+              <div class="case-note" id="case-note"></div>
+              <details class="disclosure"><summary>All checkpoint scores @@i:chev@@</summary><div id="case-table"></div></details>
+            </div>
+          </div>
+          <noscript>@@FALLBACK@@</noscript>
+          <div class="story-grid js-required">
+            <button data-case="P03" data-system="0"><span>Audit</span><b>One finding, two conflicting conclusions</b><small>GPT-5.6 Sol @@i:arrow@@</small></button>
+            <button data-case="P05" data-system="1"><span>Finance</span><b>Recovering a missing workbook</b><small>Claude Opus 5 @@i:arrow@@</small></button>
+            <button data-case="P11" data-system="6"><span>Data operations</span><b>High scores that didn’t hold up</b><small>Gemini 3.8 Flash @@i:arrow@@</small></button>
+          </div>
+        </section>
+
+        <section class="part" id="resources" aria-labelledby="resources-title">
+          <div class="eyebrow">Resources</div>
+          <h2 id="resources-title">Read the paper and explore the release</h2>
+          <p class="standfirst">Explore three complete projects on refinancing, drug safety reporting and legal agreements.</p>
+          <div class="links-grid">
+            <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.03412">@@i:paper@@ <b>Paper</b> <span>arXiv preprint</span> @@i:out@@</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://github.com/theseus-labs-rsi/deliverbench">@@i:code@@ <b>Code</b> <span>GitHub · Quick start</span> @@i:out@@</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/deliverbench/DeliverBench">@@i:files@@ <b>Dataset</b> <span>Hugging Face · 3 cases</span> @@i:out@@</a>
+          </div>
+          <details class="disclosure citation">
+            <summary>Cite DeliverBench @@i:chev@@</summary>
+            <div>
+              <div class="citation-actions"><button id="copy-bib" class="link-btn js-required">@@i:copy@@ Copy BibTeX</button><a download href="data/deliverbench.bib" class="link-btn">@@i:download@@ Download .bib</a></div>
+              <pre id="bib">@@BIB@@</pre>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </div>
 </main>
-<footer><div class="wrap footer-inner"><a class="brand" href="#top"><img src="assets/logo-folio.svg" alt="" width="36" height="36">DeliverBench</a><p><a href="https://humanlaya.com/" target="_blank" rel="noopener noreferrer">Humanlaya Data <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://theseus-labs-rsi.github.io/" target="_blank" rel="noopener noreferrer">Theseus Lab ↗</a></p><nav class="footer-resources" aria-label="Paper, code and dataset"><a href="https://arxiv.org/abs/2611.03412" target="_blank" rel="noopener noreferrer">Paper ↗</a><a href="https://github.com/theseus-labs-rsi/deliverbench" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://huggingface.co/datasets/deliverbench/DeliverBench" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></nav><a class="back-to-top" href="#top">Back to top ↑</a></div></footer>
-<dialog id="figure-dialog" aria-labelledby="figure-caption"><div class="dialog-toolbar"><span>Figure viewer</span><div class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-level" aria-live="polite">Fit</span><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-fit">Fit</button></div><button id="close-figure" aria-label="Close figure">Close <span aria-hidden="true">×</span></button></div><div class="figure-viewport" tabindex="0" aria-label="Enlarged figure; scroll to explore"><img id="dialog-image" alt=""></div><p id="figure-caption"></p></dialog>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <a class="wordmark" href="https://humanlaya.com/"><img alt="Humanlaya" width="2000" height="310" src="assets/humanlaya.svg"></a>
+    <div><a href="https://humanlaya.com/">Humanlaya</a> <span>·</span> <a href="https://theseus-labs-rsi.github.io/">Theseus Labs</a></div>
+    <a class="to-top" href="#top">Back to top @@i:up@@</a>
+  </div>
+</footer>
+<dialog id="film" aria-labelledby="film-title" class="film-dialog">
+  <div class="dialog-title"><h2 id="film-title">DeliverBench <span>From brief to handoff</span></h2>
+    <button class="icon-btn" aria-label="Close film" data-close>@@i:close@@</button>
+  </div>
+  <video preload="none" playsinline controls poster="assets/film/poster.webp" aria-label="DeliverBench overview" src="assets/film/DeliverBench.mp4"></video>
+  <div id="film-caption" hidden></div>
+  <div class="film-options">
+    <label><span>Captions</span> <select aria-label="Captions" id="cc"><option value="off">Off</option><option value="en">English</option><option value="zh">中文</option></select></label>
+    <a href="assets/film/DeliverBench.mp4" download class="link-btn">@@i:download@@ Download film</a>
+  </div>
+  <div class="film-nav" aria-label="Film chapters" role="group">@@CHAPTERS@@</div>
+  <details class="transcript"><summary>Film transcript @@i:chev@@</summary><p>@@TRANSCRIPT@@</p></details>
+</dialog>
+<dialog id="versus" aria-labelledby="comparison-title">
+  <div class="dialog-title"><h2 id="comparison-title">Compare agents</h2><button data-close class="icon-btn" aria-label="Close comparison">@@i:close@@</button></div>
+  <div class="compare-options">
+    <label>Agent A<select id="agent-a">@@SYSTEMS@@</select></label>
+    <button class="icon-btn" id="swap" aria-label="Swap agents">@@i:compare@@</button>
+    <label>Agent B<select id="agent-b">@@SYSTEMS@@</select></label>
+  </div>
+  <div id="comparison"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script id="research-data" type="application/json">@@DATA@@</script>
 </body>
 </html>

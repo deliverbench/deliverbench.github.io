@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 dist/
+node_modules/
+media/
+qa/
+.venv/

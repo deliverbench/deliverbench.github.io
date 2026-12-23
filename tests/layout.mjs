@@ -1,0 +1,96 @@
+import {openChromium} from './browser.mjs';
+import {webkit} from 'playwright-core';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+fs.mkdirSync('qa',{recursive:true});
+const isWK=process.env.WK==='1',tag=isWK?'webkit':'edge';
+const b=await (isWK?webkit.launch({headless:true}):openChromium());
+const base=process.env.BASE||pathToFileURL(resolve('dist/index.html')).toString();
+const sizes=[320,340,350,351,360,375,380,381,390,414,430,480,510,511,540,600,640,641,660,700,720,768,810,811,820,834,900,960,961,1024,1050,1051,1161,1180,1200,1280,1366,1440,1536,1800,1920,2560];
+const issues=[];
+try{
+  const p=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  p.on('pageerror',e=>issues.push(['page error',e.message]));
+  p.on('console',x=>{if(x.type()==='error')issues.push(['console',x.text().slice(0,160)])});
+  await p.goto(base);await p.evaluate(()=>document.fonts.ready);
+  const info=await p.evaluate(()=>Array.from(document.fonts).map(f=>[f.family,f.status]));
+  console.log(tag,info);
+  for(const width of sizes){
+    await p.setViewportSize({width,height:920});
+    await p.evaluate(async()=>{
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    });
+    let errors=await p.evaluate(()=>{
+      const $=s=>document.querySelector(s);
+      const errs=new Set();
+      if(document.scrollingElement.scrollWidth>innerWidth+1)errs.add('page > viewport');
+      function check(s){
+        const el=$(s);
+        if(el&&el.offsetHeight&&el.clientWidth>0&&((el.scrollWidth>el.clientWidth+2)||(el.scrollHeight>el.clientHeight+3))){
+          errs.add([s,el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight].join('/'))
+        }
+      }
+      const overlap=(s,t)=>{
+        const a=$(s).getBoundingClientRect(),b=$(t).getBoundingClientRect();
+        if(a.width&&b.width&&Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1){
+          errs.add('overlap '+s+' '+t)
+        }
+      };
+      for(const s of ['h1','.hero-actions','.chapters','.section-head','.steps','.quality-chart','.costs','.explorer-controls','.reading','.data-bar','.links-grid','.paper-top','.mini-film','.wordmark','.topnav','.intro p','.intro h2','.memo','.workbook','.slides','.memo .toolbar','.workbook .toolbar','.slides .toolbar','.steps button','.score-panel','.tabs','.compact-metrics','.header','.briefs','.main'])check(s);
+      overlap('.mast .wordmark','.paper-top');
+      overlap('.intro h1','.filmstrip');
+      overlap('.primary','.watch');
+      overlap('.client','.artifacts');
+      overlap('.work-message p','.artifacts');
+      overlap('.workhead','.client');
+      overlap('.intro','.filmstrip');
+      overlap('.case-sub','#case-question');
+      for(const w of [0,1,2,3]){
+        $('[data-work="'+w+'"]').click();
+        ['.workbook','.slides','.memo','.workbook .toolbar','.memo .toolbar','.slides .toolbar','.work-message'].forEach(check);
+      }
+      for(const v of ['overview','project','quality','resources']){
+        $('[data-tab="'+v+'"]').click();
+        if($('#board').scrollWidth>$('#board').clientWidth+1)errs.add('overflow '+v+' by '+($('#board').scrollWidth-$('#board').clientWidth));
+        ['.opts','.data-bar','.stacked-head','.compact-metrics'].forEach(check);
+      }
+      $('[data-tab="overview"]').click();
+      for(let k of [1,2,3,0]){
+        if(k<=1)$('[data-rank="'+k+'"]').click();
+        else{
+          $('#other-rank').value=String(k);
+          $('#other-rank').dispatchEvent(new Event('change'))
+        }
+        ['#board','.rank-switch','.stacked-head','.compact-metrics','.opts','#rank-options'].forEach(check);
+        for(const el of document.querySelectorAll('.mobile-row,.chart-row,.compact-metrics>div,.mobile-focus,.rank-switch button')){
+          if(el.scrollWidth>el.clientWidth+1)errs.add('metric overflow '+k+' '+el.className)
+        }
+      }
+      $('#compare').click();
+      const modal=$('#versus');
+      if(modal.scrollWidth>modal.clientWidth+1)errs.add('comparison too wide');
+      if(modal.scrollHeight>modal.clientHeight){
+        modal.scrollTop=modal.scrollHeight;
+        if(modal.scrollTop+modal.clientHeight<modal.scrollHeight-2)errs.add('comparison cut off');
+      }
+      ['.compare-stats','#comparison'].forEach(check);
+      $('#versus').close();
+      return [...errs];
+    });
+    if(errors.length)issues.push([width,errors]);
+  }
+  await p.setViewportSize({width:1440,height:900});
+  if (process.env.BASE) await p.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  const violations=await p.evaluate(async()=>{
+    if(!window.axe)return [];
+    const x=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+    return x.violations.map(v=>[v.id,v.nodes.map(it=>[it.target.join(' '),it.failureSummary.slice(0,240)])])
+  })
+  const report={engine:tag,fonts:info,sizes,issues,violations}
+  fs.writeFileSync('qa/layout-'+tag+'.json',JSON.stringify(report,null,2))
+  if(issues.length||violations.length)process.exitCode=1;
+  console.log('issues',JSON.stringify(issues).slice(0,1400))
+  console.log('violations',JSON.stringify(violations).slice(0,1250))
+}finally{await b.close()}

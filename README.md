@@ -1,49 +1,75 @@
-# DeliverBench project homepage
+# DeliverBench
 
-A static research showcase for DeliverBench: benchmark overview, results, delivery cases, construction, evaluation, and project coverage.
+The project website for [DeliverBench](https://deliverbench.github.io/) presents continuous professional project delivery, the main evaluation, and the evidence behind individual results. It is a static site. All illustrations, chart data, typefaces, icons and video are served locally. External destinations open only when a visitor chooses a link.
 
-**Website:** https://deliverbench.github.io/
+## Build and preview
 
-**Affiliations:** Humanlaya Data · [Theseus Lab](https://theseus-labs-rsi.github.io/)
+Run these commands from the repository root. The static build uses Python 3.10 or later and the standard library. The optional syntax check and preview server use Node.js.
 
-## Local preview
-
-Python 3.10+ builds the site with the standard library. Node.js is only needed for the JavaScript syntax check.
-
-```sh
+~~~sh
 python3 scripts/build.py
 python3 scripts/verify.py
 node --check dist/app.js
-python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
-```
+node scripts/preview.mjs
+~~~
 
-Open http://127.0.0.1:8766/. The build recreates `dist/`; edit the source files instead.
+Open [the local preview](http://127.0.0.1:8768/) or open `dist/index.html` directly. Set `PORT` to change the port. The server binds only to the loopback address and supports byte ranges for seeking within the film. Keep the entire `dist` folder together for offline use.
 
-## Updating content
+## Sources and reporting
 
-- `src/index.template.html`: page copy, evidence summaries, figure captions, and reporting details.
-- `src/styles.css` and `src/app.js`: navy/gray layout and progressively enhanced interactions. The single leaderboard combines model identity, logos, both metric bars, and exact values. Sorting also changes which metric is visually emphasized.
-- `data/results.json`: the reviewed 14 October 2026 reporting snapshot, including the 7-system leaderboard and 77 final-delivery scores. Charts and tables share this data.
-- `data/projects.json`: public descriptions of the 11 projects.
-- `data/p02-showcase.json`: the public P02 v3.1.0 example: 13 task labels, curated artifact/context dependencies, lender-feedback sources, and six final deliverables. This example describes the project mechanics; it does not add new model results to the reporting snapshot.
-- `scripts/showcase.py`: builds the accessible P02 task map and independent checkpoint/final evaluation panels. JavaScript highlights immediate dependencies; narrow screens and the no-JavaScript view retain explicit task links.
-- `assets/`: approved presentation figures, a site icon, share preview, and self-hosted fonts. `assets/models/` contains the supplied model logos. `assets/cases/` contains four crops exported from the supplied case-study slide, with the slide's content and styling preserved.
-- `site.json`: the canonical public URL and share-image base.
+[DeliverBench](https://arxiv.org/abs/2611.03412) evaluates entire professional projects. Each system receives a process score for work submitted along the way and a separate final score for the completed package.
 
-Figures open directly when clicked; text disclosures remain separate. The GLM and Gemini logos use standard RGBA PNG encoding for browser compatibility, preserving the supplied pixels.
+The leaderboard defaults to [mean final score](https://deliverbench.github.io/#leaderboard). Switch to [project pass rate](https://deliverbench.github.io/?rank=pass#leaderboard) to rank by the share of projects with a final score of at least 75. The other ranking options are process score and subtask pass rate at 90 points. Ties share a rank. The counts under each percentage show how many projects or subtasks passed.
 
-The numerical checks recompute leaderboard means from the project matrix and checkpoint pass rates from the 150-subtask denominator. They also check local links, the publication boundary, and P02 task coverage, dependency acyclicity, feedback sources and final-file mapping. Browser checks are still needed after visual or interaction changes.
+- `data/results.json` contains seven model–harness pairs, 77 project outcomes, and 1,050 checkpoint scores. Matrices follow the order in `systems`. Process scores first average subtasks within a project. Both metrics then give each project equal weight. Pass rates pool the 150 checkpoints or 11 projects for each system.
+- Project scores are displayed to two decimals. Mean gaps use the full-precision source scores. Reported delivery scores retain applicable acceptance gates. Diagnostic profiles precede those gates.
+- `data/projects.json` holds the brief, change and handoff descriptions for each project and the three public resource links. `data/deliverbench.bib` cites the public preprint.
+- `data/film.json` holds the chapter starts and English and Chinese caption cues. `scripts/build.py` also exports standalone WebVTT files. The page adds the cues in memory so they work under local file URLs.
+- The workbench with a change in the number of sites is a teaching illustration. The case explorer uses the recorded scores, with short findings paraphrased from the manuscript.
 
-## Deployment
+For a new evaluation, update the data, figures, in-page interpretations, thresholds, cross-checks and film together. Build and verify again. A project or system added to the data will also require updating the fixed coverage checks.
 
-GitHub Actions builds, verifies, and deploys `dist/` to GitHub Pages on pushes to `main`. Enable **Settings → Pages → Source: GitHub Actions** for the repository.
+## Source map
 
-The organization homepage is published from `deliverbench/deliverbench.github.io` at `https://deliverbench.github.io/`. `site.json` controls canonical and share-image URLs. Page assets use relative paths. No backend, secrets, or account system is required.
+- `src/index.template.html` contains the page structure and editorial text. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
+- `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
+- `src/app.js`, `leaderboard.js`, `motion.js`, `findings.js` and `cases.js` share a single scoped build. No client-side framework or CDN is required.
+- `site.json` sets the public base URL for the canonical link, social image and sitemap. Local page resources use relative paths.
+- `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. The model marks come from the earlier project site. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
+- `studio/` contains the film timeline, soundtrack source and share-image layout. The rendered MP4 ships with the project. The website builds without rendering any media.
 
-## Publication scope and attribution
+## Browser tests
 
-This repository contains the showcase website and display data. It does not publish the benchmark task packages, complete paper, private source documents, or native execution traces. Displayed scores use the reporting specification described on the site; checkpoint scores and final-package scores have different scopes.
+With the preview server running in another terminal, use a current Node.js version and the optional development dependencies. The tests record screenshots and reports in `qa/`.
 
-The page is an original implementation informed by the organization of [StartupBench](https://startupbench.github.io/) and [ProfessionalBench](https://professionalbench.github.io/). No code or brand assets were copied from those sites. DeliverBench figures and research content remain their authors' materials; no broader dataset or figure reuse license is granted here.
+~~~sh
+npm ci --ignore-scripts
+npx playwright-core install chromium webkit
+BASE=http://127.0.0.1:8768/ npm test
+WK=1 BASE=http://127.0.0.1:8768/ npm test
+~~~
 
-DM Sans is self-hosted under the [SIL Open Font License](assets/fonts/OFL.txt).
+Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs` without `BASE` for an offline check. Tests include viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
+
+## Media production
+
+To rebuild the 84-second film, install the optional Node packages above and use a Python 3.12 environment for the composition. The timeline is a deterministic canvas animation at 30 frames per second. The score uses synthesized instruments with no audio samples. An FFmpeg executable with libx264 and AAC encoders is needed for video export.
+
+~~~sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r studio/requirements.txt
+mkdir -p media
+.venv/bin/python studio/score.py media/score.wav
+export FFMPEG_BIN="$(.venv/bin/python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')"
+node studio/render.mjs media --preview
+node studio/render.mjs media
+npm run social
+~~~
+
+Review the frames and sound in `media/` before replacing `assets/film/DeliverBench.mp4` and its poster. Keep the chapter times aligned with the timeline. The share image is a 1200 by 630 browser capture of `studio/share.html`.
+
+## Publication
+
+The existing GitHub Pages workflow builds, verifies and deploys only the generated `dist/` folder on a push to `main` or a manual workflow dispatch. Use a separate branch for review. A local build does not update the public site.
+
+The page, illustration, motion piece and original score were produced for DeliverBench.

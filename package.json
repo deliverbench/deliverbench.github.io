@@ -1,0 +1,15 @@
+{
+  "name": "deliverbench-research-site",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Optional local test and film production tools",
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "test": "node tests/layout.mjs && node tests/interactions.mjs",
+    "social": "node studio/share.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

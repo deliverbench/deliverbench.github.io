@@ -1,190 +1,181 @@
-'use strict';
-
-document.body.classList.add('js-enabled');
-const menuButton = document.querySelector('.menu-toggle');
-const nav = document.querySelector('#main-nav');
-menuButton.hidden = false;
-function closeMenu() { nav.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); }
-menuButton.addEventListener('click', () => {
-  const open = !nav.classList.contains('open');
-  nav.classList.toggle('open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-});
-nav.addEventListener('click', (event) => { if (event.target.closest('a')) closeMenu(); });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menuButton.focus(); } });
-const mobileQuery = matchMedia('(max-width: 760px)');
-mobileQuery.addEventListener('change', closeMenu);
-
-const sortSelect = document.querySelector('#sort-by');
-document.querySelector('#sort-control').hidden = false;
-const body = document.querySelector('#leaderboard-body');
-const rows = Array.from(body.rows);
-const leaderboard = document.querySelector('.leaderboard');
-sortSelect.addEventListener('change', () => {
-  const key = sortSelect.value === 'pass_rate' ? 'pass' : 'final';
-  const sorted = rows.slice().sort((a, b) => Number(b.dataset[key]) - Number(a.dataset[key]) || Number(b.dataset.final) - Number(a.dataset.final));
-  sorted.forEach((row, index) => {
-    row.querySelector('.rank').textContent = String(index + 1).padStart(2, '0');
-    body.append(row);
-  });
-  const isFinal = key === 'final';
-  leaderboard.dataset.primary = isFinal ? 'final' : 'pass_rate';
-  document.querySelector('#final-heading').setAttribute('aria-sort', isFinal ? 'descending' : 'none');
-  document.querySelector('#pass-heading').setAttribute('aria-sort', isFinal ? 'none' : 'descending');
-  const message = `Ranked by ${isFinal ? 'final delivery' : 'subtask pass rate'}. The selected metric is emphasized.`;
-  document.querySelector('#table-caption').textContent = `Seven evaluated systems. ${message}`;
-  document.querySelector('#sort-status').textContent = message;
-});
-
-const navLinks = Array.from(nav.querySelectorAll('a'));
-const sections = navLinks.map(link => document.querySelector(link.getAttribute('href')));
-let pendingFrame = false;
-function updateNavigation() {
-  let current = null;
-  sections.forEach(section => { if (section.getBoundingClientRect().top < 180) current = section.id; });
-  navLinks.forEach(link => {
-    const active = link.getAttribute('href') === `#${current}`;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
-  });
-  pendingFrame = false;
+const $ = (selector, root=document) => root.querySelector(selector);
+const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
+const {results: research, projects, film} = JSON.parse($('#research-data').textContent);
+const agents = research.systems, scoreMap = research.scores;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const small = matchMedia('(max-width: 760px)');
+const icon = key => '<svg class="i i-'+key+'" aria-hidden="true"><use href="#ico-'+key+'"/></svg>';
+const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt = n => n.toFixed(2);
+const signed = n => (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2);
+const pointFmt = n => String(Number(n.toFixed(2)));
+const project = id => projects.find(x => x.id===id);
+const systemHTML = s => '<div class="system"><img width="29" height="29" alt="" src="assets/models/'+s.logo+'"><div>'+esc(s.name)+'<small>'+esc(s.harness)+'</small></div></div>';
+function press(selector, current) {
+  $$(selector).forEach(el => el.setAttribute('aria-pressed',String(el===current)));
 }
-window.addEventListener('scroll', () => { if (!pendingFrame) { pendingFrame = true; requestAnimationFrame(updateNavigation); } }, { passive: true });
-updateNavigation();
-
-const dialog = document.querySelector('#figure-dialog');
-const dialogImage = document.querySelector('#dialog-image');
-const viewport = document.querySelector('.figure-viewport');
-const zoomLabel = document.querySelector('#zoom-level');
-let opener = null;
-let zoom = 1;
-let fitWidth = 0;
-function fitFigure() {
-  zoom = 1;
-  dialogImage.classList.add('fit');
-  dialogImage.style.width = '';
-  dialogImage.style.height = '';
-  viewport.scrollTop = 0;
-  viewport.scrollLeft = 0;
-  zoomLabel.textContent = 'Fit';
-  if (dialogImage.naturalWidth) {
-    const availableW = viewport.clientWidth - 36;
-    const availableH = viewport.clientHeight - 36;
-    fitWidth = Math.min(availableW, availableH * dialogImage.naturalWidth / dialogImage.naturalHeight);
+function scrollToEl(el) {
+  el.scrollIntoView({behavior: reduced.matches?'instant':'smooth',block:'start'});
+}
+let noticeTimer;
+function notify(txt) {
+  const tag=$('#toast');
+  tag.textContent=txt;tag.classList.add('on');
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>tag.classList.remove('on'),2500);
+}
+async function copyText(text,success) {
+  try {
+    if(!navigator.clipboard) throw new Error();
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const box=document.createElement('textarea');
+    const focus=document.activeElement;
+    box.value=text;box.style.cssText='position:fixed;bottom:0;left:0;opacity:0.01';
+    document.body.append(box);box.select();
+    const copied=document.execCommand('copy');
+    box.remove();focus?.focus({preventScroll:true});
+    if(!copied){window.prompt('Copy the selected text',text);return}
   }
+  notify(success)
 }
-function setZoom(value) {
-  zoom = Math.max(1, Math.min(4, value));
-  if (zoom === 1) { fitFigure(); return; }
-  if (!fitWidth) fitFigure();
-  dialogImage.classList.remove('fit');
-  dialogImage.style.width = `${fitWidth * zoom}px`;
-  dialogImage.style.height = 'auto';
-  zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+$('#copy-bib').addEventListener('click',()=>copyText($('#bib').textContent,'BibTeX copied'));
+
+const navButton=$('.menu'), navBar=$('#topnav');
+function menu(open) {
+  navButton.setAttribute('aria-expanded',String(open));
+  navButton.setAttribute('aria-label',open?'Close menu':'Open menu');
+  navButton.innerHTML=icon(open?'close':'menu');
+  navBar.classList.toggle('visible',open)
 }
-dialogImage.addEventListener('load', fitFigure);
-document.querySelectorAll('[data-lightbox]').forEach(link => {
-  link.addEventListener('click', event => {
-    if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    opener = link;
-    document.querySelector('#figure-caption').textContent = link.dataset.caption;
-    dialogImage.alt = link.querySelector('img').alt;
-    dialogImage.src = link.href;
-    dialog.showModal();
-    document.body.classList.add('modal-open');
-    fitFigure();
-    document.querySelector('#close-figure').focus();
-  });
+navButton.addEventListener('click',event=>{
+  const open=!navBar.classList.contains('visible');
+  menu(open);
+  if(open&&event.detail===0)$('a',navBar).focus({preventScroll:true});
 });
-document.querySelector('#close-figure').addEventListener('click', () => dialog.close());
-document.querySelector('#zoom-in').addEventListener('click', () => setZoom(zoom + .5));
-document.querySelector('#zoom-out').addEventListener('click', () => setZoom(zoom - .5));
-document.querySelector('#zoom-fit').addEventListener('click', fitFigure);
-dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-dialog.addEventListener('close', () => { document.body.classList.remove('modal-open'); dialogImage.removeAttribute('src'); opener?.focus(); });
-window.addEventListener('resize', () => { if (dialog.open) fitFigure(); });
-
-// P02 exploration enhances fully rendered task and dependency content.
-const projectDataElement = document.querySelector('#p02-data');
-if (projectDataElement) {
-  const projectData = JSON.parse(projectDataElement.textContent);
-  const showcase = document.querySelector('.project-showcase');
-  const projectMap = showcase.querySelector('.project-map');
-  const projectDetail = showcase.querySelector('#project-detail');
-  const resetProject = showcase.querySelector('#project-reset');
-  const projectNodes = new Map([...projectData.tasks, projectData.feedback].map(task => [task.id, task]));
-  let selectedTask = null;
-  showcase.classList.add('project-interactive');
-  showcase.querySelectorAll('button[data-project-select]').forEach(button => { button.disabled = false; });
-  projectDetail.hidden = false;
-  resetProject.hidden = false;
-  showcase.querySelector('.project-interaction-hint').hidden = false;
-
-  function relatedLinks(containerId, ids) {
-    const container = document.getElementById(containerId);
-    container.replaceChildren();
-    ids.forEach(id => {
-      const link = document.createElement('a');
-      link.href = `#p02-${id}`;
-      link.textContent = id === 'LENDER' ? 'Lender questions' : id === 'FINAL' ? 'Final package' : id;
-      if (projectNodes.has(id)) {
-        link.dataset.projectSelect = id;
-        link.title = projectNodes.get(id).label;
-      }
-      container.append(link);
-    });
-  }
-
-  function selectProjectTask(id) {
-    selectedTask = id;
-    const task = projectNodes.get(id);
-    const incoming = task ? projectData.edges.filter(edge => edge.to === id).map(edge => edge.from) : [];
-    const outgoing = task ? projectData.edges.filter(edge => edge.from === id).map(edge => edge.to) : [];
-    const related = new Set([...incoming, ...outgoing]);
-    projectMap.classList.toggle('has-selection', Boolean(task));
-    showcase.querySelectorAll('[data-project-node]').forEach(node => {
-      const nodeId = node.dataset.projectNode;
-      node.classList.toggle('is-selected', nodeId === id);
-      node.classList.toggle('is-related', related.has(nodeId));
-      node.classList.toggle('is-dimmed', Boolean(task) && nodeId !== id && !related.has(nodeId));
-      node.querySelector('button')?.setAttribute('aria-pressed', String(nodeId === id));
-    });
-    showcase.querySelectorAll('.project-edge').forEach(path => {
-      const active = path.dataset.from === id || path.dataset.to === id;
-      path.classList.toggle('edge-active', active);
-    });
-    showcase.querySelectorAll('[data-output-source]').forEach(output => {
-      output.classList.toggle('output-related', output.dataset.outputSource === id || id === 'T13');
-    });
-    showcase.querySelectorAll('.checkpoint-list a').forEach(link => {
-      if (link.dataset.projectSelect === id) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-    document.querySelector('#project-detail-title').textContent = task ? `${id === 'LENDER' ? 'Business feedback' : id} · ${task.label}` : 'Explore the dependencies';
-    document.querySelector('#project-detail-hint').textContent = task ? 'Highlighted connections show the selected task’s immediate inputs and handoffs.' : 'Select a task to trace the work it uses and the deliverables it informs.';
-    document.querySelector('#project-detail-uses').textContent = task?.uses || 'Diligence, financing terms and models become inputs to later tasks.';
-    document.querySelector('#project-detail-produces').textContent = task?.produces || 'Each submission becomes part of the agent’s persistent project workspace.';
-    document.querySelector('#project-detail-feeds').textContent = task ? outgoing.map(target => target === 'FINAL' ? 'The six-file final delivery package' : projectNodes.get(target).label).join('; ') + '.' : 'Later reviews, lender responses and the final delivery package.';
-    relatedLinks('project-detail-incoming', incoming);
-    relatedLinks('project-detail-outgoing', outgoing);
-    document.querySelector('#project-selection-status').textContent = task ? `${id}: ${task.label}. ${incoming.length} upstream and ${outgoing.length} downstream connections. Details updated below the map.` : 'All project connections shown.';
-  }
-  showcase.addEventListener('click', event => {
-    const control = event.target.closest('[data-project-select]');
-    if (!control) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const id = control.dataset.projectSelect;
-    selectProjectTask(id);
-    if (control.tagName === 'A') {
-      const node = document.getElementById(`p02-${id}`);
-      node.querySelector('button')?.focus({ preventScroll: true });
-      node.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    }
+document.addEventListener('focusin',event=>{
+  if(navBar.classList.contains('visible')&&!navBar.contains(event.target)&&event.target!==navButton)menu(false);
+});
+document.addEventListener('click',e=>{
+  if(navBar.classList.contains('visible')&&!e.composedPath().includes(navButton))menu(false);
+  const csv=$('.downloads');
+  if(csv.open&&(!csv.contains(e.target)||e.target.closest('a')))csv.open=false;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(navBar.classList.contains('visible')){menu(false);navButton.focus()}
+  const csv=$('.downloads');
+  if(csv.open){csv.open=false;$('summary',csv).focus()}
+});
+const sections=$$('.part'), links=$$('[data-link]'), progress=$('#reading-progress');
+let pending=false;
+function updatePosition() {
+  pending=false;
+  const current=sections.filter(x=>x.getBoundingClientRect().top<Math.min(innerHeight*.37,275)).pop();
+  const scrolled=document.scrollingElement;
+  const height=scrolled.scrollHeight-innerHeight;
+  const id=scrollY>height-3?'resources':current?.id;
+  links.forEach(a=>{
+    if(a.dataset.link===id)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current')
   });
-  resetProject.addEventListener('click', () => selectProjectTask(null));
-  showcase.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && selectedTask) { selectProjectTask(null); }
+  progress.style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,height))+')'
+}
+function schedulePosition() {
+  if(!pending){pending=true;requestAnimationFrame(updatePosition)}
+}
+window.addEventListener('scroll',schedulePosition,{passive:true});
+window.addEventListener('resize',()=>{schedulePosition();if(innerWidth>1050)menu(false)});
+window.addEventListener('load',updatePosition);
+updatePosition();
+
+const filmDialog=$('#film'), movie=$('#film video'), tracks={};
+let lastOpener;
+function showDialog(element,from=document.activeElement) {
+  lastOpener=from;
+  element.showModal();
+  document.documentElement.classList.add('modal-open');
+  $('button[data-close]',element).focus({preventScroll:true})
+}
+$$('dialog').forEach(d=>{
+  $('[data-close]',d).addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{
+    if(e.target!==d)return;
+    const {top,bottom,left,right}=d.getBoundingClientRect();
+    if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)d.close()
+  });
+  d.addEventListener('close',()=>{
+    document.documentElement.classList.remove('modal-open');
+    if(d===filmDialog)movie.pause();
+    lastOpener?.focus({preventScroll:true})
+  })
+});
+function initCaptions() {
+  if(tracks.en||!window.VTTCue)return;
+  ['en','zh'].forEach((lang,index)=>{
+    const track=movie.addTextTrack('subtitles',lang==='en'?'English':'中文',lang);
+    track.mode='hidden';
+    film.captions.forEach(([a,b,...texts])=>{
+      const cue=new VTTCue(a,b,texts[index]);
+      cue.line=-2;cue.size=93;
+      track.addCue(cue);
+    });
+    track.mode='disabled';tracks[lang]=track
   });
 }
+// The inline player reserves its own subtitle row so numeric labels stay readable.
+// Browser-native full screen takes over subtitle placement when the video is detached.
+function nativeFullScreen(){
+  return document.fullscreenElement===movie||document.webkitFullscreenElement===movie||movie.webkitDisplayingFullscreen
+}
+function renderCaption() {
+  const lang=$('#cc').value;
+  const row=$('#film-caption');
+  row.hidden=lang==='off'||nativeFullScreen();
+  if(row.hidden)return;
+  const cue=film.captions.find(([a,b])=>movie.currentTime>=a&&movie.currentTime<b);
+  const txt=cue?cue[lang==='en'?2:3]:'';
+  row.lang=lang==='en'?'en':'zh-CN';
+  if(row.textContent!==txt)row.textContent=txt
+}
+function setCaptions() {
+  const lang=$('#cc').value;
+  for(const [key,track] of Object.entries(tracks)){
+    const mode=key===lang?(nativeFullScreen()?'showing':'hidden'):'disabled';
+    if(track.mode!==mode)track.mode=mode
+  }
+  renderCaption()
+}
+$('#cc').addEventListener('change',setCaptions);
+movie.textTracks.addEventListener('change',()=>{
+  const active=Object.entries(tracks).find(([_,t])=>t.mode==='showing');
+  if(active){$('#cc').value=active[0];setCaptions()}
+  else if(nativeFullScreen()&&Object.values(tracks).every(t=>t.mode==='disabled'))$('#cc').value='off'
+});
+document.addEventListener('fullscreenchange',setCaptions);
+movie.addEventListener('webkitbeginfullscreen',setCaptions);
+movie.addEventListener('webkitendfullscreen',setCaptions);
+movie.addEventListener('seeked',renderCaption);
+movie.addEventListener('timeupdate',renderCaption);
+function playMovie() {
+  movie.play().catch(()=>{
+    if(filmDialog.open&&movie.error)$('.film-options a').textContent='Open the MP4 in a video player';
+  })
+}
+$$('[data-film]').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!filmDialog.showModal)return;
+  e.preventDefault();
+  showDialog(filmDialog,a);initCaptions();setCaptions();
+  if(movie.ended)movie.currentTime=0;
+  playMovie()
+}));
+$$('[data-seek]').forEach(btn=>btn.addEventListener('click',()=>{
+  const start=+btn.dataset.seek;
+  movie.currentTime=start===0?0:start+.74;playMovie()
+}));
+movie.addEventListener('timeupdate',()=>{
+  const buttons=$$('[data-seek]');
+  const current=buttons.filter(b=>+b.dataset.seek<=movie.currentTime).pop();
+  press('[data-seek]',current)
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)movie.pause()});

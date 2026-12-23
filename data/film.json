@@ -1,0 +1,27 @@
+{
+  "duration": 84,
+  "chapters": [
+    [0, "The question"], [8, "Seven domains"], [16, "New inputs"], [26, "Revision"],
+    [38, "Evaluation"], [50, "System results"], [62, "Project results"], [72, "Usability"], [80, "Credits"]
+  ],
+  "captions": [
+    [0, 7.65, "Can AI agents deliver an entire professional project?", "AI 智能体能否从最初的需求出发，完成整个专业项目的交付？"],
+    [8, 12, "Experts helped reconstruct professional projects across seven domains.", "领域专家参与重建了横跨七个领域的真实专业项目。"],
+    [12, 15.9, "The benchmark includes 150 interdependent subtasks.", "这些项目共包含 150 个相互依赖的子任务。"],
+    [16, 20.9, "Of 669 defined input files, only 239 belong to the initial release.", "在预设的 669 份输入文件中，只有 239 份属于初始材料。"],
+    [21, 25.9, "The remaining 430 include later feedback and materials available on request.", "其余 430 份属于后续批次，包括反馈和按需提供的材料。"],
+    [26, 30, "The same agent works with its own earlier files throughout the project.", "同一智能体在持续保留的工作空间里，沿用自己之前生成的文件。"],
+    [30, 34, "A client revision can change an assumption behind earlier work.", "客户的反馈可能改变前序分析所依据的假设。"],
+    [34, 37.9, "The agent must trace that change through every file that depends on it.", "智能体需要追踪影响范围，修订所有依赖这项假设的成果。"],
+    [38, 42.6, "The process score reflects submissions saved at individual checkpoints.", "过程评分依据各个检查点保存的提交版本。"],
+    [42.7, 46.6, "Final review checks each file and the relationships between files.", "最终交付评估会检查单份成果质量和跨文件一致性，"],
+    [46.7, 49.9, "It also checks the recipient’s requirements for the complete package.", "还会检验整套文件能否满足接收方的验收要求。"],
+    [50, 55, "All seven model and harness combinations scored lower on average at delivery.", "七套模型与执行框架组合的最终交付均分都低于过程均分。"],
+    [55, 61.9, "The mean difference was 11.86 points on a 100-point scale.", "在百分制下，二者平均相差 11.86 分。"],
+    [62, 66, "Each point represents one system working on one project.", "每个点对应一套系统在一个项目上的结果。"],
+    [66, 71.9, "In 59 of 77 outcomes, the final score was lower than the process score.", "77 个系统与项目组合中，有 59 个最终交付分低于过程分。"],
+    [72, 76, "Usability was the weakest of the five quality dimensions.", "在五项质量维度中，可用性得分最低。"],
+    [76, 79.9, "It averaged 45.5 points before the final acceptance gates.", "在应用最终验收门槛之前，可用性平均得分为 45.5 分。"],
+    [80, 83.8, "DeliverBench. From the first brief to the final handoff.", "DeliverBench · 从最初需求到最终交付。"]
+  ]
+}

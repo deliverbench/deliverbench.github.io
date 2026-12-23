@@ -1,0 +1,63 @@
+/* Figure panels */
+.gap-chart{background:white;border:1px solid var(--edge);border-radius:18px;margin:31px 0 20px;padding:27px 30px 22px;overflow:hidden}
+.gap-chart .chart-head{border-bottom:1px solid var(--line);padding-bottom:19px}
+.gap-chart figcaption{font:400 14px/1.55 var(--text);letter-spacing:-.006em;color:var(--muted);padding-top:16px;border-top:1px solid var(--line);text-wrap:pretty}
+.gap-chart figcaption strong{color:var(--ink)}
+#means{padding:19px 0 13px}
+#points{padding:24px 0 21px}
+.means-plot{padding-top:21px}
+.dumb-row{display:grid;grid-template-columns:18% minmax(0,1fr) 85px;gap:12px;align-items:center;min-height:45px;letter-spacing:-.012em;font-size:14px;font-weight:615;font-variant-numeric:tabular-nums}
+.scale{position:relative;height:100%;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid var(--line)}
+.scale:after{content:"";height:1px;position:absolute;top:50%;left:0;width:100%;background:#edf1f8}
+.scale i{position:absolute;top:calc(50% - 2px);height:4px;background:#9ebef4;left:var(--lo);width:calc(var(--hi) - var(--lo));z-index:1;border-radius:2px}
+.scale b{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-weight:640;font-family:var(--text);font-size:13px;background:#fff;padding:2px 4px}
+.point-final{right:calc(100% - var(--lo) + 8px);color:var(--accent)}
+.point-process{left:calc(var(--hi) + 8px);color:#4e6284}
+.scale b:after{content:"";position:absolute;top:calc(50% - 6px);border:1.5px solid white;width:10px;height:10px;border-radius:50%;background:#7c96c6;left:-14px}
+.scale .point-final:after{background:var(--accent);left:auto;right:-14px}
+.gap-val{justify-self:end;color:var(--body);font:13px var(--mono)}
+.dumb-row.ruler{font-size:12px;color:var(--muted);font-weight:505;min-height:37px}
+.ruler span:last-child{text-align:right}
+.ruler div{display:flex;justify-content:space-between;margin:0 -5px;font:12px var(--mono)}
+.scatter-wrap{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:7%;align-items:center}
+#scatter svg{width:100%;font:15px var(--text);fill:#54647c;overflow:visible}
+.gridline{stroke:#e4eaf3;stroke-width:1px;fill:none}
+.diagonal{stroke:#55749d;stroke-width:1.5;stroke-dasharray:6 6;fill:none}
+.equal{font-size:14px}
+.axis{font-weight:610;fill:var(--ink);font-size:16px}
+.pair-dot{cursor:pointer;stroke:#fff;stroke-width:1.1;fill:var(--accent);fill-opacity:.8}
+.pair-dot.higher{fill:#e98a3e}
+.pair-dot:hover{fill-opacity:1;stroke:var(--ink)}
+#selected-dot{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:1.85}
+.legend.vertical{align-items:start;flex-direction:column;gap:6px;font-size:14px}
+.legend.vertical span:first-child i{background:var(--accent)}
+.legend.vertical span+span i{background:#e98a3e}
+.scatter-side>p{font-size:15px;color:var(--muted);margin:12px 0 20px}
+.scatter-side label{display:grid;gap:7px}
+#point-detail{min-height:185px;margin-top:12px;border-radius:12px;background:var(--wash);padding:16px}
+#point-detail p{font-size:13px;margin:4px 0 0}
+#point-detail>div{display:flex;gap:26px;margin:12px 0}
+#point-detail span{font-size:13px;color:var(--muted)}
+#point-detail strong{display:block;color:var(--ink);font-size:19px}
+#point-detail .link-btn{font-size:13px}
+.insights article{display:flex;flex-direction:column}
+.insights h3{font-size:22px;margin-bottom:12px;text-wrap:balance}
+.insights article p.note{margin-top:auto;padding-top:17px;font-size:13.5px}
+.quality-chart,.costs{margin-top:21px}
+.quality-chart{display:grid;gap:12px}
+.quality-chart>div{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:550;color:var(--body)}
+.quality-chart span:first-child{min-width:112px}
+.quality-chart b{font-variant-numeric:tabular-nums;font-weight:650;text-align:right;width:32px;color:var(--ink)}
+.qbar,.cost-bar{height:9px;background:#eaf0f9}
+.qbar i{background:#7ca6ee}
+.quality-chart>div:last-child i{background:var(--accent)}
+.quality-chart>div:last-child b,.quality-chart>div:last-child span{color:var(--accent)}
+.costs{display:grid;gap:15px}
+.costs>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
+.costs .system{font-size:14px;gap:10px}
+.costs .system img{width:25px;height:25px}
+.costs .system small{font-size:12px}
+.cost-bar{grid-column:1/-1;grid-row:2}
+.costs>div+div .cost-bar i{background:#7ca6ee}
+.costs>div>span{font:600 14px var(--text);color:var(--ink);white-space:nowrap}
+.costs>div>span small{font-weight:430;font-size:12px;color:var(--body)}

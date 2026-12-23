@@ -1,80 +1,153 @@
-#!/usr/bin/env python3
-"""Check published numbers, local links, disclosure boundaries, and static assets."""
-from pathlib import Path
+"""Check numeric identities, artifacts, accessibility hooks and release boundaries."""
+import csv
+import hashlib
 from html.parser import HTMLParser
-from urllib.parse import urlparse, unquote
-import json, math, re
-R = Path(__file__).resolve().parents[1]
-D = R / 'dist'
-results=json.loads((R/'data/results.json').read_text())
-projects=json.loads((R/'data/projects.json').read_text())
-assert len(results['systems']) == 7 and len(results['final_matrix']) == 11
-assert len(projects) == 11 and sum(p['subtasks'] for p in projects)==150
-assert len({r['project'] for r in results['final_matrix']}) == 11
-for s in results['systems']:
-    assert math.isclose(s['final'],sum(p[s['id']] for p in results['final_matrix'])/11,abs_tol=1e-10)
-    assert math.isclose(s['pass_rate'],100*s['passed']/150,abs_tol=1e-10)
-    assert 0 <= s['final'] <= 100
-html=(D/'index.html').read_text()
-class Audit(HTMLParser):
-    def __init__(self): super().__init__(); self.ids=[]; self.links=[]
-    def handle_starttag(self,tag,attrs):
-        a=dict(attrs)
-        if 'id' in a:self.ids.append(a['id'])
-        if tag=='img':assert a.get('alt') is not None
-        if tag in ['a','link','script','img']:
-            url=a.get('href',a.get('src',''))
-            if url:self.links.append(url)
-        if tag=='a' and a.get('target')=='_blank':assert 'noopener' in a.get('rel','')
-a=Audit();a.feed(html)
-assert len(a.ids)==len(set(a.ids)), 'Duplicate ids'
-for link in a.links:
-    url=urlparse(link)
-    if url.scheme or url.netloc:continue
-    if url.path:assert (D/unquote(url.path)).is_file(),f'Missing asset: {link}'
-    if not url.path and url.fragment:assert url.fragment in a.ids,f'Bad anchor: {link}'
-for file in D.rglob('*'):
-    if not file.is_file():continue
-    assert file.suffix.lower() not in {'.pdf','.zip','.docx','.xlsx','.tex','.bib','.toml'},f'Unapproved publication: {file}'
-    if file.suffix in {'.html','.js','.json','.css','.txt','.svg'}:
-        text=file.read_text()
-        assert not re.search(r'/Users/|feishu\.cn|overleaf\.com|wxid_|humanlaya-backup|sk-[A-Za-z0-9]{20}',text),f'Internal information: {file}'
-assert '{{' not in html
-assert (D/'assets/fonts/dm-sans-400.ttf').is_file()
-for s in results['systems']:assert f'{s["final"]:.2f}' in html
-assert 'Humanlaya Data' in html and 'Theseus Lab' in html
-print('PASS: 7 leaderboard rows, 77 project scores, 11 project profiles, all local assets/anchors, and publication boundary.')
+import json
+import re
+import struct
+from urllib.parse import urlsplit
 
-# The showcase is a versioned project example, separate from the results snapshot.
-showcase=json.loads((R/'data/p02-showcase.json').read_text())
-tasks={t['id']:t for t in showcase['tasks']}
-assert list(tasks)==[f'T{i:02}' for i in range(1,14)] and len(showcase['tasks'])==13
-assert showcase['version']=='3.1.0'
-assert {t['phase'] for t in tasks.values()}=={1,2,3,4}
-node_ids=set(tasks)|{'LENDER','FINAL'}
-edges=showcase['edges']
-assert len({(e['from'],e['to']) for e in edges})==len(edges), 'Duplicate dependency'
-assert all(e['from'] in node_ids and e['to'] in node_ids for e in edges)
-assert all(e['kind'] in {'artifact','context','feedback'} for e in edges)
-assert {e['from'] for e in edges if e['to']=='LENDER'}=={'T05','T07','T10'}
-assert {e['to'] for e in edges if e['from']=='LENDER'}=={'T11'}
-visited=set()
-def visit(node, trail):
-    assert node not in trail, f'Cyclic project dependency: {node}'
-    if node in visited:return
-    for edge in edges:
-        if edge['from']==node:visit(edge['to'],trail|{node})
-    visited.add(node)
-for node in node_ids:visit(node,set())
-assert [(o['label'],o['from']) for o in showcase['deliverables']]==[
-    ('Base-case model','T09'),('Assumptions memo','T09'),('Syndication update','T11'),
-    ('Valuation summary','T12'),('Signature page','T13'),('Draft commitment letter','T13')]
-for task in tasks:
-    assert html.count(f'id="p02-{task}"')==1
-    assert f'aria-label="Explore {task}:' in html
-assert 'id="p02-LENDER"' in html and 'id="p02-FINAL"' in html
-assert html.count('class="case-figure-card"')==4
-assert html.index('id="project-example-title"') < html.index('id="cases-title"')
-assert 'The final submitted package is evaluated independently' in html
-assert 'earlier checkpoint scores remain unchanged' in html
-print('PASS: P02 has 13 unique tasks, an acyclic graph, verified lender-feedback sources, six mapped outputs, and separate checkpoint/final evaluation.')
+from records import SYSTEMS, SCORES, PROJECTS, RESULTS, validate
+from build import OUT, FILM, render_html
+
+
+class Site(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.refs = []
+        self.images = 0
+        self.h1 = 0
+        self.on_data = False
+        self.payload = ""
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            assert a["id"] not in self.ids, "Duplicate: "+a["id"]
+            self.ids.add(a["id"])
+        for name in ("href", "src", "poster"):
+            if a.get(name):
+                self.links.append(a[name])
+        for name in ("aria-controls", "aria-labelledby", "for"):
+            self.refs += a.get(name, "").split()
+        if tag == "img":
+            assert all(k in a for k in ("alt","width","height"))
+            self.images += 1
+        if tag == "h1":
+            self.h1 += 1
+        if tag == "script" and a.get("id") == "research-data":
+            self.on_data = True
+        if a.get("target") == "_blank":
+            assert "noopener" in a.get("rel","")
+        if tag == "a":
+            assert a.get("href") or a.get("id") == "case-files"
+
+    def handle_data(self, text):
+        if self.on_data:
+            self.payload += text
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.on_data = False
+
+
+def local(link, ids):
+    parts = urlsplit(link)
+    if parts.scheme in {"https", "data"}:
+        return
+    assert not parts.netloc and not parts.scheme, link
+    if parts.fragment:
+        assert parts.fragment.split("?")[0] in ids, link
+    if parts.path:
+        p = (OUT / parts.path).resolve()
+        assert OUT in p.parents and p.is_file(), link
+
+
+def check_csv():
+    def rows(file):
+        with (OUT / "data" / file).open(newline="", encoding="utf-8") as f:
+            return list(csv.reader(f))[1:]
+    board = rows("leaderboard.csv")
+    pairs = rows("projects.csv")
+    tasks = rows("checkpoints.csv")
+    assert (len(board),len(pairs),len(tasks)) == (7,77,1050)
+    for i,s in enumerate(SYSTEMS):
+        a = board[i]
+        assert a[:2] == [s["name"],s["harness"]]
+        assert list(map(float,a[2:])) == [
+            s["final"], s["process"], s["projectsPassed"], s["tasksPassed"],
+            s["hours"], s["tokens"], *s["dimensions"], *s["targets"],
+            round(100*s["projectsPassed"]/len(PROJECTS),1),
+            round(100*s["tasksPassed"]/sum(p["subtasks"] for p in PROJECTS),1)]
+        assert abs(s["process"]-s["final"]-s["gap"])<.01001
+        for p in PROJECTS:
+            r = SCORES[p["id"]]
+            subset = [q for q in pairs if q[0] == p["id"] and q[4:6] == a[:2]]
+            assert len(subset)==1 and list(map(float,subset[0][-2:])) == [r["final"][i], r["process"][i]]
+            stages = [q for q in tasks if q[0]==p["id"] and q[3:5]==a[:2]]
+            assert list(map(lambda x:float(x[-1]),stages))==r["checkpoints"][i]
+            assert [q[5] for q in stages]==[f"T{n+1:02d}" for n in range(p["subtasks"])]
+
+
+def check_film():
+    data=(OUT/"assets/film/DeliverBench.mp4").read_bytes()
+    assert b'ftyp' in data[:20] and b'avc1' in data and b'mp4a' in data
+    assert data.index(b'moov') < data.index(b'mdat')
+    pos=data.index(b'mvhd')+4
+    assert data[pos]==0
+    rate,duration=struct.unpack_from('>II',data,pos+12)
+    assert duration/rate==FILM["duration"]==84
+    assert [x[0] for x in FILM["chapters"]]==[0,8,16,26,38,50,62,72,80]
+    assert all(a[1]<=b[0] for a,b in zip(FILM["captions"],FILM["captions"][1:]))
+    assert all(0<=x[0]<x[1]<=84 and x[2] and x[3] for x in FILM["captions"])
+    for lang in ["en","zh"]:
+        assert (OUT/f"assets/film/{lang}.vtt").read_text().count("-->")==len(FILM["captions"])
+
+
+def main():
+    validate()
+    check_csv()
+    check_film()
+    html = (OUT/"index.html").read_text(encoding="utf-8")
+    css = (OUT/"styles.css").read_text(encoding="utf-8")
+    assert html == render_html()
+    for asset in ('app.js','styles.css'):
+        digest=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
+        assert f'{asset}?v={digest}' in html
+    doc = Site()
+    doc.feed(html)
+    assert doc.h1==1 and doc.images>=10
+    assert all(x in doc.ids for x in doc.refs)
+    assert json.loads(doc.payload)=={"results":RESULTS,"projects":PROJECTS,"film":FILM}
+    for a in doc.links + re.findall(r'url\([\'"]?([^\'"\)]+)',css):
+        local(a,doc.ids)
+    assert {"top","results","leaderboard","motivation","benchmark","projects","construction",
+            "evaluation","findings","cases","resources","film"} <= doc.ids
+    for s in SYSTEMS:
+        assert (OUT/"assets/models"/s["logo"]).is_file()
+    assert (OUT/"assets/social-preview.png").read_bytes()[16:24]==struct.pack(">II",1200,630)
+    for f in OUT.rglob("*"):
+        if not f.is_file():
+            continue
+        assert f.name==".nojekyll" or f.suffix in {".html",".css",".js",".png",".webp",".woff2",".txt",
+                                                      ".svg",".xml",".csv",".bib",".mp4",".vtt"}, f
+        if f.suffix in {".js",".html",".css",".csv",".bib",".xml",".vtt",".svg"}:
+            s=f.read_text(encoding="utf-8")
+            assert not any(p in s for p in ["feishu.cn","overleaf.com","/Users/","file:///",
+                      "localhost","127.0.0.1","BEGIN PRIVATE","@@","PROVISIONAL","Project Mars",
+                      "69 of 77","69/77","69 out of 77","93.31%"]), f
+    assert "59 of 77" in html and "11.86" in html and "64.96" in html
+    assert html.count('data-link="motivation"')==2 and "Project workflow" in html
+    assert 'class="edition"' not in html
+    for s in SYSTEMS:
+        for field,key in [('tasksPassed','subtasks'),('projectsPassed','projects')]:
+            n,total=s[field],RESULTS[key]
+            assert f'<span class="rate">{100*n/total:.1f}%</span><small class="count">{n}/{total}</small>' in html
+    print(f"Verified {doc.images} images, {len(doc.links)} links and references, 7 systems, 77 outcomes, 1,050 checkpoints, MP4 and two subtitle tracks.")
+    print("Page SHA-256", hashlib.sha256(html.encode()).hexdigest())
+
+
+if __name__=="__main__":
+    main()
