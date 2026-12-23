@@ -37,7 +37,7 @@
 :lang(zh-CN):is(h2,h3,h4,.client b,.story-grid b){line-height:1.4;font-weight:600;text-wrap:balance}
 html[lang=zh-CN] .intro h2{letter-spacing:-.022em;max-width:none;line-height:1.36;font-weight:600;font-size:clamp(26px,2.3vw,35px)}
 html[lang=zh-CN] .intro p{line-height:1.78;max-width:min(90%,28em);text-wrap:pretty}
-html[lang=zh-CN] :is(.prose,.standfirst,.disclosure p,.briefs p,.case-note p,.flow p,.evaluations p,.insights p,.transcript p,.work-message p){line-height:1.8;letter-spacing:0}
+html[lang=zh-CN] :is(.prose,.standfirst,.disclosure p,.briefs p,.case-note p,.evaluations p,.insights p,.transcript p,.work-message p){line-height:1.8;letter-spacing:0}
 html[lang=zh-CN] .part>h2{font-size:clamp(29px,2.5vw,40px);line-height:1.38;letter-spacing:-.02em}
 html[lang=zh-CN] .eyebrow{letter-spacing:.06em}
 html[lang=zh-CN] :is(.system,.numbers,.count,.rank,.pair-a,.pair-b,.costs,.rate){line-break:auto}

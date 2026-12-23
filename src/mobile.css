@@ -35,8 +35,7 @@
   .part h2{font-size:39px}
   .part h3{font-size:23px}
   .chart-head h3{font-size:22px}
-  .inputs figcaption b{font-size:21px}
-  .evaluations h3,.insights h3{font-size:21px}
+  .insights h3{font-size:21px}
   .insights article{padding:24px}
   .explorer h3#case-question{font-size:28px}
 }
@@ -100,10 +99,8 @@
   .scores.dense tr>:first-child{width:40px}
   .scores.dense th{font-size:11.5px}
   .inputs{padding:23px}
-  .flow h3{font-size:20px}
   .input-map{gap:2px}
   .protocol{gap:3%}
-  .flow>div{gap:14px}
   .quality-chart>div{gap:9px}
   .costs>div>span small{display:block}
 }
@@ -178,13 +175,11 @@
   .metrics dd{font-size:33px}
   .metrics dt{font-size:13px}
   .protocol,.evaluations,.insights{grid-template-columns:minmax(0,1fr);gap:18px}
-  .protocol{gap:26px}
+  .protocol{gap:18px}
   .input-map{gap:4px}
   .inputs{padding:26px}
-  .flow>div{gap:15px}
   .minor-title{margin:35px 0 18px}
   .evaluations article,.insights article{padding:23px}
-  .evaluations h3{max-width:none;margin-top:13px}
   .chart-head{flex-wrap:wrap;gap:14px}
   .gap-chart .tabs{width:100%}
   .scatter-wrap{display:flex;flex-direction:column;gap:18px}
@@ -243,8 +238,8 @@
   .report{padding-top:32px}
   .part h2{font-size:clamp(28px,7.5vw,37px);line-height:1.12}
   .part .eyebrow{font-size:11.5px;margin-bottom:12px}
-  .part+.part{padding-top:40px;scroll-margin-top:-12px}
-  .part{padding-bottom:42px}
+  .part+.part{padding-top:33px;scroll-margin-top:-12px}
+  .part{padding-bottom:34px}
   .part+.part .old-anchor{top:38px}
   .standfirst{font-size:17.5px;margin-top:15px}
   .prose{font-size:15.5px}
@@ -282,7 +277,7 @@
   .chart-metric{padding-block:9px}
   .mobile-focus>small{font-size:11.5px;white-space:normal;text-align:right}
   .mobile-focus b{font-size:18.5px}
-  .mobile-row{padding-block:15px}
+  .mobile-row{padding-block:12px}
   .compact .system small{font-size:12px}
   .note{font-size:13px}
   .disclosure>summary{font-size:15px;line-height:1.35}
@@ -322,18 +317,12 @@
   .metrics div:nth-child(3){border-left:0}
   .metrics div:nth-child(n+3){border-top:1px solid var(--edge)}
   .metrics dd{font-size:32px}
-  .flow>div{gap:13px}
-  .flow>div>span{width:35px;height:35px}
-  .flow:before{left:17px}
-  .flow{gap:20px}
-  .flow p,.evaluations p,.insights p:not(.note){font-size:14.5px}
-  .flow h3,.inputs figcaption b{font-size:19px}
-  .inputs,.evaluations article,.insights article{padding:19px}
-  .input-map{margin:17px 0;gap:2px}
+  .evaluations p,.insights p:not(.note){font-size:14.5px}
+  .inputs,.evaluations article,.insights article{padding:17px}
+  .input-map{margin:14px 0;gap:2px}
   .input-map i{border-radius:1px}
   .minor-title{font-size:22px;margin:28px 0 14px}
   .evaluations,.insights{gap:13px}
-  .evaluations h3{font-size:20px}
   .gap-chart{margin-top:24px;padding:18px 14px;border-radius:14px}
   .chart-head h3,.insights h3{font-size:20px}
   .chart-head{gap:11px}
@@ -385,7 +374,7 @@
   .story-grid small{padding:3px 0 0;font-size:13px}
   .story-grid b{font-size:18px}
   .links-grid{margin-top:21px}
-  .links-grid a{display:grid;grid-template-columns:36px auto 30px;gap:4px 12px;padding:16px}
+  .links-grid a{display:grid;grid-template-columns:36px auto 30px;gap:4px 12px;padding:14px 16px}
   .links-grid .i:not(.i-out){grid-column:1;grid-row:1/3;margin-bottom:0}
   .links-grid b{font-size:18px}
   .links-grid span{grid-column:2;grid-row:2}

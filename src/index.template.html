@@ -175,7 +175,6 @@
           </div>
           <div id="revision" class="study-block">
             <h3>@@t:workflowTitle@@</h3>
-            <p class="prose">@@t:workflowIntro@@</p>
             @@WORKBENCH@@
             <p class="prose">@@t:workflowDetail@@</p>
           </div>
@@ -193,7 +192,6 @@
           </dl>
           <div class="study-block" id="construction">
             <h3>@@t:constructionTitle@@</h3>
-            <p class="prose">@@t:constructionIntro@@</p>
             <div class="build-method">
               <ol class="build-steps">
                 <li><h4>@@t:buildCollect@@</h4><p>@@t:buildCollectText@@</p></li>
@@ -222,39 +220,33 @@
           </div>
           <div class="study-block" id="input-batches">
             <h3>@@t:profileTitle@@</h3>
-            <p class="prose">@@t:profileIntro@@</p>
             <div class="protocol" id="evaluation">
-            <div class="flow">
-              <div><span>@@i:paper@@</span><div><h3>@@t:objective@@</h3><p>@@t:objectiveText@@</p></div></div>
-              <div><span>@@i:layers@@</span><div><h3>@@t:inputs@@</h3><p>@@t:inputsText@@</p></div></div>
-              <div><span>@@i:workflow@@</span><div><h3>@@t:continuity@@</h3><p>@@t:continuityText@@</p></div></div>
+              <div class="context">
+                <p class="prose">@@t:profileIntro@@</p>
+                <p class="prose">@@t:feedbackLine@@</p>
+              </div>
+              <figure class="inputs">
+                <figcaption>@@t:inputShare@@</figcaption>
+                <div class="input-map" aria-hidden="true">@@INPUTS@@</div>
+                <div class="input-key"><span><i></i>@@t:atStart@@</span><span><i></i>@@t:later@@</span></div>
+                <p class="note">@@t:inputLegend@@</p>
+              </figure>
             </div>
-            <figure class="inputs">
-              <figcaption><b>@@t:whenInputs@@</b><p>@@t:inputShare@@</p></figcaption>
-              <div class="input-map" aria-hidden="true">@@INPUTS@@</div>
-              <div class="input-key"><span><i></i>@@t:atStart@@</span><span><i></i>@@t:later@@</span></div>
-              <p class="note">@@t:inputLegend@@</p>
-            </figure>
-          </div>
             @@RELEASES@@
             <p class="prose">@@t:profileCompare@@</p>
-            <p class="prose">@@t:feedbackLine@@</p>
           </div>
           <div class="study-block" id="scoring">
           <h3>@@t:twoEvaluations@@</h3>
           <div class="evaluations">
             <article>
-              <span class="card-head">@@i:clock@@ @@t:processScore@@</span>
-              <h3>@@t:processQuestion@@</h3>
+              <h4 class="card-head">@@i:clock@@ @@t:processScore@@</h4>
               <p>@@t:processText@@</p>
             </article>
             <article>
-              <span class="card-head">@@i:package@@ @@t:finalScore@@</span>
-              <h3>@@t:finalQuestion@@</h3>
+              <h4 class="card-head">@@i:package@@ @@t:finalScore@@</h4>
               <p>@@t:finalText@@</p>
             </article>
           </div>
-          <p class="prose">@@t:rubricContext@@</p>
           <h3 class="study-minor">@@t:rubricTitle@@</h3>
           <p class="prose">@@t:rubricLead@@</p>
           <figure class="acceptance">
@@ -337,12 +329,12 @@
             <h3>@@t:validationTitle@@</h3>
             <p class="prose">@@t:validationLead@@</p>
             <div class="validation">
-              <article><div><b>93.81%</b><span>@@t:expertLabel@@</span></div>
-                <div><h4>@@t:expertHeading@@</h4><p>@@t:expertNote@@</p></div></article>
-              <article><div><b>92.67%</b><span>@@t:judgeLabel@@</span></div>
-                <div><h4>@@t:judgeHeading@@</h4><p>@@t:judgeNote@@</p></div></article>
-              <article><div><b>63</b><span>@@t:rerunLabel@@</span></div>
-                <div><h4>@@t:rerunHeading@@</h4><p>@@t:rerunNote@@</p></div></article>
+              <article><div><b>93.81%</b><h4>@@t:expertLabel@@</h4></div>
+                <p>@@t:expertNote@@</p></article>
+              <article><div><b>92.67%</b><h4>@@t:judgeLabel@@</h4></div>
+                <p>@@t:judgeNote@@</p></article>
+              <article><div><b>63</b><h4>@@t:rerunLabel@@</h4></div>
+                <p>@@t:rerunNote@@</p></article>
             </div>
             <p class="prose">@@t:limits@@</p>
           </div>
