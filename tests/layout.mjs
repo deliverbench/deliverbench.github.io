@@ -55,6 +55,9 @@ try{
       overlap('.workhead','.client');
       overlap('.intro','.filmstrip');
       overlap('.case-sub','#case-question');
+      overlap('#case-project','#copy-case');
+      overlap('#case-system','#trace-with');
+      for(const s of ['.trace-compare','.numbers','#trace-with','#case-system'])check(s);
       for(const mode of ['ask','request','review']){
         $('.exchange-modes [value="'+mode+'"]').checked=true;
         for(const s of ['.exchange','.exchange-modes','#example-'+mode,'#feedback .feedback-scope'])check(s);

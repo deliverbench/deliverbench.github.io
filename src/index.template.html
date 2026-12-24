@@ -83,7 +83,7 @@
             </details>
           </div>
           <div id="current-board">
-            <p class="snapshot"><time datetime="2026-12-24">@@t:editionDate@@</time><span>@@t:editionScope@@</span></p>
+            <p class="snapshot">@@t:editionScope@@</p>
             <div class="data-bar js-required">
               <div class="tabs" role="group" aria-label="@@t:viewLabel@@" id="views">
                 <button data-tab="overview" aria-pressed="true">@@t:overview@@</button>
@@ -103,8 +103,8 @@
               <div id="rank-options" role="group" aria-label="@@t:rankLabel@@" hidden>
                 <span class="rank-label">@@t:rankBy@@</span>
                 <div class="rank-switch">
-                  <button data-rank="0" aria-pressed="false" aria-controls="board" aria-label="@@t:projectRateLabel@@"><span class="project-word">@@t:projectPrefix@@</span>@@t:passRate@@ <span>≥ 75</span></button>
-                  <button data-rank="1" aria-pressed="true" aria-controls="board">@@t:finalScore@@ <span>/ 100</span></button>
+                  <button data-rank="0" aria-pressed="true" aria-controls="board" aria-label="@@t:projectRateLabel@@"><span class="project-word">@@t:projectPrefix@@</span>@@t:passRate@@ <span>≥ 75</span></button>
+                  <button data-rank="1" aria-pressed="false" aria-controls="board">@@t:finalScore@@ <span>/ 100</span></button>
                   <label class="more-metrics">
                     <span id="more-name" aria-hidden="true">@@t:more@@</span>@@i:chev@@
                     <select id="other-rank" aria-label="@@t:otherMetricsLabel@@" aria-controls="board">
@@ -121,9 +121,9 @@
               <button class="bordered" id="direction" hidden></button>
             </div>
             <div class="board" id="board">
-              <table class="scores">
+              <table class="scores overview">
                 <caption class="sr">@@t:boardCaption@@</caption>
-                <thead><tr><th scope="col">@@t:rank@@</th><th scope="col">@@t:system@@</th><th scope="col">@@t:projectRate@@ <span class="threshold">≥ 75</span></th><th scope="col" class="ordered">@@t:finalScore@@</th><th scope="col">@@t:subtaskRate@@ <span class="threshold">≥ 90</span></th><th scope="col">@@t:processScore@@</th></tr></thead>
+                <thead><tr><th scope="col">@@t:rank@@</th><th scope="col">@@t:system@@</th><th scope="col" class="ordered" aria-sort="descending">@@t:projectRate@@ <span class="threshold">≥ 75</span></th><th scope="col">@@t:finalScore@@</th><th scope="col">@@t:subtaskRate@@ <span class="threshold">≥ 90</span></th><th scope="col">@@t:processScore@@</th></tr></thead>
                 <tbody>@@ROWS@@</tbody>
               </table>
             </div>
@@ -322,10 +322,11 @@
           <div class="explorer js-required" id="trajectories">
             <div class="explorer-lead">
               <div class="explorer-controls">
-                <label>@@t:project@@ <select id="case-project">@@PROJECTS@@</select></label>
-                <label>@@t:system@@ <select id="case-system">@@SYSTEMS@@</select></label>
+                <label for="case-project">@@t:project@@</label>
+                <select id="case-project">@@PROJECTS@@</select>
+                <button id="copy-case" class="link-btn">@@i:share@@ @@t:copyLink@@</button>
               </div>
-              <div class="case-sub"><span id="case-description"></span><button id="copy-case" class="link-btn">@@i:share@@ @@t:copyLink@@</button></div>
+              <div class="case-sub"><span id="case-description"></span></div>
               <h3 id="case-question"></h3>
               <div class="briefs">
                 <div><span>@@i:paper@@ @@t:brief@@</span><p id="brief"></p></div>
@@ -335,13 +336,18 @@
               <a class="link-btn case-files" id="case-files" hidden target="_blank" rel="noopener noreferrer">@@t:caseFiles@@ @@i:out@@</a>
             </div>
             <div class="case-scores">
-              <div class="chart-head">
-                <h3>@@t:checkpointScores@@</h3>
-                <div class="numbers"><span>@@t:processScore@@ <b id="pval"></b></span><span>@@t:finalScore@@ <b id="fval"></b></span></div>
-              </div>
+              <div class="chart-head"><h3>@@t:checkpointScores@@</h3></div>
               <div class="trace-compare">
-                <label>@@t:traceCompare@@ <select id="trace-with"><option value="">@@t:oneSystem@@</option>@@SYSTEMS@@</select></label>
-                <div id="trace-key"></div>
+                <div>
+                  <label for="case-system">@@t:tracePrimary@@</label>
+                  <select id="case-system" aria-controls="curve case-table">@@SYSTEMS@@</select>
+                  <div class="numbers"><span>@@t:processScore@@ <b id="pval"></b></span><span>@@t:finalScore@@ <b id="fval"></b></span></div>
+                </div>
+                <div>
+                  <label for="trace-with">@@t:traceCompare@@</label>
+                  <select id="trace-with" aria-controls="curve case-table"><option value="">@@t:oneSystem@@</option></select>
+                  <div class="numbers" id="trace-key" hidden><span>@@t:processScore@@ <b id="peer-pval"></b></span><span>@@t:finalScore@@ <b id="peer-fval"></b></span></div>
+                </div>
               </div>
               <div id="curve"></div>
               <div class="scrubber">

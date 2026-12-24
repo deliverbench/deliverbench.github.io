@@ -75,8 +75,7 @@ function restoreLanguage(saved){
   }
   $('[data-plot="'+(plot==='points'?'points':'means')+'"]').click();
   focusPair(pairSelect.value);
-  chooseCase(values['case-project'],+values['case-system']);
-  select('trace-with');updateComparison();makeTrace();setCheckpoint(+values['stage-range']);
+  chooseCase(values['case-project'],+values['case-system'],{peer:values['trace-with'],step:+values['stage-range']});
   $$('main details.disclosure').forEach((item,i)=>item.open=!!open[i]);
   [heroPlayer,workPlayer].forEach((p,i)=>p.seek(players[i][0],players[i][1]&&!reduced.matches));
 }

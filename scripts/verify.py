@@ -88,8 +88,10 @@ def check_csv():
         for zh, en in zip(translated, originals):
             case = language.ZH_CASES[en[0]]
             assert zh == [en[0], case["domain"], case["title"], *en[3:]]
-    for i,s in enumerate(SYSTEMS):
-        a = board[i]
+    order = sorted(range(len(SYSTEMS)), key=lambda i: (
+        sum(r["final"][i] >= 75 for r in SCORES.values()), SYSTEMS[i]["final"]), reverse=True)
+    for a, i in zip(board, order):
+        s = SYSTEMS[i]
         assert a[:2] == [s["name"],s["harness"]]
         assert a[2:] == [f'{100*s["projectsPassed"]/11:.1f}',str(s["projectsPassed"]),f'{s["final"]:.2f}',
                         f'{100*s["tasksPassed"]/156:.1f}',str(s["tasksPassed"]),f'{s["process"]:.2f}',
@@ -132,10 +134,19 @@ def check_page(zh):
     assert '<html lang="'+lang+'"' in html
     assert html.count('class="language"') == 1
     assert 'id="current-board"' in html and 'id="additional-board"' not in html
-    assert f'<time datetime="{RESULTS["edition"]}">' in html
+    board = html.split('id="leaderboard"', 1)[1].split("</section>", 1)[0]
+    assert all(token not in board for token in ("<time", RESULTS["edition"], language.COPY["editionDate"][int(zh)]))
+    assert language.COPY["editionScope"][int(zh)] in board
+    assert 'data-rank="0" aria-pressed="true"' in board and 'data-rank="1" aria-pressed="false"' in board
+    assert '<th scope="col" class="ordered" aria-sort="descending">' + language.COPY["projectRate"][int(zh)] in board
+    assert re.findall(r'<td class="rank"><b>(\d+)</b>', board) == ['1','2','2','4','4','6','6','6','6']
+    assert board.count('<td class="ordered"><span class="rate">') == len(SYSTEMS)
     assert html.count('class="paper-section"')==5
     assert html.count('data-tab=')==4 and 'data-tab="distribution"' in html
-    assert len(re.findall(r'data/[a-z.]+\.csv\?v='+RESULTS["edition"],html))==3
+    for stem in ("leaderboard", "projects", "checkpoints"):
+        path = f"data/{stem}{'.zh' if zh else ''}.csv"
+        digest = hashlib.sha256((OUT/path).read_bytes()).hexdigest()[:12]
+        assert board.count(path+'?v='+digest) == 1
     film_name = f'assets/film/DeliverBench{suffix}.mp4'
     digest=hashlib.sha256((OUT/film_name).read_bytes()).hexdigest()[:12]
     assert html.count(film_name+'?v='+digest)==4

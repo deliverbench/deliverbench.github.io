@@ -2,28 +2,25 @@
 const caseSelect=$('#case-project'), systemSelect=$('#case-system'), stageRange=$('#stage-range');
 let replay=0, chart, activeCase, stepValues, comparison=null, selectedStep=1;
 const compareSelect=$('#trace-with');
-function systemLegend(s,css) {
-  const row=scoreMap[activeCase.id],idx=agents.indexOf(s);
-  return '<span class="'+css+'"><i></i>'+esc(s.name)+'<b>'+fmt(row.process[idx])+'</b><b>'+fmt(row.final[idx])+'</b></span>'
-}
+const singleOption=compareSelect.options[0];
 function updateComparison() {
   const r=scoreMap[activeCase.id],main=agents[activeCase.idx];
-  comparison=compareSelect.value===''?null:r.checkpoints[+compareSelect.value];
-  let legend='';
-  if(comparison){
-    const idx=+compareSelect.value;
-    legend='<span class="series-label"><i></i>'+tr('System','系统')+'<b>'+processScore.title+'</b><b>'+finalScore.title+'</b></span>'+systemLegend(main,'series-a')+systemLegend(agents[idx],'series-b');
-  }
-  $('#trace-key').innerHTML=legend;
+  const idx=compareSelect.value===''?null:+compareSelect.value;
+  comparison=idx===null?null:r.checkpoints[idx];
+  $('#trace-key').hidden=!comparison;
+  $('#peer-pval').textContent=comparison?fmt(r.process[idx]):'';
+  $('#peer-fval').textContent=comparison?fmt(r.final[idx]):'';
   $('.case-scores').classList.toggle('paired',!!comparison);
   const p=project(activeCase.id);
+  const [label,text]=readout(p,main,stepValues,r.process[activeCase.idx],r.final[activeCase.idx],agents[idx]);
+  $('#case-note').innerHTML='<b>'+esc(label)+'</b><p>'+esc(text)+'</p>';
   const counts=tr((p.criteria-p.finalCriteria)+' stage criteria · '+p.finalCriteria+' final delivery criteria',
                   '阶段评分标准 '+(p.criteria-p.finalCriteria)+' 条 · 最终交付标准 '+p.finalCriteria+' 条');
   $('#case-table').innerHTML='<p class="note">'+counts+'</p><ol>'+stepValues.map((v,i)=>'<li><span>T'+String(i+1).padStart(2,'0')+'</span> <b>'+pointFmt(v)+'</b>'+
     (comparison?'<b class="series-b">'+pointFmt(comparison[i])+'</b>':'')+'</li>').join('')+'</ol>';
 }
 compareSelect.addEventListener('change',()=>{
-  stopTrace();updateComparison();makeTrace();setCheckpoint(selectedStep)
+  stopTrace();updateComparison();makeTrace();setCheckpoint(selectedStep);syncCaseLink()
 });
 function stopTrace(){
   clearInterval(replay);replay=0;
@@ -69,7 +66,8 @@ function makeTrace() {
   const line='M'+stepValues.map((v,i)=>x(i)+' '+y(v)).join(' L');
   const second=comparison?'<path class="trace-line alternate" d="M'+comparison.map((v,i)=>x(i)+' '+y(v)).join(' L')+'"/>'+
     comparison.map((v,i)=>'<circle class="tpt second" r="4.5" cx="'+x(i)+'" cy="'+y(v)+'"/>').join(''):'';
-  const name=project(activeCase.id).title+' — '+agents[activeCase.idx].name;
+  const name=project(activeCase.id).title+' — '+agents[activeCase.idx].name+
+    (comparison?tr(' and ',' 与 ')+agents[+compareSelect.value].name:'');
   $('#curve').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(name)+tr(' checkpoint scores. Full list below.',' 的检查点得分，完整列表见下方。')+'">'+grid+
     '<path class="trace-area" d="'+line+' L'+right+' '+bottom+'H'+left+'Z"/>'+
     second+'<path class="trace-line" d="'+line+'"/><path class="trace-line active" id="lit-path"/>'+
@@ -89,8 +87,8 @@ $('#curve').addEventListener('pointermove',e=>{
 });
 // Moving across a trace previews a point without losing a click or keyboard selection.
 $('#curve').addEventListener('pointerleave',()=>{if(!replay)setCheckpoint(selectedStep)});
-$('#curve').addEventListener('click',e=>{stopTrace();setCheckpoint(tracePosition(e))});
-stageRange.addEventListener('input',()=>{stopTrace();setCheckpoint(Number(stageRange.value))});
+$('#curve').addEventListener('click',e=>{stopTrace();setCheckpoint(tracePosition(e));syncCaseLink()});
+stageRange.addEventListener('input',()=>{stopTrace();setCheckpoint(Number(stageRange.value));syncCaseLink()});
 $('#trace-play').addEventListener('click',()=>{
   if(replay){stopTrace();return}
   if(+stageRange.value>=stepValues.length)setCheckpoint(1);
@@ -105,12 +103,19 @@ const caseObserver=new IntersectionObserver(entries=>{if(!entries[0].isIntersect
 caseObserver.observe($('#curve'));
 small.addEventListener('change',()=>{makeTrace();setCheckpoint(selectedStep)});
 
-function readout(p,s,v,process,final) {
-  if(p.id==='P11'&&['gpt','claude'].includes(s.id)){
+function readout(p,s,v,process,final,peer) {
+  if(p.id==='P11'&&peer&&[s.id,peer.id].every(id=>['gpt','claude'].includes(id))){
     const delta=fmt(process-final);
     return [tr('A shared checkpoint, different deliveries','同一检查点得分相同，交付结果不同'),
       tr('GPT-6.3 Astra and Claude Opus 5.6 both scored 96.67 at T10. At T11 their scores were 0 and 83.33. For '+s.name+', the final score was '+delta+' points below the process score.',
          'GPT-6.3 Astra 与 Claude Opus 5.6 在 T10 都得到 96.67 分，到了 T11 则分别为 0 分和 83.33 分。'+s.name+' 的最终交付得分比过程得分低 '+delta+' 分。')]
+  }
+  if(peer){
+    const a=v.filter(x=>x>=subtaskRate.threshold).length;
+    const b=comparison.filter(x=>x>=subtaskRate.threshold).length;
+    return [tr('Stage pass rates','阶段通过率'),
+      tr('At the 90-point threshold, '+s.name+' passed '+a+' of '+v.length+' stages ('+(100*a/v.length).toFixed(1)+'%). '+peer.name+' passed '+b+' of '+v.length+' ('+(100*b/v.length).toFixed(1)+'%).',
+         '以 90 分为通过门槛，'+s.name+' 的阶段通过率为 '+(100*a/v.length).toFixed(1)+'%（'+a+'/'+v.length+'），'+peer.name+' 为 '+(100*b/v.length).toFixed(1)+'%（'+b+'/'+v.length+'）。')]
   }
   if(p.id==='P09'&&s.id==='hunyuan')
     return [tr('The final review is independent','交付版本独立验收'),
@@ -131,10 +136,10 @@ let caseLinkTimer, lastCaseWrite = -Infinity;
 function syncCaseLink(){
   // Keep an ordinary selection immediate. Collapse bursts of keyboard changes in WebKit.
   clearTimeout(caseLinkTimer);
-  const previous=location.hash, target=caseHash();
+  const previous=location.hash, target=shareCase();
   if(previous===target)return;
   const write=()=>{
-    if(location.hash!==previous||caseHash()!==target)return;
+    if(location.hash!==previous||shareCase()!==target)return;
     history.replaceState(history.state,'',target);
     lastCaseWrite=performance.now()
   };
@@ -142,7 +147,7 @@ function syncCaseLink(){
   if(delay<=0)write();
   else caseLinkTimer=setTimeout(write,delay)
 }
-function chooseCase(id,idx,writeLink=false) {
+function chooseCase(id,idx,{peer,step,writeLink=false}={}) {
   if(!project(id)||!agents[idx])return;
   stopTrace();
   activeCase={id,idx};
@@ -159,20 +164,27 @@ function chooseCase(id,idx,writeLink=false) {
   if(p.files)link.href=p.files;
   else link.removeAttribute('href');
   $('#pval').textContent=fmt(r.process[idx]);$('#fval').textContent=fmt(r.final[idx]);
-  for(const opt of compareSelect.options)opt.disabled=opt.value===String(idx);
-  compareSelect.value=id==='P11'&&s.id==='gpt'?'1':'';
+  // Offer the other systems only. The primary dropdown always contains the full list.
+  compareSelect.replaceChildren(singleOption,...Array.from(systemSelect.options)
+    .filter(o=>o.value!==String(idx)).map(o=>new Option(o.text,o.value)));
+  const chosen=peer??(id==='P11'&&s.id==='gpt'?'1':'');
+  compareSelect.value=chosen!==String(idx)&&agents[chosen]?chosen:'';
   updateComparison();
   stageRange.max=String(p.subtasks);
-  makeTrace();setCheckpoint(p.subtasks);
-  const [label,text]=readout(p,s,stepValues,r.process[idx],r.final[idx]);
-  $('#case-note').innerHTML='<b>'+esc(label)+'</b><p>'+esc(text)+'</p>';
-
+  makeTrace();setCheckpoint(step??p.subtasks);
   $$('.story-grid button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===id&&+b.dataset.system===idx)));
   if(writeLink)syncCaseLink()
 }
-[caseSelect,systemSelect].forEach(el=>el.addEventListener('change',()=>chooseCase(caseSelect.value,+systemSelect.value,true)));
+caseSelect.addEventListener('change',()=>{
+  chooseCase(caseSelect.value,activeCase.idx,{peer:compareSelect.value,writeLink:true})
+});
+systemSelect.addEventListener('change',()=>{
+  // Selecting the other system as primary swaps the two, keeping the same checkpoint.
+  const peer=systemSelect.value===compareSelect.value?String(activeCase.idx):compareSelect.value;
+  chooseCase(activeCase.id,+systemSelect.value,{peer,step:selectedStep,writeLink:true})
+});
 $$('[data-case]').forEach(b=>b.addEventListener('click',()=>{
-  chooseCase(b.dataset.case,+b.dataset.system,true);
+  chooseCase(b.dataset.case,+b.dataset.system,{writeLink:true});
   scrollToEl($('.explorer'));caseSelect.focus({preventScroll:true})
 }));
 if(location.protocol==='file:')$('#copy-case').innerHTML=icon('share')+tr(' Copy local link',' 复制本地链接');
@@ -194,19 +206,17 @@ function followCase(){
     const params=new URLSearchParams(location.hash.slice(7));
     const id=params.get('project');
     const k=agents.findIndex(s=>s.id===params.get('agent'));
-    chooseCase(project(id)?id:'P01',k<0?0:k);
+    const chosen=project(id)||project('P01'),idx=k<0?0:k;
+    const other=agents.findIndex(s=>s.id===params.get('compare'));
+    const peer=!params.has('compare')?undefined:other>=0&&other!==idx?String(other):'';
+    const step=Number(params.get('step'));
+    const pinned=Number.isInteger(step)&&step>=1&&step<=chosen.subtasks;
+    chooseCase(chosen.id,idx,{peer,step:pinned?step:undefined});
     if(k<0&&params.has('agent')){
       // Old shared links may reference a model outside this evaluation.
-      history.replaceState(null,'',caseHash());
+      history.replaceState(null,'',shareCase());
       notify(tr('That system is not in this evaluation. Showing the first system.','本轮未评测该系统，已显示榜首系统。'));
     }
-    const other=agents.findIndex(s=>s.id===params.get('compare'));
-    if((other>=0&&other!==activeCase.idx)||params.get('compare')==='none'){
-      compareSelect.value=other<0?'':String(other);updateComparison();makeTrace();setCheckpoint(+stageRange.value)
-    }
-    const step=Number(params.get('step'));
-    const pinned=Number.isInteger(step)&&step>=1&&step<=stepValues.length;
-    if(pinned)setCheckpoint(step);
     requestAnimationFrame(()=>scrollToEl($(pinned?'.case-scores':'#cases')));
     return pinned
   }

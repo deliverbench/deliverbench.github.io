@@ -1,8 +1,7 @@
 /* Ranking and metric views */
 .section-head{justify-content:flex-start}
-.snapshot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:14.5px;font-weight:515;line-height:1.55}
-.snapshot time,.paper-section{display:inline-flex;align-items:center;padding:4px 9px;color:#194ebc;background:#edf4ff;border-radius:6px;font-size:13px;line-height:1.4;font-weight:640}
-.paper-section{margin-bottom:10px}
+.snapshot{margin-top:13px;color:var(--muted);font-size:14.5px;font-weight:515;line-height:1.55}
+.paper-section{display:inline-flex;align-items:center;padding:4px 9px;color:#194ebc;background:#edf4ff;border-radius:6px;font-size:13px;line-height:1.4;font-weight:640;margin-bottom:10px}
 .compact-metrics.distribution{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
 .compact-metrics.distribution>div:not(:first-child){text-align:center}
 .compact-metrics.distribution>div:last-child{text-align:right}
@@ -70,6 +69,8 @@
 .scores thead:has(.threshold) th{height:58px}
 .scores .rate{font-weight:600}
 .scores .ordered .rate{font-weight:715}
+.scores .ordered .rate,.chart-row strong .rate,.mobile-focus .rate{font-size:1.2em;line-height:1.2;letter-spacing:-.025em}
+.scores .cell-num>span:first-child:has(.rate){min-width:3.8em}
 .count{display:block;color:var(--muted);font:465 12px/1.3 var(--text);letter-spacing:.015em;margin-top:2px;font-variant-numeric:tabular-nums}
 .scores .with-bar{width:22%}
 .scores .with-bar button{margin-left:0}

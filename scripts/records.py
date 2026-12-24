@@ -65,6 +65,11 @@ def validate():
     assert BIB.count(" and\n") == 23
 
 
+def ranked_systems():
+    """Sort the summary only. Project and checkpoint arrays use their original indices."""
+    return sorted(SYSTEMS, key=lambda s: (-s["projectsPassed"], -s["final"]))
+
+
 def export_csv(dest):
     """Write one canonical CSV for each level. language.py supplies the Chinese labels."""
     dest.mkdir(exist_ok=True)
@@ -83,7 +88,7 @@ def export_csv(dest):
     summary = [[s["name"], s["harness"],
                 f'{100*s["projectsPassed"]/RESULTS["projects"]:.1f}', s["projectsPassed"], f'{s["final"]:.2f}',
                 f'{100*s["tasksPassed"]/RESULTS["subtasks"]:.1f}', s["tasksPassed"], f'{s["process"]:.2f}',
-                f'{s["hours"]:.2f}', f'{s["tokens"]:.1f}'] for s in SYSTEMS]
+                f'{s["hours"]:.2f}', f'{s["tokens"]:.1f}'] for s in ranked_systems()]
     for name, header, rows in [
         ("leaderboard", ["Model", "Harness", "Project pass rate >=75 (%)", "Projects passed out of 11", "Final score",
             "Stage pass rate >=90 (%)", "Stages passed out of 156", "Process score",

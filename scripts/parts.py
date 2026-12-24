@@ -1,6 +1,6 @@
 """Accessible static fragments. JavaScript enhances the default reading experience."""
 from html import escape
-from records import SYSTEMS, RESULTS
+from records import SYSTEMS, RESULTS, ranked_systems
 
 NAV = {
     "leaderboard": "@@t:leaderboard@@",
@@ -87,16 +87,19 @@ def system_name(s):
             f'<div>{escape(s["name"])}<small>{escape(s["harness"])}</small></div></div>')
 
 
-def rate_cell(count, total):
-    return (f'<td><span class="rate">{100*count/total:.1f}%</span>'
+def rate_cell(count, total, ordered=False):
+    attrs = ' class="ordered"' if ordered else ''
+    return (f'<td{attrs}><span class="rate">{100*count/total:.1f}%</span>'
             f'<small class="count">{count}/{total}</small></td>')
 
 
 def rows():
     result = []
-    for i, s in enumerate(SYSTEMS, 1):
-        result.append(f"""<tr><td class="rank">{i:02d}</td><th scope="row">{system_name(s)}</th>
-        {rate_cell(s['projectsPassed'], RESULTS['projects'])}<td class="ordered">{s['final']:.2f}</td>
+    ranks = {}
+    for i, s in enumerate(ranked_systems(), 1):
+        rank = ranks.setdefault(s['projectsPassed'], i)
+        result.append(f"""<tr><td class="rank"><b>{rank}</b></td><th scope="row">{system_name(s)}</th>
+        {rate_cell(s['projectsPassed'], RESULTS['projects'], ordered=True)}<td>{s['final']:.2f}</td>
         {rate_cell(s['tasksPassed'], RESULTS['subtasks'])}<td>{s['process']:.2f}</td></tr>""")
     return "\n".join(result)
 

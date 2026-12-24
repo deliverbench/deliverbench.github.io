@@ -6,7 +6,7 @@ if(location.protocol!=='file:'&&new URLSearchParams(location.search).has('set'))
   history.replaceState(history.state,'',url);
 }
 const rankNames=['pass','final','subtasks','process'];
-const defaultRank=rankNames.indexOf('final');
+const defaultRank=rankNames.indexOf('pass');
 const requestedRank=rankNames.indexOf(new URLSearchParams(location.search).get('rank'));
 const overviewSort={by:requestedRank<0?defaultRank:requestedRank,order:-1};
 const state={view:'overview',layout:'table',...overviewSort};
@@ -107,7 +107,9 @@ function boardChart(sorted,col) {
 }
 function renderBoard(restoreSort=false){
   const columns=cols(), {view,layout,by,order}=state, col=columns[by];
-  const sorted=agents.map((s,i)=>({s,i,value:col.value(s,i)})).sort((a,b)=>order*(a.value-b.value)||a.i-b.i);
+  // Equal pass counts share a rank. Keep the higher mean final score first within a tie.
+  const sorted=agents.map((s,i)=>({s,i,value:col.value(s,i)}))
+    .sort((a,b)=>order*(a.value-b.value)||(col===projectRate?b.s.final-a.s.final:0)||a.i-b.i);
   sorted.forEach(({value},i)=>sorted[i].rank=i&&sorted[i-1].value===value?sorted[i-1].rank:i+1);
   const compact=boardBreakpoint.matches;
   const overview=view==='overview',controls=layout==='chart'||compact;
@@ -175,7 +177,7 @@ $('#board').addEventListener('click',e=>{
 $$('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
   press('[data-tab]',btn);
   state.view=btn.dataset.tab;
-  Object.assign(state,state.view==='overview'?overviewSort:{by:state.view==='project'?defaultRank:state.view==='distribution'?2:0,order:-1});
+  Object.assign(state,state.view==='overview'?overviewSort:{by:state.view==='project'?rankNames.indexOf('final'):state.view==='distribution'?2:0,order:-1});
   renderBoard()
 }));
 $$('[data-layout]').forEach(btn=>btn.addEventListener('click',()=>{

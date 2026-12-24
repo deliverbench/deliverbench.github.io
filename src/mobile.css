@@ -123,8 +123,8 @@
   #leaderboard{padding-bottom:51px}
   .part h3{font-size:21px}
   .section-head{gap:14px}
-  .snapshot{font-size:13.5px;gap:8px 10px}
-  .snapshot time,.paper-section{font-size:12px}
+  .snapshot{font-size:13.5px}
+  .paper-section{font-size:12px}
   .compact-metrics.distribution>div>span{font-size:11.5px;line-height:1.25}
   .data-bar{margin:20px 0 13px;gap:14px}
   .data-bar .tabs{width:100%}
@@ -315,7 +315,7 @@
   .metrics dd{font-size:32px}
   .evaluations p,.insights p:not(.note){font-size:14.5px}
   .evaluations article,.insights article{padding:17px}
-  .snapshot{font-size:12.5px;gap:6px 10px}
+  .snapshot{font-size:12.5px}
   .compact-metrics.distribution{grid-template-columns:repeat(2,minmax(0,1fr))}
   .compact-metrics.distribution>div:nth-child(even){text-align:right}
   .compact-metrics.distribution>div:nth-child(odd){text-align:left}
@@ -347,18 +347,16 @@
   .costs .system{font-size:13px}
   .explorer{margin-top:21px}
   .explorer-lead,.case-scores{padding:17px}
-  .explorer-controls{grid-template-columns:minmax(0,1fr);padding-bottom:18px}
-  .explorer-controls label{font-size:12.5px;gap:4px}
-  .case-sub{margin-top:17px;justify-content:flex-start;flex-wrap:wrap;gap:5px 14px}
+  .explorer-controls{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:16px}
+  .explorer-controls label{font-size:12.5px}
+  .explorer-controls select{grid-column:1/-1;width:100%}
+  .case-sub{margin-top:16px}
   .case-sub>span{font-size:12px}
-  .case-sub .link-btn{font-size:12px;gap:4px}
+  #copy-case{grid-area:1/2;font-size:12px;gap:4px;min-height:28px}
   .explorer h3#case-question{font-size:24px;max-width:100%}
   .briefs{margin-top:20px;gap:14px}
   .briefs p{font-size:14px}
   .briefs span{font-size:15px}
-  .numbers{gap:18px;font-size:13px}
-  .numbers b{font-size:19px}
-  .case-scores .chart-head{display:grid}
   #curve{margin:13px -6px 0}
   #curve .tick{font-size:14px}
   .scrubber{gap:10px}
@@ -411,13 +409,10 @@
   .film-dialog .transcript{padding:12px 14px}
 }
 @media (max-width:510px){
-  .rank-switch .project-word,#rank-options:not([hidden])~#direction span{display:none}
+  #rank-options:not([hidden])~#direction span{display:none}
   #rank-options:not([hidden])~#direction{width:36px;height:40px;justify-content:center;background:white;border-color:var(--edge);border-radius:10px}
   #rank-options:not([hidden])~#direction .i{height:18px;width:18px}
   .rank-switch button,.opts .more-metrics{padding-inline:4px;font-size:12.5px}
-  .numbers>span{display:grid;gap:2px}
-  .numbers b{margin-left:0}
-  .numbers{gap:32px}
   .compact-metrics.overview,.compact-metrics.project{grid-template-columns:1fr auto 1fr}
 }
 @media (max-width:380px){
@@ -427,6 +422,7 @@
   .compact-metrics.overview>div,.compact-metrics.project>div{font-size:11px}
 }
 @media (max-width:350px){
+  .rank-switch .project-word{display:none}
   .rank-switch button,.opts .more-metrics{padding-inline:2px;font-size:11.5px}
   .compact-metrics.overview>div,.compact-metrics.project>div{font-size:10.5px;letter-spacing:-.015em}
   .compact-metrics.overview,.compact-metrics.project{padding-inline:6px}
@@ -480,7 +476,7 @@
   *,*:before,*:after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
 }
 @media print{
-  .topbar,aside,.js-required,.downloads,.rail,.menu,.hero-actions,.site-footer,.controls,.case-sub button,.story-grid,.motion-button{display:none!important}
+  .topbar,aside,.js-required,.downloads,.rail,.menu,.hero-actions,.site-footer,.controls,#copy-case,.story-grid,.motion-button{display:none!important}
   :root{--width:100%;--top:0px}
   .report{display:block}
   .part{break-inside:auto;padding:25px 0!important}
@@ -509,9 +505,10 @@
   #film-caption,#film-caption[lang=zh-CN]{padding:6px 10px;min-height:36px;font-size:13px}
 }
 @media(max-width:640px){
-  .trace-compare label{display:grid;width:100%;gap:7px}
-  .trace-compare select{width:100%;height:40px}
-  #trace-key{gap:4px 12px;font-size:12px}
+  .trace-compare{grid-template-columns:minmax(0,1fr);margin-top:14px}
+  .trace-compare select{padding-right:32px;font-size:13px}
+  .numbers{font-size:12px;margin-top:5px;gap:4px 14px}
+  .numbers b{font-size:15px;margin-left:2px}
   .open-run{gap:3px}
   .open-run .i{width:11px;height:11px}
   .open-run .system{white-space:normal}
@@ -519,12 +516,4 @@
   .paired .scrubber output{min-width:113px}
   .paired .scrubber output b{font-size:14px;margin-left:3px}
   .paired #case-table ol{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}
-}
-@media(max-width:920px){
-  .paired .trace-compare{margin-top:14px}
-}
-@media(max-width:640px){
-  .paired #trace-key{min-width:0;width:100%;gap:5px}
-  .paired #trace-key>span{grid-template-columns:16px 1fr 54px 45px;gap:4px}
-  .paired #trace-key i{max-width:14px}
 }

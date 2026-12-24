@@ -94,7 +94,7 @@ def render_html(zh=False):
     # Version data and videos too, so a cached download cannot belong to another ranking.
     def version_match(m):
         path = m[1]
-        return path + "?v=" + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12] if path.endswith(".mp4") else path + "?v=" + RESULTS["edition"]
+        return path + "?v=" + hashlib.sha256((OUT / path).read_bytes()).hexdigest()[:12]
     source = re.sub(r'(?<=")(assets/film/DeliverBench(?:-zh)?\.mp4|data/[a-z.]+\.csv)(?=")',version_match,source)
     assert "@@" not in source
     return source
