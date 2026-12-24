@@ -71,22 +71,11 @@
 .metrics div+div{border-left:1px solid var(--edge)}
 .metrics dd{font-size:clamp(33px,2.9vw,46px);font-weight:685;line-height:1;letter-spacing:-.055em;color:var(--accent)}
 .metrics dt{font-size:14.5px;font-weight:525;color:var(--muted)}
-.protocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:5.4%;align-items:center}
 .evaluations p,.insights p:not(.note){font-size:15.5px;line-height:1.58;color:var(--muted)}
-.protocol .prose{margin:0;line-height:1.7}
-.inputs{border-radius:17px;padding:22px 24px;background:linear-gradient(146deg,#f4f8ff,#f9fbff);border:1px solid #e1eaf7}
-.inputs figcaption{font-size:17px;font-weight:610;letter-spacing:-.016em;line-height:1.4}
-.inputs figcaption strong{color:#ac500d}
-.input-map{display:grid;grid-template-columns:repeat(48,1fr);gap:2px;margin:17px 0 14px}
-.input-map i{display:block;background:#578cf0;border-radius:1.5px;aspect-ratio:1/1}
-.input-map i.later{background:#f69650}
-.input-map.visible i{animation:appear .42s var(--ease) backwards;animation-delay:var(--wait,0s)}
-@keyframes appear{from{opacity:.12;transform:translateY(7px) scale(.84)}to{opacity:1;transform:none}}
 .input-key{gap:20px;font-size:14px;color:var(--body);font-weight:565}
 .input-key span{gap:7px}
 .input-key i{background:#578cf0;border-radius:2px}
 .input-key span+span i{background:#f69650}
-.inputs .note{margin-top:8px;font-size:13.5px}
 .minor-title{font-weight:675;font-size:26px;line-height:1.25;letter-spacing:-.035em;margin:50px 0 19px}
 .evaluations,.insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .evaluations{margin-bottom:16px}

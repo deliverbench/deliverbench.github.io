@@ -16,7 +16,10 @@ function updateComparison() {
   }
   $('#trace-key').innerHTML=legend;
   $('.case-scores').classList.toggle('paired',!!comparison);
-  $('#case-table').innerHTML='<ol>'+stepValues.map((v,i)=>'<li><span>T'+String(i+1).padStart(2,'0')+'</span> <b>'+pointFmt(v)+'</b>'+
+  const p=project(activeCase.id);
+  const counts=tr((p.criteria-p.finalCriteria)+' stage criteria · '+p.finalCriteria+' final delivery criteria',
+                  '阶段评分标准 '+(p.criteria-p.finalCriteria)+' 条 · 最终交付标准 '+p.finalCriteria+' 条');
+  $('#case-table').innerHTML='<p class="note">'+counts+'</p><ol>'+stepValues.map((v,i)=>'<li><span>T'+String(i+1).padStart(2,'0')+'</span> <b>'+pointFmt(v)+'</b>'+
     (comparison?'<b class="series-b">'+pointFmt(comparison[i])+'</b>':'')+'</li>').join('')+'</ol>';
 }
 compareSelect.addEventListener('change',()=>{
@@ -103,28 +106,42 @@ caseObserver.observe($('#curve'));
 small.addEventListener('change',()=>{makeTrace();setCheckpoint(selectedStep)});
 
 function readout(p,s,v,process,final) {
-  if(p.id==='P03'&&s.id==='gpt')
-    return [tr('Two conclusions from one evidence base','同一组证据，两种审计结论'),tr('The audit summary and issue register acknowledge that the records may be incomplete. A detailed workpaper still gives a positive conclusion on completeness. The caveat never reaches the conclusion that depends on it.','审计摘要和问题清单都指出记录可能不完整，一份详细工作底稿却仍然认定记录完整。已经识别的证据局限，未能传递到依赖这些记录的审计结论中。')];
-  if(p.id==='P05'&&s.id==='claude')
-    return [tr('A repair that made later analysis possible','补回遗漏的工作簿，继续追踪交易'),tr('At T02 the agent omits the reconciliation workbook and scores zero. At T03 it rebuilds the workbook from retained parsing results, restoring 3,327 transaction rows for later analysis. The original zero remains on record. The final package scores 84.15.','在 T02，智能体漏交了对账工作簿，得分为零。到了 T03，它利用保留的解析结果重建工作簿，恢复了 3,327 行交易记录，后续分析得以继续。T02 的零分仍然保留，最终交付得分为 84.15 分。')];
-  if(p.id==='P11'&&s.id==='gemini')
-    return [tr('A high checkpoint can hide an unstable trajectory','单次高分掩盖了过程波动'),tr('The agent scores 100 at T02, drops to 12 at T09 and recovers to 62 at T10. The final package scores 24.29. On the same project, Claude Opus 5 stays between 82 and 100 at every checkpoint.','智能体在 T02 得到 100 分，T09 降至 12 分，T10 回升至 62 分，最终交付得分为 24.29 分。在同一项目中，Claude Opus 5 每个检查点的得分都在 82 至 100 分之间。')];
-  if(p.id==='P11'&&s.id==='claude')
-    return [tr('Sustained quality through delivery','稳定的表现一直延续到交付'),tr('All 15 checkpoints score at least 82. The final package receives 82.20 in its separate evaluation.','15 个检查点的得分均不低于 82 分。整套交付文件经独立评估，获得 82.20 分。')];
-  if(p.id==='P01'&&s.id==='gpt')
-    return [tr('Quality falls late in the project','项目后期的质量下滑'),tr('The first 15 checkpoints all score at least 76. Two of the final three score below 60. The final package receives 54.00, compared with a process score of 86.17.','前 15 个检查点的得分都不低于 76 分，最后 3 个检查点中有 2 个低于 60 分。过程得分为 86.17 分，最终交付得分只有 54.00 分。')];
+  if(p.id==='P11'&&['gpt','claude'].includes(s.id)){
+    const delta=fmt(process-final);
+    return [tr('A shared checkpoint, different deliveries','同一检查点得分相同，交付结果不同'),
+      tr('GPT-6.3 Astra and Claude Opus 5.6 both scored 96.67 at T10. At T11 their scores were 0 and 83.33. For '+s.name+', the final score was '+delta+' points below the process score.',
+         'GPT-6.3 Astra 与 Claude Opus 5.6 在 T10 都得到 96.67 分，到了 T11 则分别为 0 分和 83.33 分。'+s.name+' 的最终交付得分比过程得分低 '+delta+' 分。')]
+  }
+  if(p.id==='P09'&&s.id==='hunyuan')
+    return [tr('The final review is independent','交付版本独立验收'),
+      tr('A zero at T17 remains in the record. The final package scored 78.86, above the 75-point project threshold.','T17 的零分保留在阶段记录中。最终交付单独获得 78.86 分，超过 75 分的项目通过门槛。')];
   const passes=v.filter(x=>x>=subtaskRate.threshold).length;
   const diff=final-process;
   if(isZh){
     const relation=Math.abs(diff)<.005?'与过程得分持平':'比过程得分'+(diff<0?'低 ':'高 ')+fmt(Math.abs(diff))+' 分';
     const status=final>=projectRate.threshold?'达到':'未达到';
-    return ['得分对比','子任务通过率为 '+(100*passes/v.length).toFixed(1)+'%（'+passes+'/'+v.length+'，得分不低于 90 分）。最终交付得分为 '+fmt(final)+' 分，'+relation+'，'+status+'项目通过门槛（75 分）。']
+    return ['得分对比','阶段通过率为 '+(100*passes/v.length).toFixed(1)+'%（'+passes+'/'+v.length+'，得分不低于 90 分）。最终交付得分为 '+fmt(final)+' 分，'+relation+'，'+status+'项目通过门槛（75 分）。']
   }
   const relation=Math.abs(diff)<.005?'matches the process score':'is '+fmt(Math.abs(diff))+' points '+(diff<0?'below':'above')+' the process score';
-  return ['How the scores compare','The subtask pass rate was '+(100*passes/v.length).toFixed(1)+'% ('+passes+'/'+v.length+' at 90 points or higher). The final score of '+fmt(final)+' '+relation+'. The package '+(final>=projectRate.threshold?'reached':'fell short of')+' the 75-point threshold.']
+  return ['How the scores compare','The stage pass rate was '+(100*passes/v.length).toFixed(1)+'% ('+passes+'/'+v.length+' at 90 points or higher). The final score of '+fmt(final)+' '+relation+'. The package '+(final>=projectRate.threshold?'reached':'fell short of')+' the 75-point threshold.']
 }
 
 function caseHash() {return '#cases?project='+activeCase.id+'&agent='+agents[activeCase.idx].id}
+let caseLinkTimer, lastCaseWrite = -Infinity;
+function syncCaseLink(){
+  // Keep an ordinary selection immediate. Collapse bursts of keyboard changes in WebKit.
+  clearTimeout(caseLinkTimer);
+  const previous=location.hash, target=caseHash();
+  if(previous===target)return;
+  const write=()=>{
+    if(location.hash!==previous||caseHash()!==target)return;
+    history.replaceState(history.state,'',target);
+    lastCaseWrite=performance.now()
+  };
+  const delay=160-(performance.now()-lastCaseWrite);
+  if(delay<=0)write();
+  else caseLinkTimer=setTimeout(write,delay)
+}
 function chooseCase(id,idx,writeLink=false) {
   if(!project(id)||!agents[idx])return;
   stopTrace();
@@ -132,7 +149,9 @@ function chooseCase(id,idx,writeLink=false) {
   caseSelect.value=id;systemSelect.value=String(idx);
   const p=project(id),s=agents[idx],r=scoreMap[id];
   stepValues=r.checkpoints[idx];
-  $('#case-description').textContent=p.domain+'  ·  '+p.subtasks+tr(' subtasks  ·  ',' 个子任务  ·  ')+p.inputs+tr(' input files',' 份输入文件');
+  $('#case-description').textContent=p.domain+'  ·  '+p.subtasks+tr(' stages  ·  ',' 个阶段  ·  ')+
+    p.inputs.toLocaleString('en-US')+tr(' input files',' 份输入文件')+
+    (p.feedback?'  ·  '+p.feedback+tr(p.feedback===1?' feedback event':' feedback events',' 个反馈事件'):'');
   $('#case-question').textContent=p.question;
   for(const key of ['brief','change','delivery'])$('#'+key).textContent=p[key];
   const link=$('#case-files');
@@ -141,7 +160,7 @@ function chooseCase(id,idx,writeLink=false) {
   else link.removeAttribute('href');
   $('#pval').textContent=fmt(r.process[idx]);$('#fval').textContent=fmt(r.final[idx]);
   for(const opt of compareSelect.options)opt.disabled=opt.value===String(idx);
-  compareSelect.value=id==='P11'&&s.id==='gemini'?'1':'';
+  compareSelect.value=id==='P11'&&s.id==='gpt'?'1':'';
   updateComparison();
   stageRange.max=String(p.subtasks);
   makeTrace();setCheckpoint(p.subtasks);
@@ -149,7 +168,7 @@ function chooseCase(id,idx,writeLink=false) {
   $('#case-note').innerHTML='<b>'+esc(label)+'</b><p>'+esc(text)+'</p>';
 
   $$('.story-grid button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===id&&+b.dataset.system===idx)));
-  if(writeLink)history.replaceState(null,'',caseHash())
+  if(writeLink)syncCaseLink()
 }
 [caseSelect,systemSelect].forEach(el=>el.addEventListener('change',()=>chooseCase(caseSelect.value,+systemSelect.value,true)));
 $$('[data-case]').forEach(b=>b.addEventListener('click',()=>{
@@ -160,7 +179,7 @@ if(location.protocol==='file:')$('#copy-case').innerHTML=icon('share')+tr(' Copy
 function shareCase(){
   let hash=caseHash();
   if(compareSelect.value!=='')hash+='&compare='+agents[+compareSelect.value].id;
-  else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gemini')hash+='&compare=none';
+  else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gpt')hash+='&compare=none';
   if(selectedStep!==stepValues.length)hash+='&step='+selectedStep;
   return hash
 }
@@ -170,13 +189,19 @@ $('#copy-case').addEventListener('click',()=>{
   copyText(addr.toString(),location.protocol==='file:'?tr('Local link copied','已复制本地链接'):tr('Link copied','已复制链接'))
 });
 function followCase(){
+  clearTimeout(caseLinkTimer);
   if(location.hash.startsWith('#cases?')){
     const params=new URLSearchParams(location.hash.slice(7));
     const id=params.get('project');
     const k=agents.findIndex(s=>s.id===params.get('agent'));
     chooseCase(project(id)?id:'P01',k<0?0:k);
+    if(k<0&&params.has('agent')){
+      // Old shared links may reference a model outside this evaluation.
+      history.replaceState(null,'',caseHash());
+      notify(tr('That system is not in this evaluation. Showing the first system.','本轮未评测该系统，已显示榜首系统。'));
+    }
     const other=agents.findIndex(s=>s.id===params.get('compare'));
-    if((other>=0&&other!==k)||params.get('compare')==='none'){
+    if((other>=0&&other!==activeCase.idx)||params.get('compare')==='none'){
       compareSelect.value=other<0?'':String(other);updateComparison();makeTrace();setCheckpoint(+stageRange.value)
     }
     const step=Number(params.get('step'));

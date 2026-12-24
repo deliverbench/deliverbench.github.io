@@ -12,5 +12,23 @@
     "transformation": "Take first three official Z symbol paths from corporate wordmark; preserve paths and #060606 fill; omit .AI text.",
     "sha256": "60e809f8af387bcba48ed0af103f247d1ea40272a3b7f7e03e7bee51c3d8589e",
     "preparation": "Transparent margins cropped; original symbol colors preserved; centered on a 512 x 512 transparent PNG."
+  },
+  "doubao-color.svg": {
+    "source_page": "https://lobehub.com/icons/doubao",
+    "source_url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/doubao-color.svg",
+    "license": "MIT, see lobe-icons-LICENSE.txt",
+    "sha256": "3cd31ba03ae44b8c29561597a3b863809efecb13fcdfd08407a086df86a69b55"
+  },
+  "hunyuan-color.svg": {
+    "source_page": "https://lobehub.com/icons/hunyuan",
+    "source_url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/hunyuan-color.svg",
+    "license": "MIT, see lobe-icons-LICENSE.txt",
+    "sha256": "510e7bb438506b5aadfaf8b9551d1606efd5b4171161a64a64204c72a453658a"
+  },
+  "minimax-color.svg": {
+    "source_page": "https://lobehub.com/icons/minimax",
+    "source_url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/minimax-color.svg",
+    "license": "MIT, see lobe-icons-LICENSE.txt",
+    "sha256": "7f7187fa6d9b341ac5f22f6c5a970523afb439dc45566d64eb4f4b9b604d6b01"
   }
 }

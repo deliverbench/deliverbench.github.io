@@ -1,12 +1,3 @@
-const map=$('.input-map');
-$$('i',map).forEach((el,i)=>el.style.setProperty('--wait',(.0016*i)+'s'));
-const inputsObserver=new IntersectionObserver(entries=>{
-  if(entries.some(e=>e.isIntersecting)){
-    map.classList.add('visible');inputsObserver.disconnect()
-  }
-},{threshold:.18});
-inputsObserver.observe(map);
-
 function drawScatter(){
   const X=v=>68+v*4.18,Y=v=>452-v*4.18;
   const grid=[0,20,40,60,80,100].map(v=>
@@ -21,7 +12,7 @@ function drawScatter(){
       return '<circle class="pair-dot '+(y<x?'lower':'higher')+'" data-value="'+p.id+'-'+i+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="6.1"><title>'+label+'</title></circle>'
     }).join('')
   }).join('');
-  $('#scatter').innerHTML='<svg viewBox="0 0 520 520" role="img" aria-label="'+tr('Final score against process score for 77 system and project pairs. Select an outcome using the adjacent dropdown.','77 个系统与项目组合的过程得分和最终交付得分。可在旁边的下拉列表中选择结果。')+'" text-anchor="middle">'+
+  $('#scatter').innerHTML='<svg viewBox="0 0 520 520" role="img" aria-label="'+tr('Final score against process score for 99 system and project pairs. Select an outcome using the adjacent dropdown.','99 个系统与项目组合的过程得分和最终交付得分。可在旁边的下拉列表中选择结果。')+'" text-anchor="middle">'+
     grid+'<path class="diagonal" d="M68 452L486 34"/><text class="equal" transform="translate(273 223) rotate(-45)">'+tr('Equal scores','两项得分相等')+'</text>'+
     '<text class="axis" x="277" y="511">'+processScore.title+'</text><text class="axis" transform="translate(17 238) rotate(-90)">'+tr('Final delivery score','最终交付得分')+'</text>'+
     dots+'<circle r="10" id="selected-dot"/></svg>';
@@ -39,7 +30,7 @@ function focusPair(value) {
       '<a class="link-btn" href="#cases?project='+key+'&amp;agent='+s.id+'">'+tr('Explore project','查看项目')+' '+icon("arrow")+'</a>'
 }
 drawScatter();
-focusPair('P07-1');
+focusPair('P11-1');
 pairSelect.addEventListener('change',()=>focusPair(pairSelect.value));
 $('#scatter').addEventListener('pointerover',e=>{
   const dot=e.target.closest('.pair-dot');if(dot&&e.pointerType==='mouse')focusPair(dot.dataset.value)

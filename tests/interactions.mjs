@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module'
+const axeScript=createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 import {openChromium} from './browser.mjs'
 import {webkit} from 'playwright-core'
 import fs from 'node:fs'
@@ -19,7 +21,7 @@ const init=async(viewport={width:1440,height:920},reduce=true)=>{
   p.setDefaultTimeout(5000)
   p.on('pageerror',error=>issues.push([p.url(),error.message]))
   p.on('console',x=>{if(x.type()==='error')issues.push([p.url(),x.text().slice(0,240)])});
-  p.on('request',r=>{if(r.url().startsWith('https://'))issues.push(['third-party fetch',r.url()])});
+  p.on('request',r=>{if(new URL(r.url()).origin!==new URL(base).origin)issues.push(['third-party fetch',r.url()])});
   await p.goto(base)
   await p.evaluate(()=>document.fonts.ready);
   return p
@@ -31,7 +33,7 @@ const sshot=async(p,n,loc='')=>{
 }
 const checkAxe=async(p,part)=>{
   if(!process.env.BASE||wk)return;
-  if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:'node_modules/axe-core/axe.min.js'})
+  if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:axeScript})
   const violations=await p.evaluate(async()=>{const x=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return x.violations.map(v=>[v.id,v.nodes.slice(0,6).map(it=>[it.target.join(' '),it.failureSummary])])})
   if(violations.length)alerts.push([part,violations])
 }
@@ -39,7 +41,7 @@ try {
  const p=await init()
  add('Title and local asset load',[await p.title(),await p.evaluate(()=>[...document.images].filter(img=>!img.naturalWidth).length)])
  assert(await p.locator('.motion-button').getAttribute('aria-label')==='Play illustration')
- assert.equal(await p.locator('#board tbody tr').count(),7)
+ assert.equal(await p.locator('#board tbody tr').count(),9)
  await sshot(p,'home')
  await click(p,'[data-step="2"]')
  assert.equal(await p.locator('.tag.shown').innerText(),'Revise files')
@@ -64,15 +66,15 @@ try {
      const index=json.systems.findIndex(s=>s.name===row.name)
      const passed=expected.filter(r=>r.final[index]>=75).length
      const tasks=expected.flatMap(r=>r.checkpoints[index]).filter(v=>v>=90).length
-     assert.deepEqual(row.counts,[passed+'/11',tasks+'/150'])
-     assert.deepEqual(row.rates,[(100*passed/11).toFixed(1)+'%',(100*tasks/150).toFixed(1)+'%'])
+     assert.deepEqual(row.counts,[passed+'/11',tasks+'/156'])
+     assert.deepEqual(row.rates,[(100*passed/11).toFixed(1)+'%',(100*tasks/156).toFixed(1)+'%'])
    }
  }
  await verifyRates()
- assert.equal(await p.locator('#board tbody tr:first-child td.ordered').innerText(),'64.96')
+ assert.equal(await p.locator('#board tbody tr:first-child td.ordered').innerText(),'69.79')
  await click(p,'[data-rank="0"]')
  await verifyRates()
- assert.deepEqual(await p.locator('#board .rank b').allTextContents(),['1','2','3','3','5','5','5'])
+ assert.deepEqual(await p.locator('#board .rank b').allTextContents(),['1','2','2','4','4','6','6','6','6'])
  assert.equal(await p.locator('#board tbody tr:first-child td.ordered .rate').textContent(),'36.4%')
  await sshot(p,'pass-rate','#leaderboard')
  if(process.env.BASE){
@@ -84,14 +86,14 @@ try {
  assert.equal(await p.locator('.chart-row .count').first().textContent(),'4/11')
  assert.equal(await p.locator('.chart-row .rate').first().textContent(),'36.4%')
  await p.selectOption('#other-rank','2')
- assert.equal(await p.locator('.chart-row .rate').first().textContent(),'48.7%')
+ assert.equal(await p.locator('.chart-row .rate').first().textContent(),'17.3%')
  await click(p,'[data-layout="table"]')
  await click(p,'[data-rank="1"]')
  add('Final scores, both pass rates, counts and shared ranks verified')
- for(const id of ['overview','quality','project','resources']){
+ for(const id of ['overview','distribution','project','resources']){
    await click(p,'[data-tab="'+id+'"]');
    if(id==='project')await p.selectOption('#board-project','P11');
-   if(id==='quality')await sshot(p,'quality','#leaderboard')
+   if(id==='distribution')await sshot(p,'distribution','#leaderboard')
    const count=await p.locator('#board [data-sort]').count()
    for(let i=0;i<count;i++){
     for(let j=0;j<2;j++){
@@ -108,14 +110,28 @@ try {
     }
    }
    await click(p,'[data-layout="chart"]');
-   assert.equal(await p.locator('.chart-row').count(),7);
+   assert.equal(await p.locator('.chart-row').count(),9);
    if(id==='overview')await click(p,'[data-rank="0"]')
    else await p.selectOption('#board-metric','0')
    await click(p,'#direction')
    await click(p,'[data-layout="table"]');
-   if(id==='quality'){
-     await p.selectOption('#board-quality','targets')
-     assert.equal(await p.locator('#board [data-sort]').count(),3)
+   if(id==='distribution'){
+     for (const field of ['process','checkpoints','final']){
+       await p.selectOption('#board-distribution',field)
+       assert.equal(await p.locator('#board [data-sort]').count(),5)
+       const records=await p.locator('#board tbody tr').evaluateAll(rows=>rows.map(row=>[
+         row.querySelector('.system div').firstChild.nodeValue,
+         [...row.querySelectorAll('td:not(.rank)')].map(td=>td.innerText)
+       ]))
+       for(const [name,values] of records){
+         const idx=json.systems.findIndex(s=>s.name===name)
+         const series=Object.values(json.scores).flatMap(p=>p[field][idx]).sort((a,b)=>a-b)
+         assert.deepEqual(values,[0,1,2,3,4].map(k=>{
+           const t=(series.length-1)*k/4, a=series[Math.floor(t)], b=series[Math.ceil(t)]
+           return (a+(b-a)*(t%1)).toFixed(2)
+         }))
+       }
+     }
    }
    add('Bidirectional sorting and chart '+id,count)
  }
@@ -123,7 +139,7 @@ try {
  await click(p,'#compare')
  await p.locator('#versus[open]').waitFor()
  assert.equal(await p.locator('.mini-row').count(),11)
- assert.deepEqual(await p.locator('.compare-stats .rate').allTextContents(),['27.3%','36.4%','34.7%','48.7%'])
+ assert.deepEqual(await p.locator('.compare-stats .rate').allTextContents(),['36.4%','18.2%','17.3%','13.5%'])
  await p.selectOption('#agent-b','5')
  await click(p,'#swap')
  assert.equal(await p.inputValue('#agent-a'),'5')
@@ -135,7 +151,7 @@ try {
  for(const file of ['leaderboard','projects','checkpoints']){
    await click(p,'.downloads summary');
    const downloaded=p.waitForEvent('download');
-   await click(p,'[href="data/'+file+'.csv"],[download="'+file+'.csv"]')
+   await click(p,'[href^="data/'+file+'.csv"],[download="'+file+'.csv"]')
    const dl=await downloaded
    await dl.saveAs(dir+'/'+file+'.csv')
    assert.deepEqual(fs.readFileSync('dist/data/'+file+'.csv'),fs.readFileSync(dir+'/'+file+'.csv'))
@@ -149,16 +165,16 @@ try {
  }
  add('Four workflow states, correct dependencies')
  await click(p,'[data-plot="points"]')
- assert.equal(await p.locator('.pair-dot').count(),77)
- assert.equal(await p.locator('.pair-dot.lower').count(),59)
- await p.selectOption('#point-select','P11-6')
+ assert.equal(await p.locator('.pair-dot').count(),99)
+ assert.equal(await p.locator('.pair-dot.lower').count(),64)
+ await p.selectOption('#point-select','P11-0')
  await sshot(p,'scatter','.gap-chart')
  await click(p,'#point-detail a')
  await p.waitForFunction(()=>document.querySelector('#case-project').value==='P11')
- assert.equal(await p.inputValue('#case-system'),'6')
+ assert.equal(await p.inputValue('#case-system'),'0')
  await p.reload()
  await p.waitForFunction(()=>document.querySelector('#case-project').value==='P11')
- assert.equal(await p.inputValue('#case-system'),'6')
+ assert.equal(await p.inputValue('#case-system'),'0')
  assert.equal(await p.inputValue('#trace-with'),'1')
  assert.equal(await p.locator('#case-table li .series-b').count(),15)
  await sshot(p,'stability','.case-scores')
@@ -166,7 +182,7 @@ try {
  assert.equal(await p.locator('.tpt.second').count(),0)
  await p.selectOption('#trace-with','2')
  assert.equal(await p.locator('.tpt.second').count(),15)
- add('Scatter and direct link reload','P11 / Gemini')
+ add('Scatter and direct link reload','P11 / Astra')
  await click(p,'[data-tab="project"]')
  await p.selectOption('#board-project','P08')
  await click(p,'.open-run')
@@ -182,7 +198,7 @@ try {
    let items=[]
    for(const opt of document.querySelectorAll('#case-project option')){
      trigger('#case-project',opt.value);
-     for(let i=0;i<7;i++){
+     for(let i=0;i<9;i++){
        trigger('#case-system',String(i))
        const row={id:opt.value,i,final:+get('#fval'),process:+get('#pval'),scores:[...document.querySelectorAll('#case-table li b:first-of-type')].map(el=>+el.textContent),public:!document.querySelector('#case-files').hidden}
        items.push(row)
@@ -190,23 +206,23 @@ try {
    }
    return items
  });
- assert.equal(summary.length,77)
+ assert.equal(summary.length,99)
  for(const record of summary){
    const row=json.scores[record.id];
-   assert.equal(record.final,row.final[record.i])
-   assert.equal(record.process,row.process[record.i])
+   assert.equal(record.final,+row.final[record.i].toFixed(2))
+   assert.equal(record.process,+row.process[record.i].toFixed(2))
    assert.deepEqual(record.scores,row.checkpoints[record.i].map(v=>Number(v.toFixed(2))))
    assert.equal(record.public,['P02','P08','P10'].includes(record.id))
  }
  add('Every score available and project links scoped',summary.reduce((acc,x)=>acc+x.scores.length,0))
  await click(p,'[data-case="P05"]')
- assert.equal(await p.locator('#fval').textContent(),'84.15')
+ assert.equal(await p.locator('#fval').textContent(),'64.56')
  await click(p,'#trace-play')
  await p.waitForFunction(()=>+document.querySelector('#stage-range').value===2)
- assert.equal(await p.locator('#checkpoint b').textContent(),'0')
+ assert.equal(await p.locator('#checkpoint b').textContent(),'97.84')
  await click(p,'#trace-play')
  await p.locator('#stage-range').press('ArrowRight')
- assert.equal(await p.locator('#checkpoint b').textContent(),'90')
+ assert.equal(await p.locator('#checkpoint b').textContent(),'85.07')
  await sshot(p,'case','#cases')
  add('Trace playback and keyboard scrub')
  await click(p,'.watch')
@@ -221,7 +237,7 @@ try {
  await p.waitForFunction(()=>{const m=document.querySelector('video');return m.currentTime>=50&&!m.seeking&&m.textTracks[1].activeCues?.length})
  await p.evaluate(()=>document.querySelector('video').pause())
  const cue=await p.evaluate(()=>document.querySelector('video').textTracks[1].activeCues[0].text);
- assert(cue.includes('七套'),cue);
+ assert(cue.includes('九套'),cue);
  await sshot(p,'film')
  await checkAxe(p,'film')
  await click(p,'#film [data-close]')
@@ -235,23 +251,23 @@ try {
  await click(mobile,'.menu');await click(mobile,'.topnav a[href="#leaderboard"]')
  assert(!await mobile.locator('.topnav').isVisible())
  const first=mobile.locator('.mobile-row').first()
- assert.equal(await first.locator('.mobile-focus b').innerText(),'64.96')
- assert.deepEqual(await first.locator('.rate').allTextContents(),['27.3%','34.7%'])
+ assert.equal(await first.locator('.mobile-focus b').innerText(),'69.79')
+ assert.deepEqual(await first.locator('.rate').allTextContents(),['36.4%','17.3%'])
  assert.match(await first.innerText(),/Process score/)
  await click(mobile,'[data-rank="0"]')
  assert.equal(await first.locator('.mobile-focus .rate').innerText(),'36.4%')
  assert.equal(await first.locator('.mobile-focus .count span').first().innerText(),'4/11')
  assert.equal(await first.locator('.compact-metrics .rate').count(),1)
- assert.match(await first.locator('.compact-metrics').innerText(),/63.54/)
+ assert.match(await first.locator('.compact-metrics').innerText(),/69.79/)
  await checkAxe(mobile,'pass rates')
  await click(mobile,'#direction')
  assert.equal(await first.locator('.mobile-focus .rate').innerText(),'0.0%')
  await click(mobile,'[data-rank="1"]')
- assert.equal(await first.locator('.mobile-focus b').innerText(),'64.96')
+ assert.equal(await first.locator('.mobile-focus b').innerText(),'69.79')
  add('Mobile ranking switch and complementary metrics')
  await click(mobile,'[data-tab="project"]')
  await mobile.selectOption('#board-project','P07')
- assert.equal(await mobile.locator('.mobile-row').count(),7)
+ assert.equal(await mobile.locator('.mobile-row').count(),9)
  await mobile.selectOption('#board-metric','0')
  await click(mobile,'#direction')
  await sshot(mobile,'phone-board')

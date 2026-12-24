@@ -194,33 +194,36 @@ function coverage(t){
       rise(t,2.15+.16*i,()=>type(terms[i],x,720,21,470,soft,'center'),24)
     },a);
   });
-  rise(t,4.22,()=>chip(800,812,frost,blue,'150 interdependent subtasks'),20)
+  rise(t,4.22,()=>chip(800,812,frost,blue,'156 interdependent stages'),20)
 }
 function releases(t){
   bg(true);chapter(t,2,'CHANGING INPUTS',true);
-  const start=at(t,.18,1.05),change=at(t,2.6,2.4,inout);
-  rise(t,.2,()=>mono('DEFINED INPUT FILES',92,210,21,pale));
-  rise(t,.35,()=>type('669',81,354,155,700,white,'left','Fig',-.066));
-  const labels=[[239,'at the start',sky],[430,'in later releases',gold]];
-  labels.forEach(([n,txt,color],i)=>{
-    rise(t,.88+1.7*i,()=>{
-      const y=451+i*70;
-      circle(106,y-10,9,color);type(n+'',136,y,39,680,color);type(txt,223,y-1,30,480,white);
-    })
+  const n=ps.filter(p=>p.initialInputs<p.inputs/2).length;
+  rise(t,.25,()=>mono('INPUT FILES BY PROJECT',92,209,21,pale));
+  const legend=[[sky,'At kickoff'],[gold,'First available later']];
+  legend.forEach(([color,label],i)=>rise(t,.54+i*.35,()=>{
+    circle(105,304+62*i,10,color);type(label,133,314+62*i,33,580,white)
+  }));
+  rise(t,3.3,()=>type(n+' of '+ps.length,82,565,117,700,gold,'left','Fig',-.055));
+  headline(t,4.3,['projects release most','inputs after kickoff.'],91,654,52,gold,white);
+  const x=797,w=620;
+  ps.forEach(({id,inputs,initialInputs},i)=>{
+    const y=189+i*53,share=initialInputs/inputs;
+    const first=w*share,second=w-first;
+    rise(t,.31+i*.11,()=>{
+      mono(id,x-27,y+20,20,pale,'right');
+      box(x,y,w,24,6,'#ffffff18');
+      const a=at(t,.55+i*.1,.88),b=at(t,1.58+i*.13,1.12);
+      if(a)box(x,y,Math.max(1,first*a),24,5,sky);
+      if(b){
+        box(x+first+1,y,Math.max(1,second*b-1),24,5,gold);
+        layer(()=>type(Math.round((1-share)*100)+'%',1510,y+20,22,650,gold,'right'),b)
+      }
+    },16)
   });
-  for(let i=0;i<669;i++){
-    let row=Math.floor(i/30),col=i%30;
-    const x=758+25*col,y=190+24*row;
-    const late=i>=239;
-    const st=late?2.63+2.25*((i-239)/430):.13+i/238*.95;
-    const a=at(t,st,.56);
-    layer(()=>{
-      box(x,y,17,16,4,'#ffffff13');
-      if(a>0)box(x+(1-a)*33,y-(1-a)*27,17,16,4,late?gold:sky);
-    },start)
-  }
-  headline(t,5.04,['~64.3% of inputs','come after kickoff.'],91,680,63,gold,white);
-  rise(t,6.07,()=>type('Later releases include feedback and materials available on request.',758,802,23,450,pale))
+  mono('50%',x+w/2,159,18,pale,'center');
+  line(x+w/2,172,x+w/2,768,'#ffffffa1',1.6,[4,6]);
+  rise(t,5,()=>type('Each bar represents all files in one project.',1100,820,25,465,pale,'center'))
 }
 function workspace(t){
   bg();chapter(t,3,'CONTINUOUS WORK');
@@ -278,8 +281,8 @@ function grades(t){
         for(let index=0;index<ps.length;index++) {
           const n=ps[index].subtasks;
           for(let z=0;z<n;z++){
-            const x0=x+52+(j%25)*23.4;
-            const y0=472+Math.floor(j/25)*30;
+            const x0=x+52+(j%26)*22.6;
+            const y0=472+Math.floor(j/26)*30;
             const v=at(t,1.27+j*.011,.46);
             layer(()=>{
               box(x0,y0,16,21,3,index%2 ? '#678fe2' : blue);
@@ -289,7 +292,7 @@ function grades(t){
             j++;
           }
         }
-        rise(t,2.44,()=>type('150 checkpoints across the benchmark',x+48,705,24,550,soft))
+        rise(t,2.44,()=>type('156 checkpoints across the benchmark',x+48,705,24,550,soft))
       }else{
         const criteria=['Artifact quality','Cross-file consistency','Package acceptance'];
         criteria.forEach((name,j)=>{
@@ -306,31 +309,30 @@ function grades(t){
   rise(t,7.64,()=>type('The final review uses the files submitted for handoff, independently of earlier scores.',800,830,28,550,ink,'center'))
 }
 function totals(t){
-  bg(true);chapter(t,5,'SYSTEM RESULTS',true);
-  headline(t,0,['All seven systems score','~lower at delivery.'],90,252,65,gold,white);
+  bg(true);chapter(t,5,'SYSTEM RESULTS  ·  DEC 2026',true);
+  headline(t,0,['All nine systems','~score lower on average','~at final delivery.'],90,209,52,gold,white);
   const dots=[[sky,'Mean process score'],[gold,'Mean final score']];
   dots.forEach(([color,txt],i)=>rise(t,.75+i*.18,()=>{
     circle(108,455+i*57,10,color);type(txt,136,464+i*57,28,520,white)
   }));
   rise(t,6.2,()=>{
-    type('11.86',80,684,129,695,gold,'left','Fig',-.06);
+    type((sys.reduce((a,s)=>a+s.gap,0)/sys.length).toFixed(2),80,684,129,695,gold,'left','Fig',-.06);
     type('points lower on average',91,738,33,500,white);
   },64,1.06);
-  const X=v=>961+v*4.96;
-  [0,25,50,75,100].forEach(q=>{
+  const X=v=>965+(v-40)*12.7;
+  [40,50,60,70,80].forEach(q=>{
     line(X(q),180,X(q),739,'#ffffff25',1.4,[4,6]);
     mono(q+'',X(q),782,20,pale,'center');
   });
-  const names=['GPT','Claude','Kimi','Qwen','DeepSeek','GLM','Gemini'];
   sys.forEach((s,i)=>{
-    const y=222+i*80, x=X(s.process);
-    const u=at(t,1.75+i*.42,1.24,inout),z=lerp(x,X(s.final),u);
+    const y=209+i*63, x=X(s.process);
+    const u=at(t,1.75+i*.35,1.24,inout),z=lerp(x,X(s.final),u);
     rise(t,.62+.1*i,()=>{
-      type(names[i],936,y+8,24,580,white,'right');
+      type(s.name,931,y+8,21,580,white,'right');
       line(x,y,z,y,'#d1ddf2',5);
-      circle(x,y,10,sky);
+      circle(x,y,8,sky);
       layer(()=>{
-        circle(z,y,10,gold);
+        circle(z,y,8,gold);
         type(s.final.toFixed(2),z-20,y+7,21,605,gold,'right','DM',-.014);
         type(s.process.toFixed(2),x+20,y+7,21,605,sky,'left','DM',-.014);
       },u)
@@ -357,14 +359,14 @@ function outcomes(t){
   line(X(0),Y(0),X(100),Y(100),'#536d8e',2.6,[7,9]);
   layer(()=>{c.translate(X(23),Y(23)-17);c.rotate(-Math.PI/4);type('Equal scores',0,0,21,480,soft)});
   points.forEach(([x,y,p,i],idx)=>{
-    const v=at(t,.75+idx*.036,1.37,inout);
+    const v=at(t,.75+idx*.028,1.37,inout);
     const px=X(x),py=Y(lerp(x,y,v));
     const col=x>y?'#245cdc':'#e78034';
     layer(()=>{
       circle(px,py,8.4,col+'cf',white,1.6)
     },at(t,.05+idx*.013,.6));
   });
-  rise(t,1.18,()=>type(below+' of 77',81,353,127,700,blue,'left','Fig',-.064));
+  rise(t,1.18,()=>type(below+' of '+points.length,81,353,127,700,blue,'left','Fig',-.064));
   headline(t,2.19,['system–project pairs','score lower at handoff.'],91,448,46);
   rise(t,4.35,()=>{
     circle(108,629,9,blue);
@@ -374,24 +376,34 @@ function outcomes(t){
   })
 }
 function diagnostic(t){
-  bg();chapter(t,7,'QUALITY AT HANDOFF');
-  headline(t,.1,['What makes a package','~hard to use?'],89,290,69);
-  rise(t,2.38,()=>{
-    type('45.5',79,599,151,710,blue,'left','Fig',-.062);
-    type('Usability has the lowest mean score.',89,673,33,510,ink)
-  });
-  const dims=data.quality.map((label,j)=>[label,sys.reduce((s,r)=>s+r.dimensions[j],0)/sys.length]).sort((a,b)=>b[1]-a[1]);
-  dims.forEach(([label,q],i)=>{
-    const y=211+i*116;
-    rise(t,.24+i*.24,()=>{
-      type(label,824,y,32,605,ink);
-      type(q.toFixed(1),1495,y,32,650,i===4?blue:ink,'right');
-      box(824,y+26,670,17,9,'#dce6f6');
-      const v=at(t,.43+.32*i,1.35,inout);
-      if(v)box(824,y+26,6.7*q*v,17,9,i===4?blue:'#89ace8');
+  bg();chapter(t,7,'PROJECT PASS RATE');
+  const f=Object.values(data.scores).flatMap(row=>row.final), ok=f.filter(v=>v>=75).length;
+  headline(t,.12,['Which deliveries','~reach 75 points?'],89,250,63);
+  const x=864,y=199;
+  ps.forEach((p,i)=>rise(t,.2+i*.05,()=>mono(p.id,x+58*i+20,y-27,17,soft,'center'),16));
+  sys.forEach((s,j)=>{
+    const top=y+j*63;
+    rise(t,.35+j*.095,()=>type(s.name,x-28,top+29,20,600,ink,'right'),15);
+    ps.forEach((p,i)=>{
+      const pass=data.scores[p.id].final[j]>=75;
+      const left=x+i*58;
+      const a=at(t,.32+j*.1+i*.035,.43);
+      layer(()=>box(left,top,42,42,9,'#e3ebf8'),a);
+      if(pass){
+        const b=at(t,1.7+i*.145+j*.08,.59);
+        layer(()=>{
+          box(left,top,42,42,9,teal);
+          line(left+11,top+21,left+18,top+28,white,3);
+          line(left+18,top+28,left+32,top+13,white,3)
+        },b)
+      }
     })
   });
-  rise(t,4.75,()=>type('Quality dimensions are evaluated before the final acceptance gates.',800,816,25,485,soft,'center'))
+  rise(t,3.33,()=>{
+    type((100*ok/f.length).toFixed(1)+'%',80,553,133,710,teal,'left','Fig',-.059);
+    type(ok+' of '+f.length+' deliveries',91,625,40,600,ink)
+  });
+  rise(t,4.31,()=>type('A check marks a final delivery score of 75 or higher.',1154,823,23,500,soft,'center'))
 }
 function closing(t){
   bg(true);

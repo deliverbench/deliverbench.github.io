@@ -25,7 +25,7 @@ $('#batch-project').addEventListener('change',event=>{
 });
 $('#unit-toggle').addEventListener('click',()=>$('#units').classList.toggle('resolved'));
 
-// Narrow layouts present one system at a time. Wide layouts keep the 77 links
+// Narrow layouts present one system at a time. Wide layouts keep the 99 links
 // in reading order and provide direction-key traversal as well as a skip link.
 const matrixSystem=$('#matrix-system'), matrixRows=$$('[data-matrix]');
 const matrixPreview=$('#matrix-preview'), singleMatrix=matchMedia('(max-width: 840px)');

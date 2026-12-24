@@ -7,7 +7,7 @@
 .rail .topics a[aria-current]:before{content:"";position:absolute;inset:4px auto 4px -1px;width:2px;background:var(--accent)}
 .rail a:focus-visible{outline-offset:-1px;border-radius:4px}
 .study-start,.study-block,#gap,.case-scores,#trajectories{scroll-margin-top:12px}
-.study-block{margin-top:clamp(40px,3.4vw,60px)}
+.study-block{margin-top:clamp(36px,2.9vw,54px)}
 .study-block>h3,.part .study-minor{font-size:clamp(25px,2.02vw,33px);font-weight:685;line-height:1.2;letter-spacing:-.035em;text-wrap:pretty}
 .study-block>h3:lang(zh-CN){font-size:clamp(23px,1.87vw,30px);font-weight:625;line-height:1.45;letter-spacing:-.018em}
 .study-block .study-minor{margin-top:28px}
@@ -65,12 +65,11 @@
 .unit-figure>p{margin:19px 0 14px;font-size:15px;min-height:3.3em;line-height:1.55}
 .unit-figure .bordered{min-height:41px;gap:9px;font-size:14px;color:var(--accent);border-color:#c4d9fd}
 .unit-figure .i-repeat{width:15px;height:15px}
-#input-batches .protocol{margin-top:20px}
 /* Release distribution, with a zoomed-in sequence for each project */
 .batch-figure{margin:39px 0 25px}
 .batch-layout{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);gap:3.4%;margin-top:16px;align-items:stretch}
 .batch-list{display:grid;grid-template-rows:repeat(11,1fr);border-block:1px solid var(--edge)}
-.batch-list button{display:grid;gap:10px;align-items:center;grid-template-columns:31px minmax(0,1.34fr) minmax(45px,1fr) 28px 14px;width:100%;padding:10px 8px;text-align:left;min-width:0;min-height:41px;position:relative}
+.batch-list button{display:grid;gap:10px;align-items:center;grid-template-columns:31px minmax(0,1.34fr) minmax(45px,1fr) 43px 14px;width:100%;padding:10px 8px;text-align:left;min-width:0;min-height:41px;position:relative}
 .batch-list button+button{border-top:1px solid #ebf0f7}
 .batch-code{font:12px/1.4 var(--mono);color:var(--muted)}
 .batch-name{font-size:14px;font-weight:560;line-height:1.3;letter-spacing:-.008em;overflow-wrap:anywhere}
@@ -197,7 +196,7 @@
 /* Evaluation scope */
 #scoring .evaluations{margin:19px 0}
 .acceptance{margin:26px 0;border-block:1px solid var(--edge);padding:22px 0 25px}
-.target-strip,.target-list{display:grid;gap:4px;grid-template-columns:1155fr 296fr 157fr}
+.target-strip,.target-list{display:grid;gap:4px;grid-template-columns:1396fr 263fr 147fr}
 .target-strip{height:14px;margin:21px 0;border-radius:4px;overflow:hidden}
 .target-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .acceptance{--c1:#225ad5;--c2:#14877e;--c3:#f0923e}
@@ -290,6 +289,7 @@
 .recovery-path li:last-child>div>span:before{border-radius:2px;transform:rotate(45deg);background:#0a7b70}
 .recovery-path li:not(:last-child):after{content:"";position:absolute;top:9px;left:62px;right:-12%;border-top:1px dashed #98b3e4}
 .recovery-path b{font-variant-numeric:tabular-nums;font-size:35px;font-weight:670;letter-spacing:-.04em;line-height:1.18;color:var(--accent)}
+.recovery-path b .i{width:1em;height:1em;display:block}
 .recovery-path li:first-child b{color:#aa4b08}
 .recovery-path li:last-child b{color:#067269}
 .recovery-path b span{font-size:16px;line-height:1.4;letter-spacing:0;font-weight:510;color:var(--muted);margin-left:5px}
@@ -308,7 +308,7 @@
   .outcome-cell b{font-size:12.5px}
   .batch-layout{gap:2%;grid-template-columns:1.22fr 1fr}
   .batch-reader{padding:18px}
-  .batch-list button{gap:7px;grid-template-columns:29px minmax(0,1.62fr) minmax(50px,1fr) 25px 12px}
+  .batch-list button{gap:7px;grid-template-columns:29px minmax(0,1.62fr) minmax(50px,1fr) 40px 12px}
   .target-list{gap:2.5%}
   .target-list h4{font-size:15.5px}
   .audit-papers>div{padding:15px}
@@ -336,7 +336,7 @@
   .outcome-cell span{font-size:14px;display:block;line-height:1.42;font-weight:560}
   .matrix-foot output{display:none}
   .batch-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.8%}
-  .batch-list button{gap:6px;grid-template-columns:25px minmax(0,2fr) minmax(38px,1fr) 23px 11px}
+  .batch-list button{gap:6px;grid-template-columns:25px minmax(0,2fr) minmax(38px,1fr) 38px 11px}
   .batch-name{font-size:13px}
   .target-list h4{flex-wrap:wrap}
   .target-list h4 b{margin-left:0}
@@ -357,7 +357,7 @@
   .batch-choice select{font-size:15px;flex:1;min-width:0}
   .js .batch-list,.js .batch-figure figcaption .input-key{display:none}
   .no-js .batch-list{display:grid;grid-template-rows:auto;gap:3px}
-  .no-js .batch-list button{grid-template-columns:27px minmax(0,1.7fr) 1fr 23px;gap:6px;padding:8px 0}
+  .no-js .batch-list button{grid-template-columns:27px minmax(0,1.7fr) 1fr 38px;gap:6px;padding:8px 0}
   .no-js .batch-list :is(.i,button:before){display:none}
   .batch-reader{padding:22px}
   .input-profile h4{font-size:20px}
@@ -406,8 +406,6 @@
   .study-block>h3,.part .study-minor{font-size:23px;letter-spacing:-.026em}
   .study-block>h3:lang(zh-CN){font-size:21px}
   .study-block>.prose,.study-start>.prose{font-size:16px;margin-top:12px;line-height:1.66}
-  #input-batches .protocol{margin-top:15px}
-  .protocol .prose{font-size:16px;line-height:1.66}
   .division{grid-template-columns:1fr;gap:0;margin:22px 0 18px;padding:0}
   .division>div{display:grid;grid-template-columns:30% 1fr;gap:5px 10px;align-items:center;padding:14px 0}
   .division>div+div{border-top:1px solid var(--line)}
@@ -520,7 +518,7 @@
 .stability-bars,.stability-scale>div{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(3px,.52vw,8px);align-items:end}
 .stability-bars{height:64px;margin-top:15px;border-block:1px solid #dce6f5;background:linear-gradient(transparent 49%,#e7effa 49%,#e7effa 51%,transparent 51%)}
 .stability-bars i{position:relative;height:max(2px,var(--points));background:#9ebff4;border-radius:3px 3px 0 0}
-.stability-bars i:is(:nth-child(2),:nth-child(9),:nth-child(10)){background:#275cd0}
+.stability-bars i:is(:nth-child(7),:nth-child(11)){background:#275cd0}
 .stability-bars b{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font:600 12px/1.2 var(--sans);color:#143b88}
 .stability-row>span{display:grid;justify-items:end;gap:2px}
 .stability-row>span small{font-size:13px;font-weight:540;line-height:1.25;color:var(--muted)}
@@ -549,19 +547,19 @@
 @media (max-width:620px) {
   .part+.part{padding-top:28px}
   .part,#leaderboard{padding-bottom:28px}
-  .study-block{margin-top:26px}
+  .study-block{margin-top:24px}
   .study-block>.prose,.study-start>.prose,.study-block .prose+.prose{margin-top:9px}
   .study-block .study-minor{margin-top:22px}
   .standfirst{margin-top:12px}
-  .compact-metrics{margin-top:8px;padding-block:8px}
-  .mobile-row{padding-block:10px}
+  .compact-metrics{margin-top:6px;padding-block:6px}
+  .mobile-row{padding-block:8px}
   .metrics{margin:16px 0 22px}
   .metrics div{padding-block:12px}
   .division{margin:20px 0}
   .division>div{padding-block:10px}
   .build-steps{gap:10px}
   .build-method,.batch-figure,.workbench,.threshold-map,.gap-chart,.validation,.tool-chart,.stability-plot,.acceptance,.recovery-path{margin-block:16px}
-  .threshold-map,.stability-plot,.acceptance,.recovery-path,.gap-chart,.validation article,.inputs,.insights article,.evaluations article{padding-block:13px}
+  .threshold-map,.stability-plot,.acceptance,.recovery-path,.gap-chart,.validation article,.insights article,.evaluations article{padding-block:13px}
   .tool-chart th,.tool-chart td{padding-block:9px}
   .input-profile .batch-plot{margin-top:13px}
   .batch-reader{padding-block:12px}
@@ -575,7 +573,7 @@
   .unit-line{padding-block:10px}
   .file-hdr{padding-block:9px}
   .disclosure>summary{padding-block:12px}
-  .dumb-row:not(.ruler){min-height:59px;grid-template-rows:20px 32px;padding-top:5px}
+  .dumb-row:not(.ruler){min-height:54px;grid-template-rows:19px 30px;padding-top:4px}
   .exchange-answers{padding-block:12px}
   .tool-takeaway{margin-top:14px}
   .batch-figure figcaption{margin-bottom:12px}

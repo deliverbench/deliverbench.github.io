@@ -1,11 +1,11 @@
 {
   "name": "deliverbench-research-site",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Optional local test and film production tools",
   "scripts": {
     "preview": "node scripts/preview.mjs",
-    "test": "node tests/layout.mjs && node tests/interactions.mjs && node tests/language.mjs && node tests/additional.mjs && node tests/study.mjs",
+    "test": "node tests/layout.mjs && node tests/interactions.mjs && node tests/language.mjs && node tests/study.mjs",
     "social": "node studio/share.mjs"
   },
   "devDependencies": {

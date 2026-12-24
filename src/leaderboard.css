@@ -1,7 +1,11 @@
 /* Ranking and metric views */
 .section-head{justify-content:flex-start}
-.scope{font-size:14px;gap:11px;font-weight:535;color:var(--muted)}
-.scope i{width:4px;height:4px;background:#98aac1}
+.snapshot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:14.5px;font-weight:515;line-height:1.55}
+.snapshot time,.paper-section{display:inline-flex;align-items:center;padding:4px 9px;color:#194ebc;background:#edf4ff;border-radius:6px;font-size:13px;line-height:1.4;font-weight:640}
+.paper-section{margin-bottom:10px}
+.compact-metrics.distribution{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.compact-metrics.distribution>div:not(:first-child){text-align:center}
+.compact-metrics.distribution>div:last-child{text-align:right}
 .downloads{margin-left:auto;position:relative;z-index:9}
 .downloads .bordered{font-size:13.5px;justify-content:center}
 .downloads .bordered span{margin-right:-6px}
@@ -11,7 +15,7 @@
 .download-list a:hover{color:var(--accent);background:var(--tint)}
 .download-list span{font-size:12px;color:var(--muted);font-weight:500}
 .data-bar,.data-actions,.opts,.opts label,.cell-num,.scores th button,.system,.chart-row,.stacked-head,.compact-metrics,.mini-row,.compare-meta,.compare-stats{display:flex;align-items:center}
-.data-bar{margin:27px 0 20px;justify-content:space-between;gap:16px}
+.data-bar{margin:18px 0 20px;justify-content:space-between;gap:16px}
 .tabs,.twin{padding:4px;gap:3px;border-radius:11px;background:#edf2fa}
 .tabs button,.twin button{padding:8px 18px;font-size:14.5px;line-height:1.4;font-weight:595;white-space:nowrap;border-radius:8px;color:#4f627c;text-align:center}
 .tabs button:hover,.twin button:hover{color:var(--accent)}

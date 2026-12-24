@@ -44,6 +44,7 @@
 .case-scores .disclosure{border-top:1px solid var(--edge);border-bottom:none}
 .case-scores .disclosure summary{font-size:15px;padding:14px 0 0}
 #case-table{padding:14px 0 0}
+#case-table .note{margin:0 0 12px}
 #case-table ol{padding:0;list-style:none;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
 #case-table li{display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:14px;background:var(--wash);border-radius:6px;padding:8px}
 #case-table li span{font:12px var(--mono);color:var(--muted)}
@@ -108,7 +109,8 @@
 .tpt.second{fill:#138778}
 .paired .scrubber output b:first-child,.paired #case-table li b:first-of-type,.series-a{color:var(--accent)}
 .paired .scrubber output .series-b,.paired #case-table .series-b,.series-b{color:#077567}
-.paired #case-table ol{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+.paired #case-table .note{margin:0 0 12px}
+#case-table ol{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
 .paired .numbers{display:none}
 .paired .trace-compare{margin-top:0;gap:12px 18px}
 .paired #trace-key{display:grid;gap:3px;min-width:300px}

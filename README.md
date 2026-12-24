@@ -19,45 +19,40 @@ Open [the local preview](http://127.0.0.1:8768/) or open `dist/index.html` direc
 
 [English](https://deliverbench.github.io/) and [简体中文](https://deliverbench.github.io/zh.html) each have an HTML page, social card, film and CSV downloads. The navigation works without JavaScript. During a language change the site uses a one-time, tab-local snapshot to restore the reader’s section, plot, ranking options and selected checkpoints. The public URL also carries the main ranking metric or active case. No tracking service or translation API is involved.
 
-Both pages use the same project identifiers, model order, numerical records and chapter times. Edit the English and Chinese entries in `data/copy.json` together. Each pair contains the English text followed by the Chinese text. The template expands these static entries as reviewed HTML. `data/projects.zh.json` supplies the Chinese case descriptions by ID. `scripts/language.py` localizes the chapter names, quality labels, metadata and CSV headers. The Chinese CSVs use UTF-8 with a byte order mark for spreadsheet compatibility.
+Both pages use the same project identifiers, model order, numerical records and chapter times. Edit the English and Chinese entries in `data/copy.json` together. Each pair contains the English text followed by the Chinese text. The template expands these static entries as reviewed HTML. `data/projects.zh.json` supplies the Chinese case descriptions by ID. `scripts/language.py` localizes the chapter names, metadata and CSV headers. The Chinese CSVs use UTF-8 with a byte order mark for spreadsheet compatibility.
 
 For offline readers, the build also emits `data/downloads.js`. Under a local file URL it supplies an exact copy of each CSV and BibTeX file to the browser's download handler. Hosted pages link directly to the files.
 
-## Sources and reporting
+## Evaluation of 24 December 2026
 
-[DeliverBench](https://arxiv.org/abs/2611.03412) evaluates entire professional projects. Each system receives a process score for work submitted along the way and a separate final score for the completed package.
+The [leaderboard](https://deliverbench.github.io/#leaderboard) reports nine model and harness combinations on 11 projects in seven domains. Each system has one validated run on every project. The 99 runs cover 1,404 saved stage submissions and 99 independently scored handoffs. Only complete systems enter the ranking.
 
-The leaderboard defaults to [mean final score](https://deliverbench.github.io/#leaderboard). Switch to [project pass rate](https://deliverbench.github.io/?rank=pass#leaderboard) to rank by the share of projects with a final score of at least 75. The other ranking options are process score and subtask pass rate at 90 points. Ties share a rank. The counts under each percentage show how many projects or subtasks passed.
+The [paper](https://arxiv.org/abs/2611.03412) describes the project delivery setting. This evaluation uses updated materials and criteria. The three public project examples linked on the site accompany the paper.
 
-The [additional evaluation](https://deliverbench.github.io/?set=additional#leaderboard) and its [Chinese view](https://deliverbench.github.io/zh.html?set=additional#leaderboard) report eight model–harness combinations on ten projects. The tabs use distinct project sets and scoring rules. Each has its own table, controls and downloads. Completion counts record how many projects each system finished, regardless of score.
+### Reading scores
 
-- `data/additional.json` supplies the additional model names, harnesses, mean scores as percentages and project completion counts. The two CSV files for this group contain the same four fields. The name of the harness is part of the system identity, including when the same model appears in both groups.
-- The case explorer, pass rates, quality breakdowns, resource analysis, films and findings describe the paper evaluation only. The build checks that the additional table is separate from these records.
+- A project passes at a final score of 75 or higher. A stage passes at 90 or higher. Switch to [project pass rate](https://deliverbench.github.io/?rank=pass#leaderboard) or [stage pass rate](https://deliverbench.github.io/?rank=subtasks#leaderboard) to rank by the counts over 11 projects or 156 stages. Ties share rank.
+- Each final score comes from a separate evaluation of the submitted package. For the process score, sum the weighted net credits for all stages of that project after mandatory checks and divide by their combined available credit. Averaging the displayed stage percentages would give a different metric. Both mean scores weight the 11 projects equally.
+- GPT-6 Luna acted as the responder and judge. Across 28 runs, it completed 90 missing judgments using the saved submissions, including 89 stage judgments and one final judgment. Some retries used a higher turn limit or earlier context compression.
+- Time is the sum of agent execution times for a project. Token totals include cache reads as recorded in the agent traces. Accounting can vary by provider. Neither measure includes separate responder and judge calls.
+- Distribution quartiles interpolate linearly between adjacent ordered scores at index `q × (n − 1)`. The final and process views use 11 values per system. The stage view uses all 156. The figures in the article use the same score records.
+- Run `python3 scripts/intervals.py` to reproduce the paired percentile bootstrap. The script samples 11 projects with replacement 100,000 times with seed 20261224, keeping all nine systems together within a project. The estimates describe sensitivity to project selection.
 
-- `data/results.json` contains seven model–harness pairs, 77 project outcomes, and 1,050 checkpoint scores. Matrices follow the order in `systems`. Process scores first average subtasks within a project. Both metrics then give each project equal weight. Pass rates pool the 150 checkpoints or 11 projects for each system.
-- Project scores are displayed to two decimals. Mean gaps use the full-precision source scores. Reported delivery scores retain applicable acceptance gates. Diagnostic profiles precede those gates.
-- `data/projects.json` holds the brief, change and handoff descriptions for each project and the three public resource links. `data/deliverbench.bib` cites the public preprint.
-- `data/film.json` holds the chapter starts and English and Chinese caption cues. `scripts/build.py` also exports standalone WebVTT files. The page adds the cues in memory so they work under local file URLs.
-- The workbench with a change in the number of sites is a teaching illustration. The case explorer uses the recorded scores, with short findings paraphrased from the manuscript.
+### Data and provenance
 
-For a new evaluation, update the data, figures, in-page interpretations, thresholds, cross-checks and film together. Build and verify again. A project or system added to the data will also require updating the fixed coverage checks.
-
-## Reading the project evidence
-
-[Delegation](https://deliverbench.github.io/#motivation) and [expert reconstruction](https://deliverbench.github.io/#construction) explain the project setup. The document illustrations are schematic. The budget and unit example demonstrates a check across two files. The audit summaries paraphrase findings in P03.
-
-- [Input timing](https://deliverbench.github.io/#input-batches) uses the project-relative release counts from Figure 4c. In each array in `data/study.json`, the first value counts files at setup. Each subsequent entry counts one later batch. These counts describe configured inputs, including materials available on request.
-- [Project outcomes](https://deliverbench.github.io/#project-results) use the same 77 final scores as the main table. Cells link to the corresponding case. The [harness comparison](https://deliverbench.github.io/#harness) covers three shared projects only. Its mean and project tables come from the model–harness comparison in the experimental appendix. Columns store Codex, Claude Code, and a native harness where reported. The renderer checks the shared entries against the main table and allows for independent rounding of reported means.
-- [Reliability](https://deliverbench.github.io/#reliability) separates expert review, a second judge on fixed submissions and independent reruns. These analyses cover different subsets of projects.
-- [File recovery](https://deliverbench.github.io/#recovery) uses two preserved P05 checkpoints and the final package. [Stability](https://deliverbench.github.io/#stability) draws each bar directly from the P11 checkpoint record. A case link can pin a checkpoint, for example [P11 at T09](https://deliverbench.github.io/#cases?project=P11&agent=gemini&compare=claude&step=9). Each language keeps the selected batch profile, harness view, highlighted system and checkpoint during a language switch.
+- `data/results.json` contains the nine systems and score arrays in system order. `scripts/records.py` checks record counts and means and produces the [summary](https://deliverbench.github.io/data/leaderboard.csv?v=2026-12-24), [project](https://deliverbench.github.io/data/projects.csv?v=2026-12-24) and [stage](https://deliverbench.github.io/data/checkpoints.csv?v=2026-12-24) downloads. Ranking and threshold comparisons happen before display rounding.
+- `data/projects.json` records 156 stages, 6,627 distinct source files, 47 scheduled feedback events in eight projects, 6,260 stage criteria and 1,806 final criteria. In the [input profiles](https://deliverbench.github.io/#input-batches), each file counts at the first stage when it can be obtained. The 87 files available on request are included. The schedule contains 46 model responses and one programmatic duplicate check per system. A further 40 stage service records are tracked separately from the 47 feedback events.
+- `data/study.json` stores each project's first file batch followed by subsequent nonempty batches. It also holds the paper's independent [harness experiment](https://deliverbench.github.io/#harness), with its own model identities and rows. [Expert review, judge agreement and repeatability](https://deliverbench.github.io/#reliability) refer to the paper's study populations.
+- The changing schedule, file checks and feedback dialogues are illustrations. The audit and recovery examples come from the paper. The [P11 comparison at T11](https://deliverbench.github.io/#cases?project=P11&agent=gpt&compare=claude&step=11) uses the current evaluation.
+- `data/film.json` supplies the chapter times and caption cues. Update both films, the subtitles, the page copy and the checks together when publishing a new release.
 
 ## Source map
 
 - `src/index.template.html` contains the page structure and copy references. `scripts/parts.py` and `scripts/build.py` provide static sections, the accessible default table, metadata and downloads.
 - `src/base.css` defines typography, the navigation and hero. The remaining styles are organized by section. `scripts/study.py` builds the paper figures and checks their data. `src/delegation.html` contains the inline SVG illustrations. `src/study.css` styles the explanations and charts. `src/mobile.css` contains responsive layouts, reduced motion and print styles.
-- `src/app.js`, `leaderboard.js`, `evaluations.js`, `motion.js`, `findings.js`, `cases.js`, `study.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
+- `src/app.js`, `leaderboard.js`, `motion.js`, `findings.js`, `cases.js`, `study.js` and `language.js` share a single scoped build. Dynamic labels use the same English and Chinese order as the template. No client-side framework or CDN is required.
 - `site.json` sets the public base URL for the canonical link, social image and sitemap. Local page resources use relative paths.
-- `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. The model marks come from the earlier project site. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
+- `assets/workspace.webp` is an original generated illustration of a multi-disciplinary workspace. The route is a separate SVG overlay. The workflow uses HTML and CSS. Model artwork and sources are documented in `assets/models/sources.json`. The Doubao, MiniMax and Hunyuan marks use LobeHub assets with the included MIT notice. The Humanlaya wordmark is used for the project’s affiliation. License notices for Figtree, DM Sans and IBM Plex Mono are in `assets/fonts`.
 - `studio/` contains the film timeline, soundtrack source and share-image layout. The rendered MP4 ships with the project. The website builds without rendering any media.
 
 ## Browser tests
@@ -71,7 +66,7 @@ BASE=http://127.0.0.1:8768/ npm test
 WK=1 BASE=http://127.0.0.1:8768/ npm test
 ~~~
 
-Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs`, `node tests/language.mjs`, `node tests/additional.mjs` and `node tests/study.mjs` without `BASE` for offline checks. Tests include both languages at viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
+Set `CHROME_BIN` to select an installed Chromium-family browser with H.264 support. Run `node tests/interactions.mjs`, `node tests/language.mjs` and `node tests/study.mjs` without `BASE` for offline checks. Tests include both languages at viewports from 320 to 2560 pixels, local assets, sort order, data exports, chapter seeking, captions, mobile navigation, paired traces and direct links. Accessibility checks use axe-core on HTTP previews.
 
 ## Media production
 

@@ -98,9 +98,6 @@
   .scores.dense tr>*{padding-inline:4px}
   .scores.dense tr>:first-child{width:40px}
   .scores.dense th{font-size:11.5px}
-  .inputs{padding:23px}
-  .input-map{gap:2px}
-  .protocol{gap:3%}
   .quality-chart>div{gap:9px}
   .costs>div>span small{display:block}
 }
@@ -126,7 +123,9 @@
   #leaderboard{padding-bottom:51px}
   .part h3{font-size:21px}
   .section-head{gap:14px}
-  .scope{display:none}
+  .snapshot{font-size:13.5px;gap:8px 10px}
+  .snapshot time,.paper-section{font-size:12px}
+  .compact-metrics.distribution>div>span{font-size:11.5px;line-height:1.25}
   .data-bar{margin:20px 0 13px;gap:14px}
   .data-bar .tabs{width:100%}
   .tabs button{flex:1;font-size:14px}
@@ -134,7 +133,7 @@
   .data-actions{width:100%;justify-content:space-between}
   .opts{align-items:stretch}
   .opts label{flex:1 1 auto;font-size:13px;justify-content:space-between}
-  .opts label#project-option,.opts label#quality-option{flex-basis:100%}
+  .opts label#project-option,.opts label#distribution-option{flex-basis:100%}
   .opts select{max-width:80%;flex:1}
   .opts button{flex:none;padding:10px 12px;gap:6px}
   .opts #metric-option select{min-width:0}
@@ -174,10 +173,7 @@
   .metrics div{padding-inline:9px;text-align:center}
   .metrics dd{font-size:33px}
   .metrics dt{font-size:13px}
-  .protocol,.evaluations,.insights{grid-template-columns:minmax(0,1fr);gap:18px}
-  .protocol{gap:18px}
-  .input-map{gap:4px}
-  .inputs{padding:26px}
+  .evaluations,.insights{grid-template-columns:minmax(0,1fr);gap:18px}
   .minor-title{margin:35px 0 18px}
   .evaluations article,.insights article{padding:23px}
   .chart-head{flex-wrap:wrap;gap:14px}
@@ -318,9 +314,11 @@
   .metrics div:nth-child(n+3){border-top:1px solid var(--edge)}
   .metrics dd{font-size:32px}
   .evaluations p,.insights p:not(.note){font-size:14.5px}
-  .inputs,.evaluations article,.insights article{padding:17px}
-  .input-map{margin:14px 0;gap:2px}
-  .input-map i{border-radius:1px}
+  .evaluations article,.insights article{padding:17px}
+  .snapshot{font-size:12.5px;gap:6px 10px}
+  .compact-metrics.distribution{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .compact-metrics.distribution>div:nth-child(even){text-align:right}
+  .compact-metrics.distribution>div:nth-child(odd){text-align:left}
   .minor-title{font-size:22px;margin:28px 0 14px}
   .evaluations,.insights{gap:13px}
   .gap-chart{margin-top:24px;padding:18px 14px;border-radius:14px}
@@ -336,7 +334,8 @@
   .dumb-row .scale{grid-row:2;grid-column:1/-1}
   .dumb-row>span:first-child{font-size:13px}
   .scale b{font-size:12px}
-  .scale b:after{width:8px;height:8px;top:calc(50% - 5px)}
+  .scale b:after{width:7px;height:7px;top:calc(50% - 4.5px);left:-12px}
+  .scale .point-final:after{right:-12px;left:auto}
   .gap-val{font-size:12px}
   .dumb-row.ruler{display:block;padding:10px 0;min-height:auto}
   .ruler>span{display:none}

@@ -7,10 +7,11 @@ import re
 import struct
 from urllib.parse import urlsplit
 
-from records import SYSTEMS, SCORES, PROJECTS, RESULTS, ADDITIONAL, additional_name, validate
+from records import SYSTEMS, SCORES, PROJECTS, RESULTS, validate
 from build import OUT, FILM, render_html
 import language
 import study
+from intervals import summarize
 
 
 class Site(HTMLParser):
@@ -70,7 +71,8 @@ def local(link, ids):
 def check_csv():
     script=(OUT/"data/downloads.js").read_text(encoding="utf-8")
     archive=json.loads(script.removeprefix("document.currentScript.deliver(").removesuffix(");\n"))
-    assert len(archive)==9
+    assert len(archive)==7
+    assert not list(OUT.rglob("additional*"))
     assert all(text.encode("utf-8")== (OUT/"data"/name).read_bytes() for name,text in archive.items())
     def rows(file):
         with (OUT / "data" / file).open(newline="", encoding="utf-8") as f:
@@ -78,12 +80,8 @@ def check_csv():
     board = rows("leaderboard.csv")
     pairs = rows("projects.csv")
     tasks = rows("checkpoints.csv")
-    assert (len(board),len(pairs),len(tasks)) == (7,77,1050)
+    assert (len(board),len(pairs),len(tasks)) == (9,99,1404)
     assert rows("leaderboard.zh.csv") == board
-    for zh in (False, True):
-        extra=rows("additional.zh.csv" if zh else "additional.csv")
-        assert extra==[[additional_name(s,zh),s["harness"],s["meanPercent"],str(s["completed"])]
-                       for s in ADDITIONAL["systems"]]
     for stem, originals in (("projects",pairs),("checkpoints",tasks)):
         translated = rows(stem+".zh.csv")
         assert len(translated) == len(originals)
@@ -93,19 +91,20 @@ def check_csv():
     for i,s in enumerate(SYSTEMS):
         a = board[i]
         assert a[:2] == [s["name"],s["harness"]]
-        assert list(map(float,a[2:])) == [
-            s["final"], s["process"], s["projectsPassed"], s["tasksPassed"],
-            s["hours"], s["tokens"], *s["dimensions"], *s["targets"],
-            round(100*s["projectsPassed"]/len(PROJECTS),1),
-            round(100*s["tasksPassed"]/sum(p["subtasks"] for p in PROJECTS),1)]
-        assert abs(s["process"]-s["final"]-s["gap"])<.01001
+        assert a[2:] == [f'{100*s["projectsPassed"]/11:.1f}',str(s["projectsPassed"]),f'{s["final"]:.2f}',
+                        f'{100*s["tasksPassed"]/156:.1f}',str(s["tasksPassed"]),f'{s["process"]:.2f}',
+                        f'{s["hours"]:.2f}',f'{s["tokens"]:.1f}']
         for p in PROJECTS:
             r = SCORES[p["id"]]
             subset = [q for q in pairs if q[0] == p["id"] and q[4:6] == a[:2]]
-            assert len(subset)==1 and list(map(float,subset[0][-2:])) == [r["final"][i], r["process"][i]]
+            seq = r["checkpoints"][i]
+            n = sum(value >= 90 for value in seq)
+            assert len(subset)==1 and subset[0][1:4]==[p["domain"],p["title"],str(len(seq))]
+            assert subset[0][6:] == [f'{r["final"][i]:.2f}', f'{r["process"][i]:.2f}',
+                str(int(r["final"][i]>=75)), str(n), f'{100*n/len(seq):.1f}', f'{r["hours"][i]:.2f}', f'{r["tokens"][i]:.1f}']
             stages = [q for q in tasks if q[0]==p["id"] and q[3:5]==a[:2]]
-            assert list(map(lambda x:float(x[-1]),stages))==r["checkpoints"][i]
-            assert [q[5] for q in stages]==[f"T{n+1:02d}" for n in range(p["subtasks"])]
+            assert [q[-1] for q in stages] == [f"{value:.2f}" for value in seq]
+            assert [q[5] for q in stages]==[f"T{n+1:02d}" for n in range(len(seq))]
 
 
 def check_film(suffix):
@@ -132,12 +131,22 @@ def check_page(zh):
     assert html == render_html(zh)
     assert '<html lang="'+lang+'"' in html
     assert html.count('class="language"') == 1
-    assert html.count('role="tab"')==html.count('role="tabpanel"')==2
-    extra = html.split('id="additional-board"',1)[1].split('</section>',1)[0]
-    assert extra.count('data-mean=')==len(ADDITIONAL["systems"])
-    assert all(x not in extra for x in ('class="rate"', 'project pass rate', '≥ 75', '≥ 90', 'process score', '过程得分', '项目通过率'))
-    for row in ADDITIONAL["systems"]:
-        assert additional_name(row,zh) in extra and row["meanPercent"]+"%" in extra
+    assert 'id="current-board"' in html and 'id="additional-board"' not in html
+    assert f'<time datetime="{RESULTS["edition"]}">' in html
+    assert html.count('class="paper-section"')==5
+    assert html.count('data-tab=')==4 and 'data-tab="distribution"' in html
+    assert len(re.findall(r'data/[a-z.]+\.csv\?v='+RESULTS["edition"],html))==3
+    film_name = f'assets/film/DeliverBench{suffix}.mp4'
+    digest=hashlib.sha256((OUT/film_name).read_bytes()).hexdigest()[:12]
+    assert html.count(film_name+'?v='+digest)==4
+    for k in ("confidence","protocolNote","leaders","scatterCaption","feedbackScope","passLede","dimensionCounts"):
+        assert language.COPY[k][int(zh)] in html,k
+    for i,s in enumerate(SYSTEMS):
+        for p in PROJECTS:
+            val=SCORES[p["id"]]["final"][i]
+            target=f'#cases?project={p["id"]}&amp;agent={s["id"]}'
+            assert target in html
+            assert f'data-project="{p["id"]}" data-value="{val:.2f}"' in html
     assert html.index('class="hero-paper"') < html.index('<h1 ')
     assert html.count('href="https://arxiv.org/abs/2611.03412"') == 3
     assert html.count('assets/film/DeliverBench'+suffix+'.mp4') == 4
@@ -148,8 +157,7 @@ def check_page(zh):
     labels = ["projectRate","finalScore","subtaskRate","processScore"]
     order = [header.index(language.COPY[key][int(zh)]) for key in labels]
     assert order == sorted(order)
-    assert ('59 个' if zh else '59 of 77') in html
-    assert '11.86' in html and '64.96' in html
+    assert all(v in html for v in ('69.79','4.79','61.65','56.86','36.4%','6,627','8,066','6,260','156','1,404'))
     assert html.count('data-link="motivation"')==2
     assert language.COPY["workflow"][int(zh)] in html
     assert 'class="edition"' not in html
@@ -160,16 +168,21 @@ def check_page(zh):
     for key in ('ask', 'request', 'review'):
         assert html.count(f'name="exchange-{key}"') == 2
         assert f'{key}First-answer' in html and f'{key}Second-answer' in html
-    assert ('8 个项目中设置了 47 个反馈事件' if zh else '47 feedback events across 8 projects') in html
+    assert '47' in language.COPY['feedbackScope'][int(zh)]
     assert html.count('data-batch=') == len(PROJECTS)
     assert html.count('class="outcome-cell') == len(PROJECTS)*len(SYSTEMS)
     assert html.count('class="outcome-cell passed"') == sum(s["projectsPassed"] for s in SYSTEMS)
     assert html.count('class="tool-view"') == 4
-    assert all(x in html for x in ('1,155','1,608','3,327','93.81%','92.67%','15,363','14.93'))
+    assert all(x in html for x in ('1,396','1,806','3,327','93.81%','92.67%','15,363'))
     description = language.COPY['stabilityIntro'][int(zh)]
     assert description in html
-    assert all(x in description for x in ('T02','T09','T10','62 ','24.29','82.20'))
+    assert all(x in description for x in ('T07','T10','T11','96.67','83.33'))
     assert html.count('class="stability-bars"') == 2
+    assert all(v in language.COPY['dimensionCounts'][int(zh)] for v in ['565','456','270','267','248'])
+    assert all(v in language.COPY['qualityBridge'][int(zh)] for v in [f'{SCORES[p]["final"][0]:.2f}' for p in ('P07','P11')])
+    assert all(f'{s["hours"]:.2f}' in language.COPY['costText'][int(zh)] for s in SYSTEMS[:2])
+    assert '10.1%' in language.COPY['passLede'][int(zh)]
+    assert all(s["name"] in html for s in SYSTEMS)
     assert html.count('data-harness=') == len(study.VIEWS)
     assert all(x not in (OUT/'app.js').read_text() for x in ('100 at T02 and T10','T02 和 T10 都拿到 100'))
     for asset in ('app.js','styles.css'):
@@ -195,7 +208,7 @@ def check_page(zh):
         for field,key in [('tasksPassed','subtasks'),('projectsPassed','projects')]:
             n,total=s[field],RESULTS[key]
             assert f'<span class="rate">{100*n/total:.1f}%</span><small class="count">{n}/{total}</small>' in html
-    print(f"Verified {lang}, {doc.images} images, {len(doc.links)} links and references, 7 systems, 77 outcomes, 1,050 checkpoints, MP4 and two subtitle tracks.")
+    print(f"Verified {lang}, {doc.images} images, {len(doc.links)} links and references, 9 systems, 99 outcomes, 1,404 checkpoints, MP4 and two subtitle tracks.")
     print("Page SHA-256", hashlib.sha256(html.encode()).hexdigest())
 
 
@@ -203,6 +216,11 @@ def main():
     validate()
     study.validate()
     check_csv()
+    uncertainty = summarize()
+    for metric, key in [('leaders','confidence'),('deliveryGap','scatterCaption')]:
+        for endpoint in uncertainty[metric]['ci95']:
+            assert all(f'{endpoint:.2f}'.replace('-','−') in line for line in language.COPY[key])
+    assert all(f"{uncertainty['leaders']['mean']:.2f}" in line for line in language.COPY['confidence'])
     for zh in (False, True):
         check_page(zh)
     assert all(len(m)==2 and all(m) for m in language.COPY.values())
@@ -216,7 +234,9 @@ def main():
             s=f.read_text(encoding="utf-8")
             assert not any(p in s for p in ["feishu.cn","overleaf.com","/Users/","file:///",
                       "localhost","127.0.0.1","BEGIN PRIVATE","@@","PROVISIONAL","Project Mars",
-                      "69 of 77","69/77","69 out of 77","93.31%"]), f
+                      "69 of 77","69/77","69 out of 77","93.31%","additional.csv","additional.zh.csv",
+                      "additional-board","59 of 77","1,050 scores","seven agent systems","七套智能体系统",
+                      "plan_d99","trial_","local_supplement","verified_receipt","eyJhbGci"]), f
 
 
 if __name__=="__main__":

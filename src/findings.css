@@ -6,7 +6,7 @@
 #means{padding:19px 0 13px}
 #points{padding:24px 0 21px}
 .means-plot{padding-top:21px}
-.dumb-row{display:grid;grid-template-columns:18% minmax(0,1fr) 85px;gap:12px;align-items:center;min-height:45px;letter-spacing:-.012em;font-size:14px;font-weight:615;font-variant-numeric:tabular-nums}
+.dumb-row{display:grid;grid-template-columns:20.3% minmax(0,1fr) 76px;gap:12px;align-items:center;min-height:45px;letter-spacing:-.012em;font-size:14px;font-weight:615;font-variant-numeric:tabular-nums}
 .scale{position:relative;height:100%;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid var(--line)}
 .scale:after{content:"";height:1px;position:absolute;top:50%;left:0;width:100%;background:#edf1f8}
 .scale i{position:absolute;top:calc(50% - 2px);height:4px;background:#9ebef4;left:var(--lo);width:calc(var(--hi) - var(--lo));z-index:1;border-radius:2px}

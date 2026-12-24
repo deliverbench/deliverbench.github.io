@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module'
+const axeScript=createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 import {openChromium} from './browser.mjs';
 import {webkit} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
@@ -63,17 +65,14 @@ try{
         }
       }
       $('.exchange-modes [value="ask"]').checked=true;
-      $('#additional-tab').click();
-      for(const s of ['.cohorts','.section-head','.additional-table','#additional-board'])check(s);
-      for(const el of document.querySelectorAll('.cohorts button,.additional-table th,.additional-table td,.additional-table button')){
-        if(el.scrollWidth>el.clientWidth+1)errs.add('additional results overflow')
+      for(const el of document.querySelectorAll('.snapshot,.batch-layout,.paper-section,.dumb-row,.matrix-row strong')){
+        if(el.offsetWidth&&el.scrollWidth>el.clientWidth+1)errs.add('report overflow '+el.className);
       }
-      $('#paper-tab').click();
       for(const w of [0,1,2,3]){
         $('[data-work="'+w+'"]').click();
         ['.workbook','.slides','.memo','.workbook .toolbar','.memo .toolbar','.slides .toolbar','.work-message'].forEach(check);
       }
-      for(const v of ['overview','project','quality','resources']){
+      for(const v of ['overview','project','distribution','resources']){
         $('[data-tab="'+v+'"]').click();
         if($('#board').scrollWidth>$('#board').clientWidth+1)errs.add('overflow '+v+' by '+($('#board').scrollWidth-$('#board').clientWidth));
         ['.opts','.data-bar','.stacked-head','.compact-metrics'].forEach(check);
@@ -115,7 +114,7 @@ try{
     if(errors.length)issues.push([width,errors]);
   }
   await p.setViewportSize({width:1440,height:900});
-  if (process.env.BASE) await p.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  if (process.env.BASE) await p.addScriptTag({path:axeScript});
   const violations=await p.evaluate(async()=>{
     if(!window.axe)return [];
     const x=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});

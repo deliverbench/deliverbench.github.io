@@ -10,7 +10,7 @@ const icon = key => '<svg class="i i-'+key+'" aria-hidden="true"><use href="#ico
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt = n => n.toFixed(2);
 const signed = n => (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2);
-const pointFmt = n => String(Number(n.toFixed(2)));
+const pointFmt = n => Number.isInteger(n) ? String(n) : fmt(n);
 const project = id => projects.find(x => x.id===id);
 const systemHTML = s => '<div class="system"><img width="29" height="29" alt="" src="assets/models/'+s.logo+'"><div>'+esc(s.name)+'<small>'+esc(s.harness)+'</small></div></div>';
 function press(selector, current) {
@@ -49,7 +49,7 @@ if(location.protocol==='file:'){
   const script=document.createElement('script');
   script.deliver=files=>{
     for(const a of $$('a[download][href^="data/"]')){
-      const name=a.getAttribute('href').slice(5);
+      const name=a.getAttribute('href').slice(5).split('?')[0];
       if(!Object.hasOwn(files,name))continue;
       const type=name.endsWith('.csv')?'text/csv;charset=utf-8':'text/plain;charset=utf-8';
       a.href=URL.createObjectURL(new Blob([files[name]],{type}));

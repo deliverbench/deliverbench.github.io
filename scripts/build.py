@@ -15,8 +15,8 @@ SRC = ROOT / "src"
 OUT = ROOT / "dist"
 FILM = json.loads((DATA / "film.json").read_text(encoding="utf-8"))
 BUNDLES = {
-    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "evaluations.css", "study.css"],
-    "app.js": ["app.js", "leaderboard.js", "evaluations.js", "motion.js", "findings.js", "cases.js", "study.js", "language.js"],
+    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "study.css"],
+    "app.js": ["app.js", "leaderboard.js", "motion.js", "findings.js", "cases.js", "study.js", "language.js"],
 }
 
 
@@ -45,18 +45,22 @@ def deltas():
     return ''.join(rows)
 
 
-def quality(results):
-    scores = [mean(col) for col in zip(*(s["dimensions"] for s in SYSTEMS))]
-    values = sorted(zip(results["quality"], scores), key=lambda pair: -pair[1])
-    return ''.join(f'<div><span>{key}</span><span class="qbar"><i style="width:{n:.1f}%"></i></span><b>{n:.1f}</b></div>' for key,n in values)
+def outcome_bands(zh):
+    values = [v for p in RESULTS["scores"].values() for v in p["final"]]
+    bands = [(0, 40), (40, 50), (50, 60), (60, 75), (75, 101)]
+    counts = [sum(lo <= v < hi for v in values) for lo,hi in bands]
+    labels = ["< 40", "40 – < 50", "50 – < 60", "60 – < 75", "≥ 75"]
+    assert len(values) == sum(counts) == 99 and counts[-1] == 10
+    return ''.join(f'<div><span>{escape(label)}</span><span class="qbar"><i style="width:{n/max(counts)*100:.2f}%"></i></span>'
+                   f'<b>{n}</b></div>' for label,n in zip(labels,counts))
 
 
 def costs(zh):
-    unit, tokens = ("小时", " 百万 Token") if zh else ("h", "M tokens")
+    unit = "小时" if zh else "h"
+    scale = max(s["hours"] for s in SYSTEMS[:2])
     return ''.join(
-        f'<div>{parts.system_name(s)}<div class="cost-bar"><i style="width:{s["hours"]/11*100:.1f}%"></i></div>'
-        f'<span>{s["hours"]:.2f} {unit} <small>· {s["tokens"]:.1f}{tokens}</small></span></div>'
-        for s in SYSTEMS[:2]
+        f'<div>{parts.system_name(s)}<div class="cost-bar"><i style="width:{s["hours"]/scale*100:.1f}%"></i></div>'
+        f'<span>{s["hours"]:.2f} {unit}</span></div>' for s in SYSTEMS[:2]
     )
 
 
@@ -71,7 +75,6 @@ def render_html(zh=False):
         "SCRIPT": versioned("app.js"), "STYLE": versioned("styles.css"),
         "SPRITE": parts.svg_sprite(), "NAV": parts.nav(), "RAIL": parts.nav(True),
         "HERO": parts.hero(), "URL": URL, "ROWS": parts.rows(), "WORKBENCH": parts.workbench(),
-        "ADDITIONAL": parts.additional_rows(zh),
         "DELEGATION": (SRC / "delegation.html").read_text(encoding="utf-8"),
         "RELEASES": study.release_map(projects, zh), "THRESHOLD": study.threshold_map(projects, zh),
         "FEEDBACK": study.feedback_examples(),
@@ -80,15 +83,19 @@ def render_html(zh=False):
         "PROJECTS": parts.project_options(projects), "SYSTEMS": parts.system_options(),
         "PAIRS": ''.join(f'<option value="{p["id"]}-{j}">{p["id"]} · {escape(s["name"])}</option>'
                          for p in PROJECTS for j,s in enumerate(SYSTEMS)),
-        "INPUTS": '<i></i>'*(RESULTS["inputs"]-RESULTS["laterInputs"])+'<i class="later"></i>'*RESULTS["laterInputs"],
         "CHAPTERS": parts.chapters(film), "TRANSCRIPT": ('' if zh else ' ').join(escape(f[2+int(zh)]) for f in film["captions"]),
         "BIB": escape(BIB.rstrip()),
-        "GAPS": deltas(), "QUALITY": quality(results), "COSTS": costs(zh), "FALLBACK": parts.fallback_cases(projects),
+        "GAPS": deltas(), "QUALITY": outcome_bands(zh), "COSTS": costs(zh), "FALLBACK": parts.fallback_cases(projects),
     }
     template = (SRC / "index.template.html").read_text(encoding="utf-8")
     source = re.sub(r"@@(?!DATA@@)([A-Z]+)@@", lambda m: fragments[m[1]], template)
     source = re.sub(r"@@i:([a-z-]+)@@", lambda m: parts.icon(m[1]), source)
     source = language.localize(source, zh).replace("@@DATA@@", json_payload.replace("<", "\\u003c"))
+    # Version data and videos too, so a cached download cannot belong to another ranking.
+    def version_match(m):
+        path = m[1]
+        return path + "?v=" + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12] if path.endswith(".mp4") else path + "?v=" + RESULTS["edition"]
+    source = re.sub(r'(?<=")(assets/film/DeliverBench(?:-zh)?\.mp4|data/[a-z.]+\.csv)(?=")',version_match,source)
     assert "@@" not in source
     return source
 
@@ -108,7 +115,7 @@ def build():
     (OUT/"data/downloads.js").write_text(
         "document.currentScript.deliver(" + json.dumps(downloads, ensure_ascii=False) + ");\n",
         encoding="utf-8")
-    shutil.copytree(ROOT / "assets", OUT / "assets", ignore=shutil.ignore_patterns(".*","sources.json","kimi.png","glm-rgba.png"))
+    shutil.copytree(ROOT / "assets", OUT / "assets", ignore=shutil.ignore_patterns(".*","sources.json","kimi.png","glm-rgba.png","gemini-rgba.png"))
     for i, lang in enumerate(["en", "zh"], 2):
         (OUT / f"assets/film/{lang}.vtt").write_text(parts.captions(FILM,i), encoding="utf-8")
     (OUT/"index.html").write_text(render_html(), encoding="utf-8")

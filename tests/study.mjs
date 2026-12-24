@@ -49,7 +49,7 @@ try{
     await p.click('[data-batch="'+id+'"]')
     assert.equal(await p.inputValue('#batch-project'),id)
     assert.equal(await p.locator('.input-profile:visible').count(),1)
-    assert.deepEqual((await p.locator('#batch-'+id+' .batch-bar b').allTextContents()).map(Number),seq)
+    assert.deepEqual((await p.locator('#batch-'+id+' .batch-bar b').allTextContents()).map(n=>Number(n.replaceAll(',',''))),seq)
     assert.match(await p.locator('.input-profile:visible a').getAttribute('href'),new RegExp('project='+id+'&agent=gpt'))
   }
   await p.locator('[data-batch="P11"]').press('ArrowDown')
@@ -76,16 +76,16 @@ try{
   const actual=await p.locator('.matrix-row[data-matrix]').evaluateAll(rows=>rows.map(row=>[row.dataset.matrix,
     [...row.querySelectorAll('a')].map(a=>[a.dataset.project,Number(a.querySelector('b').textContent),a.classList.contains('passed'),a.hash])]))
   assert.deepEqual(actual,systems.map((s,i)=>[s.id,Object.entries(scores).map(([id,v])=>[
-    id,v.final[i],v.final[i]>=75,'#cases?project='+id+'&agent='+s.id
+    id,+v.final[i].toFixed(2),v.final[i]>=75,'#cases?project='+id+'&agent='+s.id
   ])]))
-  assert.equal(await p.locator('.matrix .passed').count(),9)
+  assert.equal(await p.locator('.matrix .passed').count(),10)
   await p.locator('.matrix-row[data-matrix="gpt"] a').first().press('ArrowDown')
   await p.keyboard.press('End')
   assert.equal(await p.evaluate(()=>document.activeElement.hash),'#cases?project=P11&agent=claude')
   await p.keyboard.press('Enter')
   await p.waitForFunction(()=>document.querySelector('#case-project').value==='P11')
   assert.equal(await p.inputValue('#case-system'),'1')
-  ok('All 77 deliveries, 9 passing cells, keyboard navigation and case jump')
+  ok('All 99 deliveries, 10 passing cells, keyboard navigation and case jump')
   for(const [view,records] of Object.entries(study.harness)){
     await p.click('[data-harness="'+view+'"]')
     assert.equal(await p.locator('.tool-view:visible').count(),1)
@@ -110,35 +110,35 @@ try{
   await p.click('.rail [data-topic="reliability"]')
   assert.equal(new URL(p.url()).hash,'#reliability')
   ok('Research sections and choices persist across languages')
-  for(const [name,id,k] of [['audit-evidence','P03',0],['recovery','P05',1],['stability','P11',6]]){
+  for(const [name,id,k] of [['audit-evidence','P03',0],['recovery','P05',1],['stability','P11',0]]){
     await p.click('#'+name+' a.inline-link')
     assert.equal(await p.inputValue('#case-project'),id)
     assert.equal(await p.inputValue('#case-system'),String(k))
     if(name!=='audit-evidence'){
-      const step=name==='recovery'?'2':'9'
+      const step=name==='recovery'?'2':'11'
       assert.equal(await p.inputValue('#stage-range'),step)
       assert.equal(await p.evaluate(()=>document.activeElement.id),'stage-range')
       assert(new URL(p.url()).hash.endsWith('&step='+step))
     }
   }
-  assert.match(await p.innerText('#case-note'),/62 分/)
+  assert.match(await p.innerText('#case-note'),/83\.33 分/)
   assert.equal(await p.inputValue('#trace-with'),'1')
   await settle(p)
   const curve=p.locator('#curve')
   const rect=await curve.boundingBox()
   await curve.dispatchEvent('pointermove',{pointerType:'mouse',clientX:rect.x+75,clientY:rect.y+80,movementX:0,movementY:0})
-  assert.match(await p.innerText('#checkpoint'),/T09.*12.*89/)
+  assert.match(await p.innerText('#checkpoint'),/T11.*0.*83\.33/)
   await p.mouse.move(5,5)
   await p.mouse.move(rect.x+75,rect.y+80)
-  await p.waitForFunction(()=>document.querySelector('#stage-range').value!=='9')
+  await p.waitForFunction(()=>document.querySelector('#stage-range').value!=='11')
   await p.mouse.move(5,5)
-  assert.match(await p.innerText('#checkpoint'),/T09.*12.*89/)
+  assert.match(await p.innerText('#checkpoint'),/T11.*0.*83\.33/)
   ok('Stationary pointer keeps the linked checkpoint and moving away restores it after preview')
   const shared=p.url()
-  await navigate(p,shared.replace('step=9','step=10'))
+  await navigate(p,shared.replace('step=11','step=10'))
   await p.waitForFunction(()=>document.querySelector('#stage-range').value==='10')
-  assert.match(await p.innerText('#checkpoint'),/T10.*62.*88/)
-  await navigate(p,shared.replace('step=9','step=invalid'))
+  assert.match(await p.innerText('#checkpoint'),/T10.*96\.67.*96\.67/)
+  await navigate(p,shared.replace('step=11','step=invalid'))
   await p.waitForFunction(()=>document.querySelector('#stage-range').value==='15')
   assert.equal(await p.locator('.open-projects a[target="_blank"]').count(),3)
   ok('Audit, repair, stability and open project files')
@@ -164,8 +164,8 @@ try{
   await q.selectOption('#matrix-system','kimi')
   assert.equal(await q.locator('.matrix-row.is-picked a').count(),11)
   await q.tap('[data-matrix="kimi"] [data-project="P11"]')
-  assert.equal(await q.inputValue('#case-system'),'2')
-  assert.equal(await q.innerText('#fval'),'87.29')
+  assert.equal(await q.inputValue('#case-system'),'5')
+  assert.equal(await q.innerText('#fval'),scores.P11.final[5].toFixed(2))
   await q.tap('[data-harness="P08"]')
   await changeLanguage(q)
   assert.equal(await q.locator('.exchange-result:visible p').first().innerText(),copy.requestSecondReply[0])

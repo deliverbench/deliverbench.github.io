@@ -73,8 +73,6 @@
           <span class="old-anchor" id="results"></span>
           <div class="section-head">
             <h2 id="leader-title">@@t:leaderboard@@</h2>
-            <span class="scope" id="paper-scope">@@t:systemCount@@ <i></i> @@t:domainCount@@</span>
-            <span class="scope" id="additional-scope" hidden>@@t:additionalCount@@</span>
             <details class="downloads">
               <summary class="bordered">@@i:download@@ <span>@@t:download@@ </span>CSV @@i:chev@@</summary>
               <div class="download-list">
@@ -83,19 +81,14 @@
                 <a download href="data/checkpoints@@CSV@@.csv">@@t:checkpoints@@ <span>@@t:scores@@</span></a>
               </div>
             </details>
-            <a class="bordered additional-download" id="additional-csv" download href="data/additional@@CSV@@.csv" aria-label="@@t:additionalCSV@@" hidden>@@i:download@@ <span>@@t:download@@</span> CSV</a>
           </div>
-          <div class="cohorts js-required" role="tablist" aria-label="@@t:evaluationSet@@">
-            <button role="tab" id="paper-tab" aria-controls="paper-board" aria-selected="true" data-cohort="paper">@@t:paperEvaluation@@ <span>@@t:paperProjects@@</span></button>
-            <button role="tab" id="additional-tab" aria-controls="additional-board" aria-selected="false" tabindex="-1" data-cohort="additional">@@t:additionalEvaluation@@ <span>@@t:additionalProjects@@</span></button>
-          </div>
-          <div id="paper-board" role="tabpanel" aria-labelledby="paper-tab">
-            <noscript><h3>@@t:paperEvaluation@@ · @@t:paperProjects@@</h3></noscript>
+          <div id="current-board">
+            <p class="snapshot"><time datetime="2026-12-24">@@t:editionDate@@</time><span>@@t:editionScope@@</span></p>
             <div class="data-bar js-required">
               <div class="tabs" role="group" aria-label="@@t:viewLabel@@" id="views">
                 <button data-tab="overview" aria-pressed="true">@@t:overview@@</button>
                 <button data-tab="project" aria-pressed="false">@@t:byProject@@</button>
-                <button data-tab="quality" aria-pressed="false">@@t:quality@@</button>
+                <button data-tab="distribution" aria-pressed="false">@@t:distribution@@</button>
                 <button data-tab="resources" aria-pressed="false">@@t:costTab@@</button>
               </div>
               <div class="data-actions">
@@ -123,7 +116,7 @@
                 </div>
               </div>
               <label id="project-option" hidden>@@t:project@@ <select id="board-project">@@PROJECTS@@</select></label>
-              <label id="quality-option" hidden>@@t:show@@ <select id="board-quality"><option value="dimensions">@@t:dimensions@@</option><option value="targets">@@t:targets@@</option></select></label>
+              <label id="distribution-option" hidden>@@t:show@@ <select id="board-distribution"><option value="final">@@t:distributionFinal@@</option><option value="process">@@t:distributionProcess@@</option><option value="checkpoints">@@t:distributionStages@@</option></select></label>
               <label id="metric-option" hidden>@@t:sortBy@@ <select id="board-metric"></select></label>
               <button class="bordered" id="direction" hidden></button>
             </div>
@@ -143,25 +136,9 @@
                 <p>@@t:scoreDefinition@@</p>
                 <p>@@t:passDefinition@@</p>
                 <p>@@t:confidence@@</p>
+                <p>@@t:protocolNote@@</p>
               </div>
             </details>
-          </div>
-          <div id="additional-board" class="initially-hidden" role="tabpanel" aria-labelledby="additional-tab">
-            <noscript><h3>@@t:additionalEvaluation@@ · @@t:additionalProjects@@</h3><a class="link-btn" download href="data/additional@@CSV@@.csv">@@t:additionalCSV@@</a></noscript>
-            <p class="additional-intro">@@t:additionalIntro@@</p>
-            <div class="additional-table">
-              <table data-order="mean">
-                <caption class="sr">@@t:additionalCaption@@</caption>
-                <thead><tr>
-                  <th scope="col">@@t:model@@</th>
-                  <th scope="col">@@t:harness@@</th>
-                  <th scope="col" aria-sort="descending"><button data-additional-sort="mean">@@t:meanScore@@ @@i:down@@</button></th>
-                  <th scope="col" aria-sort="none"><button data-additional-sort="completed">@@t:completed@@ @@i:sort@@</button></th>
-                </tr></thead>
-                <tbody>@@ADDITIONAL@@</tbody>
-              </table>
-            </div>
-            <p class="note">@@t:completionDefinition@@</p>
           </div>
         </section>
 
@@ -185,10 +162,10 @@
           <h2 id="benchmark-title">@@t:benchmarkTitle@@</h2>
           <p class="standfirst">@@t:benchmarkIntro@@</p>
           <dl class="metrics">
-            <div><dt>@@t:linkedTasks@@</dt><dd>150</dd></div>
-            <div><dt>@@t:definedFiles@@</dt><dd>669</dd></div>
-            <div><dt>@@t:finalFiles@@</dt><dd>111</dd></div>
-            <div><dt>@@t:uniqueCriteria@@</dt><dd>5,322</dd></div>
+            <div><dt>@@t:linkedTasks@@</dt><dd>156</dd></div>
+            <div><dt>@@t:definedFiles@@</dt><dd>6,627</dd></div>
+            <div><dt>@@t:eventCount@@</dt><dd>47</dd></div>
+            <div><dt>@@t:criterionCount@@</dt><dd>8,066</dd></div>
           </dl>
           <div class="study-block" id="construction">
             <h3>@@t:constructionTitle@@</h3>
@@ -220,18 +197,7 @@
           </div>
           <div class="study-block" id="input-batches">
             <h3>@@t:profileTitle@@</h3>
-            <div class="protocol" id="evaluation">
-              <div class="context">
-                <p class="prose">@@t:profileIntro@@</p>
-                <p class="prose">@@t:profileCompare@@</p>
-              </div>
-              <figure class="inputs">
-                <figcaption>@@t:inputShare@@</figcaption>
-                <div class="input-map" aria-hidden="true">@@INPUTS@@</div>
-                <div class="input-key"><span><i></i>@@t:atStart@@</span><span><i></i>@@t:later@@</span></div>
-                <p class="note">@@t:inputLegend@@</p>
-              </figure>
-            </div>
+            <p class="prose" id="evaluation">@@t:inputShare@@</p>
             @@RELEASES@@
           </div>
           <div class="study-block" id="feedback">
@@ -258,15 +224,16 @@
             <figcaption><b>@@t:rubricCaption@@</b><span>@@t:rubricLabel@@</span></figcaption>
             <div class="target-strip" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="target-list">
-              <div><h4><i></i>@@t:rubricFile@@ <b>1,155</b></h4><p>@@t:rubricFileText@@</p></div>
-              <div><h4><i></i>@@t:rubricCross@@ <b>296</b></h4><p>@@t:rubricCrossText@@</p></div>
-              <div><h4><i></i>@@t:rubricWhole@@ <b>157</b></h4><p>@@t:rubricWholeText@@</p></div>
+              <div><h4><i></i>@@t:rubricFile@@ <b>1,396</b></h4><p>@@t:rubricFileText@@</p></div>
+              <div><h4><i></i>@@t:rubricCross@@ <b>263</b></h4><p>@@t:rubricCrossText@@</p></div>
+              <div><h4><i></i>@@t:rubricWhole@@ <b>147</b></h4><p>@@t:rubricWholeText@@</p></div>
             </div>
           </figure>
           <details class="disclosure">
             <summary>@@t:scoring@@ @@i:chev@@</summary>
             <div><p>@@t:criteriaCounts@@</p>
-            <p>@@t:gatesText@@</p></div>
+            <p>@@t:gatesText@@</p>
+            <p>@@t:dimensionCounts@@</p></div>
           </details>
           </div>
         </section>
@@ -326,11 +293,13 @@
           </div>
           </div>
           <div class="study-block" id="harness">
+            <div class="paper-section">@@t:paperAnalysis@@</div>
             <h3>@@t:harnessTitle@@</h3>
             <p class="prose">@@t:harnessIntro@@</p>
             @@HARNESSES@@
           </div>
           <div class="study-block" id="reliability">
+            <div class="paper-section">@@t:paperAnalysis@@</div>
             <h3>@@t:validationTitle@@</h3>
             <p class="prose">@@t:validationLead@@</p>
             <div class="validation">
@@ -387,11 +356,12 @@
           </div>
           <noscript>@@FALLBACK@@</noscript>
           <div class="story-grid js-required">
-            <button data-case="P03" data-system="0"><span>@@t:audit@@</span><b>@@t:auditTeaser@@</b><small>GPT-5.6 Sol @@i:arrow@@</small></button>
-            <button data-case="P05" data-system="1"><span>@@t:finance@@</span><b>@@t:financeTeaser@@</b><small>Claude Opus 5 @@i:arrow@@</small></button>
-            <button data-case="P11" data-system="6"><span>@@t:operations@@</span><b>@@t:dataTeaser@@</b><small>Gemini 3.8 Flash @@i:arrow@@</small></button>
+            <button data-case="P03" data-system="0"><span>@@t:audit@@</span><b>@@t:auditTeaser@@</b><small>GPT-6.3 Astra @@i:arrow@@</small></button>
+            <button data-case="P05" data-system="1"><span>@@t:finance@@</span><b>@@t:financeTeaser@@</b><small>Claude Opus 5.6 @@i:arrow@@</small></button>
+            <button data-case="P11" data-system="0"><span>@@t:operations@@</span><b>@@t:dataTeaser@@</b><small>GPT-6.3 Astra @@i:arrow@@</small></button>
           </div>
           <div class="study-block" id="audit-evidence">
+            <div class="paper-section">@@t:paperExample@@</div>
             <h3>@@t:auditHeading@@</h3>
             <p class="prose">@@t:auditOpening@@</p>
             <figure class="file-finding">
@@ -409,23 +379,25 @@
             <a class="inline-link js-required" href="#cases?project=P03&amp;agent=gpt">@@t:auditAction@@ @@i:arrow@@</a>
           </div>
           <div class="study-block" id="recovery">
+            <div class="paper-section">@@t:paperExample@@</div>
             <h3>@@t:repairHeading@@</h3>
             <p class="prose">@@t:repairIntro@@</p>
             <figure class="file-finding">
               <ol class="recovery-path">
-                <li><div><span>T02</span> <b>0<span>/100</span></b></div><h4>@@t:repairMissing@@</h4><p>@@t:repairMissingText@@</p></li>
-                <li><div><span>T03</span> <b>90<span>/100</span></b></div><h4>@@t:repairRebuild@@</h4><p>@@t:repairRebuildText@@</p></li>
-                <li><div><span>@@t:finalScore@@</span> <b>84.15<span>/100</span></b></div><h4>@@t:repairFinal@@</h4><p>@@t:repairFinalText@@</p></li>
+                <li><div><span>T02</span> <b>@@i:sheet@@</b></div><h4>@@t:repairMissing@@</h4><p>@@t:repairMissingText@@</p></li>
+                <li><div><span>T03</span> <b>@@i:sheet@@</b></div><h4>@@t:repairRebuild@@</h4><p>@@t:repairRebuildText@@</p></li>
+                <li><div><span>@@t:phaseDelivery@@</span> <b>@@i:package@@</b></div><h4>@@t:repairFinal@@</h4><p>@@t:repairFinalText@@</p></li>
               </ol>
               <figcaption class="note">@@t:repairCaption@@</figcaption>
             </figure>
             <a class="inline-link js-required" href="#cases?project=P05&amp;agent=claude&amp;step=2">@@t:repairAction@@ @@i:arrow@@</a>
           </div>
           <div class="study-block" id="stability">
+            <div class="paper-section">@@t:editionDate@@</div>
             <h3>@@t:stabilityHeading@@</h3>
             <p class="prose">@@t:stabilityIntro@@</p>
             @@STABILITY@@
-            <a class="inline-link js-required" href="#cases?project=P11&amp;agent=gemini&amp;compare=claude&amp;step=9">@@t:stabilityAction@@ @@i:arrow@@</a>
+            <a class="inline-link js-required" href="#cases?project=P11&amp;agent=gpt&amp;compare=claude&amp;step=11">@@t:stabilityAction@@ @@i:arrow@@</a>
           </div>
         </section>
 

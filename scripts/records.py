@@ -1,117 +1,105 @@
-"""Validated, display-only data shared by the static page, charts and downloads."""
-from pathlib import Path
+"""Published measurements. Compute every displayed result from the same release."""
 import csv
 import json
-import re
+from math import isclose, isfinite
+from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RESULTS = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
-ADDITIONAL = json.loads((DATA / "additional.json").read_text(encoding="utf-8"))
 PROJECTS = json.loads((DATA / "projects.json").read_text(encoding="utf-8"))
 SYSTEMS = RESULTS["systems"]
 SCORES = RESULTS["scores"]
 URL = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))["url"]
 BIB = (DATA / "deliverbench.bib").read_text(encoding="utf-8")
+PASS_PROJECT, PASS_STAGE = 75, 90
 
 
 def validate():
-    """Tolerances account for rounding of the reported tables in the paper."""
     assert len(PROJECTS) == RESULTS["projects"] == 11
     assert len({p["domain"] for p in PROJECTS}) == RESULTS["domains"] == 7
-    assert sum(p["inputs"] for p in PROJECTS) == RESULTS["inputs"] == 669
-    assert sum(p["subtasks"] for p in PROJECTS) == RESULTS["subtasks"] == 150
-    assert len(SYSTEMS) == len({s["id"] for s in SYSTEMS}) == 7
+    assert sum(p["inputs"] for p in PROJECTS) == RESULTS["inputs"] == 6627
+    assert sum(p["inputs"] - p["initialInputs"] for p in PROJECTS) == RESULTS["laterInputs"] == 740
+    assert sum(p["subtasks"] for p in PROJECTS) == RESULTS["subtasks"] == 156
+    assert [p["subtasks"] for p in PROJECTS] == [18,13,16,10,15,10,21,12,18,8,15]
+    assert sum(p["criteria"] for p in PROJECTS) == RESULTS["criteria"]
+    assert sum(p["finalCriteria"] for p in PROJECTS) == RESULTS["finalCriteria"]
+    assert sum(p["onRequest"] for p in PROJECTS) == 87
+    assert sum(p["feedback"] for p in PROJECTS) == 47
+    assert sum(p["feedback"] > 0 for p in PROJECTS) == 8
+    assert RESULTS["criteria"] == 8066 and RESULTS["finalCriteria"] == 1806
+    assert len(SYSTEMS) == len({s["id"] for s in SYSTEMS}) == 9
     assert list(SCORES) == [p["id"] for p in PROJECTS]
     assert [p["id"] for p in PROJECTS if p.get("files")] == ["P02", "P08", "P10"]
-    assert all(s["final"] >= t["final"] for s, t in zip(SYSTEMS, SYSTEMS[1:]))
+    assert all(s["final"] >= t["final"] for s,t in zip(SYSTEMS, SYSTEMS[1:]))
+    assert [s["harness"] for s in SYSTEMS] == ["Codex"] + ["Claude Code"] * 8
     below = 0
     for i, system in enumerate(SYSTEMS):
-        points, processes, finals = [], [], []
+        stages = []
         for p in PROJECTS:
             r = SCORES[p["id"]]
-            assert len(SYSTEMS) == len(r["checkpoints"]) == len(r["final"]) == len(r["process"])
+            assert set(r) == {"checkpoints", "final", "process", "hours", "tokens"}
+            assert all(len(a) == len(SYSTEMS) for a in r.values())
             seq = r["checkpoints"][i]
             assert len(seq) == p["subtasks"]
-            points.extend(seq)
-            assert abs(mean(seq) - r["process"][i]) <= .005001
-            processes.append(mean(seq))
-            finals.append(r["final"][i])
+            stages.extend(seq)
+            assert all(isfinite(n) and 0 <= n <= 100 for n in [*seq,r["process"][i],r["final"][i]])
+            assert all(isfinite(r[k][i]) and r[k][i] > 0 for k in ("hours","tokens"))
             below += r["final"][i] < r["process"][i]
-        assert all(0 <= n <= 100 for n in points + finals + processes + system["dimensions"] + system["targets"])
-        assert len(system["dimensions"]) == len(RESULTS["quality"]) == 5
-        assert len(system["targets"]) == len(RESULTS["targets"]) == 3
-        assert len(points) == 150
-        assert system["tasksPassed"] == sum(n >= 90 for n in points)
-        assert system["projectsPassed"] == sum(n >= 75 for n in finals)
-        assert abs(mean(processes) - system["process"]) <= .005001
-        assert abs(mean(finals) - system["final"]) < .010001
-        assert system["final"] < system["process"]
+        # Accepted process scores pool the stage credits and possible weights.
+        # Averaging the displayed checkpoint percentages would change the metric.
+        for field in ("process","final","hours","tokens"):
+            assert isclose(system[field], mean(r[field][i] for r in SCORES.values()), abs_tol=2e-9)
+        assert len(stages) == 156
+        assert system["tasksPassed"] == sum(n >= PASS_STAGE for n in stages)
+        assert system["projectsPassed"] == sum(r["final"][i] >= PASS_PROJECT for r in SCORES.values())
+        assert isclose(system["process"]-system["final"], system["gap"], abs_tol=2e-9)
+        assert system["gap"] > 0
         assert (ROOT / "assets/models" / system["logo"]).is_file()
-    assert below == 59
-    assert abs(mean(s["process"] - s["final"] for s in SYSTEMS) - 11.86) < .01
+    assert round(SCORES['P09']['final'][7], 2) == 78.86 and SCORES['P09']['checkpoints'][7][16] == 0
+    assert below == 64
+    assert sum(s["projectsPassed"] for s in SYSTEMS) == 10
+    assert sum(s["tasksPassed"] for s in SYSTEMS) == 98
+    assert round(mean(s["gap"] for s in SYSTEMS),2) == 4.79
     assert BIB.count(" and\n") == 23
-    # These are aggregate results from a separate evaluation. Completion
-    # counts carry no information about the number of passing projects.
-    rows = ADDITIONAL["systems"]
-    assert ADDITIONAL["projects"] == 10
-    assert len(rows) == len({s["name"] for s in rows}) == 8
-    assert sum(s["completed"] for s in rows) == 77
-    assert all(float(a["meanPercent"]) >= float(b["meanPercent"]) for a,b in zip(rows,rows[1:]))
-    for row in rows:
-        assert set(row) <= {"name", "nameZh", "harness", "meanPercent", "completed"}
-        assert row["name"] and row["harness"]
-        assert re.fullmatch(r"\d+\.\d{2}", row["meanPercent"]) and 0 <= float(row["meanPercent"]) <= 100
-        assert isinstance(row["completed"], int) and 0 < row["completed"] <= ADDITIONAL["projects"]
-
-
-def additional_name(row, zh):
-    return row.get("nameZh", row["name"]) if zh else row["name"]
-
-
-def export_additional(dest):
-    for zh in (False, True):
-        name = "additional.zh.csv" if zh else "additional.csv"
-        header = (["模型", "执行框架", "平均得分 (%)", "完赛项目数（共 10 个）"] if zh else
-                  ["Model", "Harness", "Mean score (%)", "Projects completed (out of 10)"])
-        with (dest/name).open("w", newline="", encoding="utf-8-sig" if zh else "utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(header)
-            for s in ADDITIONAL["systems"]:
-                writer.writerow([additional_name(s, zh), s["harness"], s["meanPercent"], s["completed"]])
 
 
 def export_csv(dest):
+    """Write one canonical CSV for each level. language.py supplies the Chinese labels."""
     dest.mkdir(exist_ok=True)
+    project_rows, checkpoints = [], []
+    for p in PROJECTS:
+        r = SCORES[p['id']]
+        for i, s in enumerate(SYSTEMS):
+            head = [p["id"],p["domain"],p["title"]]
+            identity = [s["name"], s["harness"]]
+            n = sum(v >= PASS_STAGE for v in r["checkpoints"][i])
+            project_rows.append([*head, p["subtasks"], *identity,
+                f'{r["final"][i]:.2f}',f'{r["process"][i]:.2f}', int(r["final"][i] >= PASS_PROJECT), n,
+                f'{100*n/p["subtasks"]:.1f}',f'{r["hours"][i]:.2f}',f'{r["tokens"][i]:.1f}'])
+            for j, value in enumerate(r["checkpoints"][i],1):
+                checkpoints.append([*head, *identity, f"T{j:02d}", f"{value:.2f}"])
+    summary = [[s["name"], s["harness"],
+                f'{100*s["projectsPassed"]/RESULTS["projects"]:.1f}', s["projectsPassed"], f'{s["final"]:.2f}',
+                f'{100*s["tasksPassed"]/RESULTS["subtasks"]:.1f}', s["tasksPassed"], f'{s["process"]:.2f}',
+                f'{s["hours"]:.2f}', f'{s["tokens"]:.1f}'] for s in SYSTEMS]
     for name, header, rows in [
-        ("leaderboard",
-         ["Model", "Harness", "Final score", "Process score", "Projects >=75 out of 11",
-          "Subtasks >=90 out of 150", "Mean hours per project", "Mean tokens per project (M)",
-          *[f"{x} (before gates)" for x in RESULTS["quality"] + RESULTS["targets"]],
-          "Project pass rate >=75 (%)", "Subtask pass rate >=90 (%)"],
-         [[s["name"], s["harness"], f'{s["final"]:.2f}', f'{s["process"]:.2f}',
-           s["projectsPassed"], s["tasksPassed"], s["hours"], s["tokens"],
-           *s["dimensions"], *s["targets"],
-           f'{100*s["projectsPassed"]/RESULTS["projects"]:.1f}',
-           f'{100*s["tasksPassed"]/RESULTS["subtasks"]:.1f}'] for s in SYSTEMS]),
-        ("projects", ["ID", "Domain", "Project", "Subtasks", "Model", "Harness", "Final score", "Process score"],
-         [[p["id"], p["domain"], p["title"], p["subtasks"], s["name"], s["harness"],
-           f'{SCORES[p["id"]]["final"][i]:.2f}', f'{SCORES[p["id"]]["process"][i]:.2f}']
-          for p in PROJECTS for i, s in enumerate(SYSTEMS)]),
-        ("checkpoints", ["ID", "Domain", "Project", "Model", "Harness", "Subtask", "Checkpoint score"],
-         [[p["id"], p["domain"], p["title"], s["name"], s["harness"], f"T{j:02d}", v]
-          for p in PROJECTS for i, s in enumerate(SYSTEMS)
-          for j, v in enumerate(SCORES[p["id"]]["checkpoints"][i], 1)])
+        ("leaderboard", ["Model", "Harness", "Project pass rate >=75 (%)", "Projects passed out of 11", "Final score",
+            "Stage pass rate >=90 (%)", "Stages passed out of 156", "Process score",
+            "Mean agent time per project (h)", "Mean agent tokens per project incl. cache (M)"], summary),
+        ("projects", ["ID","Domain","Project","Stages","Model","Harness","Final score","Process score",
+            "Final score >=75 (1=yes)","Stages >=90","Stage pass rate >=90 (%)",
+            "Agent time (h)","Agent tokens incl. cache (M)"], project_rows),
+        ("checkpoints", ["ID","Domain","Project","Model","Harness","Stage","Checkpoint score"], checkpoints),
     ]:
         with (dest / f"{name}.csv").open("w", newline="", encoding="utf-8") as file:
-            out = csv.writer(file)
-            out.writerow(header)
-            out.writerows(rows)
+            writer = csv.writer(file)
+            writer.writerow(header)
+            writer.writerows(rows)
     (dest / "deliverbench.bib").write_text(BIB, encoding="utf-8")
-    export_additional(dest)
 
 
 if __name__ == "__main__":
     validate()
-    print("Verified 7 systems, 77 project outcomes, 1,050 checkpoint scores.")
+    print("Verified 9 systems, 99 project outcomes, 1,404 checkpoint scores.")

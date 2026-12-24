@@ -45,16 +45,16 @@ try{
   const p=await visit(1440,zh.href+'?rank=pass#leaderboard','zh-CN')
   assert.equal(await p.locator('.hero-paper').getAttribute('href'),'https://arxiv.org/abs/2611.03412')
   assert.match(await text(p,'.hero-paper'),/阅读论文/)
-  assert.deepEqual(await p.locator('.scores th button').allTextContents().then(xs=>xs.map(s=>s.trim())),['项目通过率 ≥ 75','最终交付得分','子任务通过率 ≥ 90','过程得分'])
+  assert.deepEqual(await p.locator('.scores th button').allTextContents().then(xs=>xs.map(s=>s.trim())),['项目通过率 ≥ 75','最终交付得分','阶段通过率 ≥ 90','过程得分'])
   assert.equal(await text(p,'#board .ordered .rate'),'36.4%')
   assert.equal(await text(p,'#board .ordered .count'),'4/11')
-  assert.equal(await text(p,'#board tr:first-child td:nth-child(4)'),'63.54')
-  assert.equal(await text(p,'#board tr:first-child td:nth-child(5) .rate'),'48.7%')
-  assert.equal(await text(p,'#board tr:first-child td:nth-child(6)'),'77.17')
+  assert.equal(await text(p,'#board tr:first-child td:nth-child(4)'),'69.79')
+  assert.equal(await text(p,'#board tr:first-child td:nth-child(5) .rate'),'17.3%')
+  assert.equal(await text(p,'#board tr:first-child td:nth-child(6)'),'73.81')
   await switchPage(p,'en')
   assert.equal(new URL(p.url()).searchParams.get('rank'),'pass')
   assert.match(await text(p,'#leader-title'),/Leaderboard/)
-  assert.deepEqual(await p.locator('.scores th button').allTextContents().then(xs=>xs.map(s=>s.trim())),['Project pass rate ≥ 75','Final score','Subtask pass rate ≥ 90','Process score'])
+  assert.deepEqual(await p.locator('.scores th button').allTextContents().then(xs=>xs.map(s=>s.trim())),['Project pass rate ≥ 75','Final score','Stage pass rate ≥ 90','Process score'])
   assert.equal(await text(p,'#board .ordered .rate'),'36.4%')
   ok('Hero paper, localized headings, paired pass-rate columns and shared rank URL')
   await p.locator('[data-tab="project"]').click()
@@ -65,7 +65,7 @@ try{
   await switchPage(p,'zh-CN')
   assert.equal(await value(p,'board-project'),'P04')
   assert.equal(await value(p,'board-metric'),'2')
-  assert.match(await text(p,'.chart-metric'),/子任务通过率/)
+  assert.match(await text(p,'.chart-metric'),/阶段通过率/)
   assert.equal(await text(p,'#direction'),'从低到高')
   await p.locator('#compare').click()
   assert.match(await text(p,'.compare-stats>div'),/项目通过率/)
@@ -74,7 +74,7 @@ try{
   for(const stem of ['leaderboard','projects','checkpoints']){
     const name=stem+'.zh.csv'
     await p.locator('.downloads summary').click()
-    const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('[href="data/'+name+'"],[download="'+name+'"]').click()])
+    const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('[href^="data/'+name+'"],[download="'+name+'"]').click()])
     assert.equal(dl.suggestedFilename(),name)
     assert.deepEqual(fs.readFileSync(await dl.path()),fs.readFileSync('dist/data/'+name))
   }
@@ -89,7 +89,7 @@ try{
   await move(p,'.gap-chart')
   await switchPage(p,'zh-CN')
   assert.equal(await value(p,'point-select'),'P11-6')
-  assert.equal(await p.locator('.pair-dot').count(),77)
+  assert.equal(await p.locator('.pair-dot').count(),99)
   assert.match(await text(p,'#point-detail'),/评测数据交付/)
   assert.equal(await p.locator('#points').isVisible(),true)
   ok('Workflow phase and selected scatter outcome survive a language switch')
@@ -99,7 +99,7 @@ try{
     const out=[]
     for(const o of document.querySelector('#case-project').options){
       select('#case-project',o.value)
-      for(let i=0;i<7;i++){
+      for(let i=0;i<9;i++){
         select('#case-system',i)
         out.push({id:o.value,i,question:get('#case-question'),description:get('#case-description'),note:get('#case-note'),
           final:+get('#fval'),process:+get('#pval'),series:[...document.querySelectorAll('#case-table li b:first-of-type')].map(b=>+b.textContent)})
@@ -107,17 +107,17 @@ try{
     }
     return out
   })
-  assert.equal(cases.length,77)
+  assert.equal(cases.length,99)
   for(const row of cases){
     const {i,id}=row,ref=data.scores[id]
     assert.equal(row.question,labels[id].question)
-    assert.match(row.description,/个子任务/)
+    assert.match(row.description,/个阶段/)
     assert.match(row.note,/\p{Script=Han}{4}/u)
-    assert.equal(row.final,ref.final[i])
-    assert.equal(row.process,ref.process[i])
+    assert.equal(row.final,+ref.final[i].toFixed(2))
+    assert.equal(row.process,+ref.process[i].toFixed(2))
     assert.deepEqual(row.series,ref.checkpoints[i].map(v=>+v.toFixed(2)))
   }
-  ok('All 77 Chinese case outcomes and 1,050 checkpoints match the source data')
+  ok('All 99 Chinese case outcomes and 1,404 checkpoints match the source data')
   await p.locator('.watch').click()
   await p.waitForFunction(()=>document.querySelector('video').readyState>=2)
   await p.locator('[data-seek="62"]').click()
@@ -147,7 +147,7 @@ try{
     for(const lang of ['zh-CN','en']){
       await switchPage(q,lang)
       assert.equal(await value(q,'case-project'),'P04')
-      assert.equal(await value(q,'case-system'),'3')
+      assert.equal(await value(q,'case-system'),'8')
       assert.equal(await value(q,'trace-with'),'1')
       assert.equal(await value(q,'stage-range'),'4')
       assert(await q.locator('.case-scores details').evaluate(el=>el.open))
@@ -163,9 +163,9 @@ try{
   await noJS.goto(base)
   await noJS.locator('.language a').click()
   assert.equal(await noJS.locator('html').getAttribute('lang'),'zh-CN')
-  assert.equal(await noJS.locator('#board tbody tr').count(),7)
+  assert.equal(await noJS.locator('#board tbody tr').count(),9)
   assert.equal(await noJS.locator('#cases details:visible').count(),11)
-  assert.equal(await text(noJS,'#board tbody tr:first-child td:nth-child(3) .rate'),'27.3%')
+  assert.equal(await text(noJS,'#board tbody tr:first-child td:nth-child(3) .rate'),'36.4%')
   assert.match(await text(noJS,'#cases details:visible summary'),/企业战略/)
   await noJS.close()
   ok('Navigation, static leaderboard and eleven Chinese cases without JavaScript')
