@@ -26,7 +26,6 @@ $('#file-timeline').addEventListener('click',()=>{
 $('#batch-project').addEventListener('change',event=>{
   chooseStudy(batchControls,batchControls.find(b=>b.dataset.batch===event.target.value))
 });
-$('#unit-toggle').addEventListener('click',()=>$('#units').classList.toggle('resolved'));
 
 // Narrow layouts present one system at a time. Wide layouts keep the 99 links
 // in reading order and provide direction-key traversal as well as a skip link.
@@ -77,7 +76,7 @@ function studyChoice(){
     project:batchControls.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.batch,
     view:toolViews.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.harness,
     exchanges:$$('.exchange input:checked').map(input=>[input.name,input.value]),
-    resolved:$('#units').classList.contains('resolved'),matrix:matrixSystem.value
+    matrix:matrixSystem.value
   }
 }
 function restoreStudy(choice){
@@ -87,7 +86,6 @@ function restoreStudy(choice){
   for(const input of $$('.exchange input')){
     if(choice.exchanges?.some(([name,value])=>name===input.name&&value===input.value))input.checked=true
   }
-  $('#units').classList.toggle('resolved',!!choice.resolved);
   if(agents.some(a=>a.id===choice.matrix))matrixSystem.value=choice.matrix;
   setMatrixSystem()
 }

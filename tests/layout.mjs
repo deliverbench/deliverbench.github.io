@@ -95,8 +95,8 @@ try{
           if(el.scrollWidth>el.clientWidth+1)errs.add('metric overflow '+k+' '+el.className)
         }
       }
-      for(const name of ['.division','.build-method','#units','.batch-layout','.batch-reader','.target-list','.threshold-map','.matrix-row.is-picked','.tool-switch','.tool-view:not([hidden]) table','.validation','.audit-papers','.recovery-path','.stability-plot','.stability-row','.open-projects'])check(name);
-      for(const el of document.querySelectorAll('.tool-switch button,.tool-view td,.tool-view th,.outcome-cell,.build-steps li,.batch-list button,.input-profile h4,.open-projects strong')){
+      for(const name of ['.division','.build-method','#expert-review','.batch-layout','.batch-reader','.target-list','.threshold-map','.matrix-row.is-picked','.tool-switch','.tool-view:not([hidden]) table','.validation','.audit-papers','.recovery-path','.stability-plot','.stability-row','.open-projects'])check(name);
+      for(const el of document.querySelectorAll('.tool-switch button,.tool-view td,.tool-view th,.outcome-cell,.build-steps li,.review-check summary,.review-check p,.batch-list button,.input-profile h4,.open-projects strong')){
         if(el.offsetWidth&&el.scrollWidth>el.clientWidth+2)errs.add('reading overflow '+el.tagName+' '+el.textContent.trim().slice(0,32))
       }
       const finalLabel=$('.stability-row small');

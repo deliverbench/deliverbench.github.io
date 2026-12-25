@@ -74,11 +74,14 @@ try{
   for(const stem of ['leaderboard','projects','checkpoints']){
     const name=stem+'.zh.csv'
     await p.locator('.downloads summary').click()
-    const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('[href^="data/'+name+'"],[download="'+name+'"]').click()])
+    const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.downloads a:is([href^="data/'+name+'"],[download="'+name+'"])').click()])
     assert.equal(dl.suggestedFilename(),name)
     assert.deepEqual(fs.readFileSync(await dl.path()),fs.readFileSync('dist/data/'+name))
   }
-  ok('Three Chinese CSV downloads are byte-identical')
+  const [resultsFile]=await Promise.all([p.waitForEvent('download'),p.locator('.links-grid a[download]').click()])
+  assert.equal(resultsFile.suggestedFilename(),'projects.zh.csv')
+  assert.deepEqual(fs.readFileSync(await resultsFile.path()),fs.readFileSync('dist/data/projects.zh.csv'))
+  ok('Three Chinese CSVs and the project download in Resources are byte-identical')
   await p.locator('[data-work="2"]').click()
   await move(p,'.workbench')
   await switchPage(p,'en')
@@ -159,6 +162,11 @@ try{
       assert.equal(await text(q,'#peer-pval'),data.scores.P04.process[1].toFixed(2))
       assert.equal(await text(q,'#peer-fval'),data.scores.P04.final[1].toFixed(2))
     }
+    await q.locator('#stage-range').press('End')
+    await switchPage(q,'zh-CN')
+    assert.equal(await value(q,'stage-range'),'11')
+    assert.deepEqual(await q.locator('#checkpoint b').allTextContents(),[8,1].map(i=>data.scores.P04.final[i].toFixed(2)))
+    assert.match(await q.getAttribute('#stage-range','aria-valuetext'),/^最终交付/)
     await q.close()
     ok('Round trip P04 · Qwen / Claude, T04, scores expanded, viewport '+width)
   }

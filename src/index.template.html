@@ -175,6 +175,7 @@
           </div>
           <div class="study-block" id="construction">
             <h3>@@t:constructionTitle@@</h3>
+            <p class="prose">@@t:constructionIntro@@</p>
             <div class="build-method">
               <ol class="build-steps">
                 <li><h4>@@t:buildCollect@@</h4><p>@@t:buildCollectText@@</p></li>
@@ -183,22 +184,41 @@
                 <li><h4>@@t:buildRules@@</h4><p>@@t:buildRulesText@@</p></li>
                 <li><h4>@@t:buildReview@@</h4><p>@@t:buildReviewText@@</p></li>
               </ol>
-              <figure id="units" class="unit-figure">
-                <figcaption><span>@@t:unitExample@@</span><b>@@t:unitTitle@@</b></figcaption>
-                <div class="unit-source">
-                  <div class="file-hdr">@@i:sheet@@ @@t:unitSheet@@</div>
-                  <div class="unit-line"><span>@@t:unitAmount@@</span><b>4,800</b>
-                    <span id="source-unit"><span class="unknown">@@t:unitUnknown@@</span><span class="known">@@t:unitSource@@</span></span></div>
-                </div>
-                <span class="unit-join" aria-hidden="true">@@i:down@@</span>
-                <div class="unit-dest"><div class="file-hdr">@@i:paper@@ @@t:unitReport@@</div>
-                  <div class="unit-line"><span>@@t:unitAmount@@</span><b>@@t:unitMemo@@</b></div></div>
-                <p id="unit-result" aria-live="polite"><span class="unknown">@@t:unitBefore@@</span><span class="known">@@t:unitAfter@@</span></p>
-                <button id="unit-toggle" class="bordered js-required" aria-controls="source-unit unit-result">
-                  <span class="unknown">@@t:unitReveal@@</span><span class="known">@@t:unitReset@@</span> @@i:repeat@@
-                </button>
-                <noscript><p>@@t:unitAfter@@</p></noscript>
-              </figure>
+              <aside class="expert-review" id="expert-review" aria-labelledby="expert-review-title">
+                <h4 id="expert-review-title">@@t:expertReviewTitle@@</h4>
+                <details class="review-check" name="expert-checks">
+                  <summary>
+                    <span class="review-symbol">@@i:workflow@@</span>
+                    <span><b>@@t:reviewFidelity@@</b>@@t:reviewFidelityQ@@</span>
+                    @@i:chev@@
+                  </summary>
+                  <p>@@t:reviewFidelityText@@</p>
+                </details>
+                <details class="review-check" name="expert-checks" open>
+                  <summary>
+                    <span class="review-symbol">@@i:clock@@</span>
+                    <span><b>@@t:reviewAvailable@@</b>@@t:reviewAvailableQ@@</span>
+                    @@i:chev@@
+                  </summary>
+                  <p>@@t:reviewAvailableText@@</p>
+                </details>
+                <details class="review-check" name="expert-checks">
+                  <summary>
+                    <span class="review-symbol">@@i:review@@</span>
+                    <span><b>@@t:reviewAlignment@@</b>@@t:reviewAlignmentQ@@</span>
+                    @@i:chev@@
+                  </summary>
+                  <p>@@t:reviewAlignmentText@@</p>
+                </details>
+                <details class="review-check" name="expert-checks">
+                  <summary>
+                    <span class="review-symbol">@@i:files@@</span>
+                    <span><b>@@t:reviewEvidence@@</b>@@t:reviewEvidenceQ@@</span>
+                    @@i:chev@@
+                  </summary>
+                  <p>@@t:reviewEvidenceText@@</p>
+                </details>
+              </aside>
             </div>
           </div>
           <div class="study-block" id="input-batches">
@@ -332,7 +352,7 @@
               <div id="curve"></div>
               <div class="scrubber">
                 <button class="icon-btn" id="trace-play" aria-label="@@t:replayLabel@@">@@i:play@@</button>
-                <input id="stage-range" type="range" aria-label="@@t:stageLabel@@" min="1" max="18" step="1" value="18">
+                <input id="stage-range" type="range" aria-label="@@t:stageLabel@@" min="1" max="19" step="1" value="19">
                 <output for="stage-range" id="checkpoint"></output>
               </div>
               <p class="note">@@t:traceNote@@</p>
@@ -394,7 +414,7 @@
           @@OPENPROJECTS@@
           <div class="links-grid">
             <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.03412">@@i:paper@@ <b>@@t:paper@@</b> <span>@@t:arxiv@@</span> @@i:out@@</a>
-            <a target="_blank" rel="noopener noreferrer" href="https://github.com/theseus-labs-rsi/deliverbench">@@i:code@@ <b>@@t:code@@</b> <span>@@t:quickStart@@</span> @@i:out@@</a>
+            <a download href="data/projects@@CSV@@.csv">@@i:chart@@ <b>@@t:projectDownload@@</b> <span>@@t:csvLabel@@</span> @@i:download@@</a>
             <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/deliverbench/DeliverBench">@@i:files@@ <b>@@t:dataset@@</b> <span>@@t:huggingFace@@</span> @@i:out@@</a>
           </div>
           <details class="disclosure citation">
@@ -412,7 +432,6 @@
 <footer class="site-footer">
   <div class="wrap foot-inner">
     <a class="wordmark" href="https://humanlaya.com/"><img alt="Humanlaya" width="2000" height="310" src="assets/humanlaya.svg"></a>
-    <div><a href="https://humanlaya.com/">Humanlaya</a> <span>·</span> <a href="https://theseus-labs-rsi.github.io/">Theseus Labs</a></div>
     <a class="to-top" href="#top">@@t:top@@ @@i:up@@</a>
   </div>
 </footer>

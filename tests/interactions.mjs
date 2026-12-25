@@ -165,12 +165,15 @@ try {
  for(const file of ['leaderboard','projects','checkpoints']){
    await click(p,'.downloads summary');
    const downloaded=p.waitForEvent('download');
-   await click(p,'[href^="data/'+file+'.csv"],[download="'+file+'.csv"]')
+   await click(p,'.downloads a:is([href^="data/'+file+'.csv"],[download="'+file+'.csv"])')
    const dl=await downloaded
    await dl.saveAs(dir+'/'+file+'.csv')
    assert.deepEqual(fs.readFileSync('dist/data/'+file+'.csv'),fs.readFileSync(dir+'/'+file+'.csv'))
  }
- add('Three downloaded CSV files identical')
+ const projectDownload=p.waitForEvent('download')
+ await click(p,'.links-grid a[download]')
+ assert.deepEqual(fs.readFileSync(await (await projectDownload).path()),fs.readFileSync('dist/data/projects.csv'))
+ add('All three CSV files and the project download in Resources are byte-identical')
  for(let k=0;k<4;k++){
    await click(p,'[data-work="'+k+'"]')
    const values=await p.locator('[data-number="days"]').allTextContents()
@@ -203,6 +206,16 @@ try {
  assert.equal(await p.locator('#trace-with option[value="0"],#trace-with option:disabled').count(),0)
  await p.selectOption('#case-project','P02')
  assert.equal(await p.inputValue('#trace-with'),'2')
+ assert.deepEqual(await p.locator('#curve .tick[text-anchor="middle"]').allTextContents(),
+   [...Array.from({length:13},(_,i)=>'T'+String(i+1).padStart(2,'0')),'Final'])
+ assert.equal(await p.locator('.final-point').count(),2)
+ assert.equal(await p.locator('.final-link').count(),2)
+ assert.equal(await p.inputValue('#stage-range'),'14')
+ assert.deepEqual(await p.locator('#checkpoint b').allTextContents(),[0,2].map(i=>json.scores.P02.final[i].toFixed(2)))
+ await p.locator('#stage-range').press('ArrowLeft')
+ assert.match(await p.innerText('#checkpoint'),/^T13/)
+ await p.locator('#curve .final-tick').click()
+ assert.match(await p.innerText('#checkpoint'),/^Final/)
  await p.locator('#stage-range').press('Home')
  await p.locator('#stage-range').press('ArrowRight')
  await p.selectOption('#case-system','5')
@@ -246,7 +259,9 @@ try {
      trigger('#case-project',opt.value);
      for(let i=0;i<9;i++){
        trigger('#case-system',String(i))
-       const row={id:opt.value,i,final:+get('#fval'),process:+get('#pval'),scores:[...document.querySelectorAll('#case-table li b:first-of-type')].map(el=>+el.textContent),public:!document.querySelector('#case-files').hidden}
+       const row={id:opt.value,i,final:+get('#fval'),process:+get('#pval'),
+         diamond:get('.final-point:not(.second) title'),summary:get('.final-row b'),readout:get('#checkpoint b'),
+         steps:+document.querySelector('#stage-range').max,scores:[...document.querySelectorAll('#case-table li b:first-of-type')].map(el=>+el.textContent),public:!document.querySelector('#case-files').hidden}
        items.push(row)
      }
    }
@@ -255,7 +270,12 @@ try {
  assert.equal(summary.length,99)
  for(const record of summary){
    const row=json.scores[record.id];
-   assert.equal(record.final,+row.final[record.i].toFixed(2))
+   const final=row.final[record.i].toFixed(2)
+   assert.equal(record.final,+final)
+   assert.equal(record.diamond,'Final · '+final)
+   assert.equal(record.readout,final)
+   assert.equal(record.summary,final)
+   assert.equal(record.steps,row.checkpoints[record.i].length+1)
    assert.equal(record.process,+row.process[record.i].toFixed(2))
    assert.deepEqual(record.scores,row.checkpoints[record.i].map(v=>Number(v.toFixed(2))))
    assert.equal(record.public,['P02','P08','P10'].includes(record.id))
@@ -270,7 +290,18 @@ try {
  await p.locator('#stage-range').press('ArrowRight')
  assert.equal(await p.locator('#checkpoint b').textContent(),'85.07')
  await sshot(p,'case','#cases')
- add('Trace playback and keyboard scrub')
+ await p.locator('#stage-range').press('End')
+ assert.equal(await p.innerText('#checkpoint b'),'64.56')
+ await p.locator('#stage-range').press('ArrowLeft')
+ assert.match(await p.innerText('#checkpoint'),/^T15/)
+ await click(p,'#trace-play')
+ await p.waitForFunction(()=>document.querySelector('#curve.at-final')&&document.querySelector('#trace-play .i-play'))
+ assert.equal(await p.inputValue('#stage-range'),'16')
+ assert.equal(await p.innerText('#checkpoint b'),'64.56')
+ assert.equal(await p.locator('.final-point').count(),1)
+ assert.equal(await p.locator('#case-table li').count(),15)
+ assert.equal(await p.locator('.final-row b').count(),1)
+ add('Trace playback and keyboard scrub through the last stage and Final')
  await click(p,'.watch')
  await p.locator('#film[open]').waitFor()
  await p.waitForFunction(()=>document.querySelector('video').currentTime>0.05||document.querySelector('video').error,{},{timeout:10000})

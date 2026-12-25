@@ -1,84 +1,112 @@
-// The line describes checkpoint submissions only. FINAL remains a separate review.
+// Only checkpoint submissions count towards the process score and stage pass rate.
+// The last position in the explorer is an independent score for the whole delivery.
 const caseSelect=$('#case-project'), systemSelect=$('#case-system'), stageRange=$('#stage-range');
 let replay=0, chart, activeCase, stepValues, comparison=null, selectedStep=1;
 const compareSelect=$('#trace-with');
 const singleOption=compareSelect.options[0];
+const stageCode=i=>'T'+String(i+1).padStart(2,'0');
 function updateComparison() {
   const r=scoreMap[activeCase.id],main=agents[activeCase.idx];
   const idx=compareSelect.value===''?null:+compareSelect.value;
   comparison=idx===null?null:r.checkpoints[idx];
+  const final=r.final[activeCase.idx],peerFinal=idx===null?null:r.final[idx];
   $('#trace-key').hidden=!comparison;
   $('#peer-pval').textContent=comparison?fmt(r.process[idx]):'';
-  $('#peer-fval').textContent=comparison?fmt(r.final[idx]):'';
+  $('#peer-fval').textContent=comparison?fmt(peerFinal):'';
   $('.case-scores').classList.toggle('paired',!!comparison);
   const p=project(activeCase.id);
-  const [label,text]=readout(p,main,stepValues,r.final[activeCase.idx],agents[idx]);
+  const [label,text]=readout(p,main,stepValues,final,agents[idx]);
   $('#case-note').innerHTML='<b>'+esc(label)+'</b><p>'+esc(text)+'</p>';
   const counts=tr((p.criteria-p.finalCriteria)+' stage criteria · '+p.finalCriteria+' final delivery criteria',
                   '阶段评分标准 '+(p.criteria-p.finalCriteria)+' 条 · 最终交付标准 '+p.finalCriteria+' 条');
-  $('#case-table').innerHTML='<p class="note">'+counts+'</p><ol>'+stepValues.map((v,i)=>'<li><span>T'+String(i+1).padStart(2,'0')+'</span> <b>'+pointFmt(v)+'</b>'+
-    (comparison?'<b class="series-b">'+pointFmt(comparison[i])+'</b>':'')+'</li>').join('')+'</ol>';
+  $('#case-table').innerHTML='<p class="note">'+counts+'</p><ol>'+stepValues.map((v,i)=>'<li><span>'+stageCode(i)+'</span> <b>'+pointFmt(v)+'</b>'+
+    (comparison?'<b class="series-b">'+pointFmt(comparison[i])+'</b>':'')+'</li>').join('')+'</ol>'+
+    '<div class="final-row"><span>'+tr('Final delivery','最终交付')+'</span><b>'+fmt(final)+'</b>'+
+    (comparison?'<b class="series-b">'+fmt(peerFinal)+'</b>':'')+'</div>';
 }
 compareSelect.addEventListener('change',()=>{
   stopTrace();updateComparison();makeTrace();setCheckpoint(selectedStep);syncCaseLink()
 });
+const playLabel=$('#trace-play').getAttribute('aria-label');
 function stopTrace(){
   clearInterval(replay);replay=0;
   $('#trace-play').innerHTML=icon('play');
-  $('#trace-play').setAttribute('aria-label',tr('Play checkpoint scores','播放检查点得分'));
+  $('#trace-play').setAttribute('aria-label',playLabel);
 }
 function setCheckpoint(n,preview=false) {
-  n=Math.min(stepValues.length,Math.max(1,n));
+  const {x,y,top,values,peer}=chart;
+  n=Math.min(values.length,Math.max(1,n));
   if(!preview)selectedStep=n;
-  const {x,y,top,bottom}=chart, score=stepValues[n-1];
+  const i=n-1,isFinal=n===values.length,format=isFinal?fmt:pointFmt;
+  const code=isFinal?'Final':stageCode(i);
+  const score=format(values[i]),other=peer?format(peer[i]):'';
   stageRange.value=String(n);
-  const code='T'+String(n).padStart(2,'0');
-  $('#checkpoint').innerHTML=code+' <b>'+pointFmt(score)+'</b>'+(comparison?' <b class="series-b">'+pointFmt(comparison[n-1])+'</b>':'<span> / 100</span>');
-  stageRange.setAttribute('aria-valuetext',code+tr(', ','，')+pointFmt(score)+tr(' points',' 分')+(comparison?tr(', compared with ','，对比系统 ')+pointFmt(comparison[n-1])+tr('',' 分'):''));
-  const X=x(n-1),Y=y(score);
+  $('#checkpoint').innerHTML=code+' <b>'+score+'</b>'+(peer?' <b class="series-b">'+other+'</b>':'<span> / 100</span>');
+  const label=isFinal?tr('Final delivery','最终交付'):code;
+  stageRange.setAttribute('aria-valuetext',label+tr(', ','，')+score+tr(' points',' 分')+(peer?tr(', compared with ','，对比系统 ')+other+tr('',' 分'):''));
+  const X=x(i),Y=y(values[i]);
   const pad=small.matches?19:15;
-  const a=Math.max(chart.left+30,Math.min(X,chart.right-30)),b=Y<top+38?Y+2*pad:Y-2*pad;
+  const a=Math.max(chart.left+30,Math.min(X,chart.width-32)),b=Y<top+38?Y+2*pad:Y-2*pad;
+  $('#curve').classList.toggle('at-final',isFinal);
   $('#cursor').setAttribute('transform','translate('+X+' 0)');
   $('#focus-pt').setAttribute('cy',Y);
-  if(comparison)$('#focus-b').setAttribute('cy',y(comparison[n-1]));
+  if(peer)$('#focus-b').setAttribute('cy',y(peer[i]));
   $('#focus-label').setAttribute('transform','translate('+a+' '+b+')');
-  $('#focus-label text').textContent=pointFmt(score);
-  const path=$('#lit-path');
-  path.setAttribute('d','M'+stepValues.slice(0,n).map((val,i)=>x(i)+' '+y(val)).join(' L'));
+  $('#focus-label text').textContent=score;
+  $('#lit-path').setAttribute('d','M'+stepValues.slice(0,n).map((val,i)=>x(i)+' '+y(val)).join(' L'));
   $$('.tpt:not(.second)').forEach((p,i)=>p.classList.toggle('passed',i<n))
 }
 function makeTrace() {
   const w=small.matches?460:904,h=small.matches?240:265;
-  const left=37,right=w-21,top=26,bottom=h-40;
-  const x=i=>left+i*(right-left)/(stepValues.length-1);
+  const left=37,right=w-34,top=26,bottom=h-40;
+  const r=scoreMap[activeCase.id],last=stepValues.length;
+  const values=stepValues.concat(r.final[activeCase.idx]);
+  const peer=comparison&&comparison.concat(r.final[+compareSelect.value]);
+  const gap=Math.max(small.matches?58:72,(right-left)/last);
+  const x=i=>i===last?right:left+i*(right-left-gap)/(last-1);
   const y=v=>bottom-v/100*(bottom-top);
-  chart={x,y,top,bottom,left,right};
+  chart={x,y,top,left,width:w,values,peer};
+  stageRange.max=String(values.length);
   const grid=[0,25,50,75,100].map(v=>
     '<path class="gridline" d="M'+left+' '+y(v)+'H'+right+'"/><text class="tick" x="'+(left-12)+'" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>'
   ).join('');
   const dots=stepValues.map((val,i)=>{
-    const label='T'+String(i+1).padStart(2,'0');
-    const skip=small.matches&&stepValues.length>9?(stepValues.length>16?3:2):1;
-    const show=i===stepValues.length-1||(i%skip===0&&(stepValues.length-1-i>=skip||skip===1));
+    const label=stageCode(i);
+    const skip=small.matches&&last>9?(last>16?3:2):1;
+    const show=i===last-1||(i%skip===0&&(last-1-i>=skip||skip===1));
     return '<circle class="tpt" cx="'+x(i)+'" cy="'+y(val)+'" r="'+(small.matches?4:5)+'"><title>'+label+' · '+pointFmt(val)+'</title></circle>'+
            (show?'<text x="'+x(i)+'" class="tick" text-anchor="middle" y="'+(bottom+26)+'">'+label+'</text>':'')
   }).join('');
+  // Keep close or tied diamonds legible without changing either score's height.
+  const shift=peer?Math.max(0,9-Math.abs(y(values[last])-y(peer[last]))/2):0;
+  function terminal(series,second){
+    const cx=right+(second?shift:-shift),cy=y(series[last]);
+    const cls=second?' second':'';
+    return '<path class="final-link'+cls+'" d="M'+x(last-1)+' '+y(series[last-1])+' L'+cx+' '+cy+'"/>'+
+      '<path class="final-point'+cls+'" transform="translate('+cx+' '+cy+')" d="M0 -8L8 0 0 8 -8 0Z">'+
+      '<title>Final · '+fmt(series[last])+'</title></path>'
+  }
   const line='M'+stepValues.map((v,i)=>x(i)+' '+y(v)).join(' L');
   const second=comparison?'<path class="trace-line alternate" d="M'+comparison.map((v,i)=>x(i)+' '+y(v)).join(' L')+'"/>'+
-    comparison.map((v,i)=>'<circle class="tpt second" r="4.5" cx="'+x(i)+'" cy="'+y(v)+'"/>').join(''):'';
+    comparison.map((v,i)=>'<circle class="tpt second" r="4.5" cx="'+x(i)+'" cy="'+y(v)+'"><title>'+stageCode(i)+' · '+pointFmt(v)+'</title></circle>').join(''):'';
   const name=project(activeCase.id).title+' — '+agents[activeCase.idx].name+
     (comparison?tr(' and ',' 与 ')+agents[+compareSelect.value].name:'');
-  $('#curve').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(name)+tr(' checkpoint scores. Full list below.',' 的检查点得分，完整列表见下方。')+'">'+grid+
-    '<path class="trace-area" d="'+line+' L'+right+' '+bottom+'H'+left+'Z"/>'+
-    second+'<path class="trace-line" d="'+line+'"/><path class="trace-line active" id="lit-path"/>'+
+  $('#curve').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(name)+tr(' checkpoint and final scores. Full list below.',' 的检查点与最终交付得分，完整列表见下方。')+'">'+
+    '<rect class="final-band" x="'+(right-28)+'" y="'+(top-12)+'" width="56" height="'+(bottom-top+46)+'" rx="9"/>'+grid+
+    '<path class="trace-area" d="'+line+' L'+x(last-1)+' '+bottom+'H'+left+'Z"/>'+
+    (peer?terminal(peer,true):'')+terminal(values,false)+second+
+    '<path class="trace-line" d="'+line+'"/><path class="trace-line active" id="lit-path"/>'+
     '<g id="cursor"><path d="M0 '+top+'V'+bottom+'" class="cursor-line"/><circle id="focus-pt" r="8" cx="0"/>'+(comparison?'<circle id="focus-b" r="7" cx="0"/>':'')+'</g>'+dots+
-    '<g id="focus-label"><rect x="-30" y="-14" width="60" height="28" rx="7"/><text x="0" y="5" text-anchor="middle"></text></g></svg>';
-  chart.width=w
+    '<text class="tick final-tick" x="'+right+'" text-anchor="middle" y="'+(bottom+26)+'">Final</text>'+
+    '<g id="focus-label"><rect x="-30" y="-14" width="60" height="28" rx="7"/><text x="0" y="5" text-anchor="middle"></text></g></svg>'
 }
 function tracePosition(e) {
   const rect=$('#curve svg').getBoundingClientRect();
   const px=(e.clientX-rect.left)/rect.width*chart.width;
-  return 1+Math.round((px-chart.left)*(stepValues.length-1)/(chart.right-chart.left))
+  for(let i=1;i<chart.values.length;i++){
+    if(px<(chart.x(i-1)+chart.x(i))/2)return i
+  }
+  return chart.values.length
 }
 $('#curve').addEventListener('pointermove',e=>{
   // Scrolling a shared checkpoint under a stationary mouse can fire pointermove in WebKit.
@@ -90,12 +118,12 @@ $('#curve').addEventListener('pointerleave',()=>{if(!replay)setCheckpoint(select
 $('#curve').addEventListener('click',e=>{stopTrace();setCheckpoint(tracePosition(e));syncCaseLink()});
 stageRange.addEventListener('input',()=>{stopTrace();setCheckpoint(Number(stageRange.value));syncCaseLink()});
 $('#trace-play').addEventListener('click',()=>{
-  if(replay){stopTrace();return}
-  if(+stageRange.value>=stepValues.length)setCheckpoint(1);
-  $('#trace-play').innerHTML=icon('pause');$('#trace-play').setAttribute('aria-label',tr('Pause checkpoint scores','暂停检查点得分'));
+  if(replay){stopTrace();syncCaseLink();return}
+  if(selectedStep>=chart.values.length)setCheckpoint(1);
+  $('#trace-play').innerHTML=icon('pause');$('#trace-play').setAttribute('aria-label',tr('Pause playback','暂停播放'));
   replay=setInterval(()=>{
-    const next=+stageRange.value+1;
-    setCheckpoint(next);if(next>=stepValues.length)stopTrace()
+    setCheckpoint(selectedStep+1);
+    if(selectedStep===chart.values.length){stopTrace();syncCaseLink()}
   },640)
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTrace()});
@@ -166,8 +194,7 @@ function chooseCase(id,idx,{peer,step,writeLink=false}={}) {
   const chosen=peer??(id==='P11'&&s.id==='gpt'?'1':'');
   compareSelect.value=chosen!==String(idx)&&agents[chosen]?chosen:'';
   updateComparison();
-  stageRange.max=String(p.subtasks);
-  makeTrace();setCheckpoint(step??p.subtasks);
+  makeTrace();setCheckpoint(step??chart.values.length);
   $$('.story-grid button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===id&&+b.dataset.system===idx)));
   if(writeLink)syncCaseLink()
 }
@@ -184,15 +211,16 @@ $$('[data-case]').forEach(b=>b.addEventListener('click',()=>{
   scrollToEl($('.explorer'));caseSelect.focus({preventScroll:true})
 }));
 if(location.protocol==='file:')$('#copy-case').innerHTML=icon('share')+tr(' Copy local link',' 复制本地链接');
-function shareCase(){
+function shareCase(pinFinal=false){
   let hash=caseHash();
   if(compareSelect.value!=='')hash+='&compare='+agents[+compareSelect.value].id;
   else if(activeCase.id==='P11'&&agents[activeCase.idx].id==='gpt')hash+='&compare=none';
-  if(selectedStep!==stepValues.length)hash+='&step='+selectedStep;
+  if(selectedStep!==chart.values.length)hash+='&step='+selectedStep;
+  else if(pinFinal)hash+='&step=final';
   return hash
 }
 $('#copy-case').addEventListener('click',()=>{
-  const addr=new URL(location.href);addr.hash=shareCase();
+  const addr=new URL(location.href);addr.hash=shareCase(true);
   addr.searchParams.delete('set');
   copyText(addr.toString(),location.protocol==='file:'?tr('Local link copied','已复制本地链接'):tr('Link copied','已复制链接'))
 });
@@ -205,8 +233,9 @@ function followCase(){
     const chosen=project(id)||project('P01'),idx=k<0?0:k;
     const other=agents.findIndex(s=>s.id===params.get('compare'));
     const peer=!params.has('compare')?undefined:other>=0&&other!==idx?String(other):'';
-    const step=Number(params.get('step'));
-    const pinned=Number.isInteger(step)&&step>=1&&step<=chosen.subtasks;
+    const raw=params.get('step');
+    const step=raw==='final'?chosen.subtasks+1:Number(raw);
+    const pinned=Number.isInteger(step)&&step>=1&&step<=chosen.subtasks+1;
     chooseCase(chosen.id,idx,{peer,step:pinned?step:undefined});
     if(k<0&&params.has('agent')){
       // Old shared links may reference a model outside this evaluation.

@@ -1,13 +1,13 @@
 // A normal link handles language changes even without script or storage.
 // A one-use snapshot keeps the reader at the same chart, project and checkpoint.
-const languageLink=$('.language a'),languageKey='deliverbench:language:dec25';
+const languageLink=$('.language a'),languageKey='deliverbench:language:dec25-experts';
 const targetPage=new URL(languageLink.href);
 if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
   targetPage.pathname=targetPage.pathname.slice(0,-'index.html'.length);
 }
 const anchors=['.intro','#leaderboard','.data-bar','#board',
   '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics','#materials','.inventory',
-  '#construction','.build-method','#units','#input-batches','#evaluation','.batch-figure','.batch-reader',
+  '#construction','.build-method','#expert-review','#input-batches','#evaluation','.batch-figure','.batch-reader',
   '#feedback','.exchange',
   '#scoring','.evaluations','.acceptance','#findings','#project-results','.threshold-map',
   '#quality-cost','.insights','#harness','.tool-chart','#reliability','.validation','#cases','.explorer',
@@ -25,7 +25,7 @@ function captureLanguage(){
     study:studyChoice(),board:{...state},
     overview:{...overviewSort},
     values:Object.fromEntries(watched.map(id=>[id,id==='stage-range'?String(selectedStep):$('#'+id).value])),
-    open:$$('main details.disclosure,details.file-family').map(item=>item.open),
+    open:$$('main details.disclosure,details.file-family,details.review-check').map(item=>item.open),
     players:[heroPlayer,workPlayer].map(p=>[p.index(),p.running()])
   }
 }
@@ -75,7 +75,7 @@ function restoreLanguage(saved){
   }
   showFiles();
   chooseCase(values['case-project'],+values['case-system'],{peer:values['trace-with'],step:+values['stage-range']});
-  $$('main details.disclosure,details.file-family').forEach((item,i)=>item.open=!!open[i]);
+  $$('main details.disclosure,details.file-family,details.review-check').forEach((item,i)=>item.open=!!open[i]);
   [heroPlayer,workPlayer].forEach((p,i)=>p.seek(players[i][0],players[i][1]&&!reduced.matches));
 }
 function restorePosition({pos,depth,atStart}){

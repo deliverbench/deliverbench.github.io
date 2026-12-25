@@ -315,19 +315,17 @@ function formats(t){
   const rows=Object.values(files);
   const suffixes=new Set(rows.flatMap(x=>Object.keys(x.inputs)));
   suffixes.delete('extensionless');
-  const ordered=ps.map(p=>p.inputs).sort((a,b)=>a-b);
   const stats=[
-    [ordered.reduce((a,b)=>a+b,0).toLocaleString('en-US'),'input files'],
-    [suffixes.size,'file extensions'],
-    [ordered[Math.floor(ordered.length/2)],'files per project (median)']
+    [ps.reduce((sum,p)=>sum+p.inputs,0).toLocaleString('en-US'),'input files'],
+    [suffixes.size,'file extensions']
   ];
   stats.forEach(([n,label],i)=>{
-    const x=[307,800,1293][i];
+    const x=W/2+(i-.5)*672;
     rise(t,.15+i*.33,()=>{
       type(String(n),x,235,105,720,blue,'center','Fig',-.054);
       type(label,x,286,30,560,ink,'center')
     });
-    if(i)rise(t,.32,()=>line(x-246,145,x-246,287,'#c9d7ed',2))
+    if(i)rise(t,.32,()=>line(W/2,145,W/2,287,'#c9d7ed',2))
   });
   const design=files.P04.inputs;
   const entries=[

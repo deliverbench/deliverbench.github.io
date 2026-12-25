@@ -148,6 +148,8 @@ def check_page(zh):
         path = f"data/{stem}{'.zh' if zh else ''}.csv"
         digest = hashlib.sha256((OUT/path).read_bytes()).hexdigest()[:12]
         assert board.count(path+'?v='+digest) == 1
+        if stem == "projects":
+            assert html.split('id="resources"', 1)[1].count(path+'?v='+digest) == 1
     film_name = f'assets/film/DeliverBench{suffix}.mp4'
     digest=hashlib.sha256((OUT/film_name).read_bytes()).hexdigest()[:12]
     assert html.count(film_name+'?v='+digest)==4
@@ -171,7 +173,14 @@ def check_page(zh):
     assert order == sorted(order)
     assert all(v in html for v in ('69.79','36.4%','6,627','8,066','6,260','156','1,404'))
     content = html.split('id="materials"',1)[1].split('id="construction"',1)[0]
-    assert all(v in content for v in ('6,627','6,100','400','24','58','22'))
+    assert all(v in content for v in ('6,627','400','24','22'))
+    construction = html.split('id="construction"',1)[1].split('id="input-batches"',1)[0]
+    assert construction.count('<li>') == 5 and construction.count('class="review-check"') == 4
+    assert 'id="expert-review"' in construction and 'id="unit-toggle"' not in html
+    for key in ("constructionIntro","reviewFidelityText","reviewAvailableText","reviewAlignmentText","reviewEvidenceText"):
+        assert language.COPY[key][int(zh)] in construction
+    file_caption = next(row[2+int(zh)] for row in FILM["captions"] if row[0] == 26)
+    assert '6,627' in file_caption and '22' in file_caption
     assert 'id="file-timeline" href="#input-batches"' in content
     assert html.count('class="file-row file-format"') == len(inventory.totals("inputs"))
     assert html.count('data-link="motivation"')==2
@@ -198,6 +207,10 @@ def check_page(zh):
     assert all(v in language.COPY['qualityBridge'][int(zh)] for v in [f'{SCORES[p]["final"][0]:.2f}' for p in ('P07','P11')])
     assert all(f'{s["hours"]:.2f}' in language.COPY['costText'][int(zh)] for s in SYSTEMS[:2])
     assert '10.1%' in language.COPY['passLede'][int(zh)]
+    assert 'Final' in language.COPY['traceNote'][int(zh)] and language.COPY['traceNote'][int(zh)] in html
+    assert f'max="{PROJECTS[0]["subtasks"]+1}" step="1" value="{PROJECTS[0]["subtasks"]+1}"' in html
+    footer = html.split('<footer class="site-footer">',1)[1].split('</footer>',1)[0]
+    assert re.findall(r'<a [^>]*href="([^"]*)"',footer) == ['https://humanlaya.com/', '#top']
     assert all(s["name"] in html for s in SYSTEMS)
     assert html.count('class="file-family"') == len(inventory.CATEGORIES)
     assert 'data-topic="materials"' in html and 'id="file-scope"' in html

@@ -2,7 +2,6 @@
 from collections import Counter
 from html import escape
 import json
-from statistics import median
 from records import DATA, PROJECTS, RESULTS
 
 FILES = json.loads((DATA / "materials.json").read_text(encoding="utf-8"))
@@ -34,7 +33,6 @@ def validate():
     assert set(stages) <= set(inputs)
     assert sum(inputs.values()) == RESULTS["inputs"] == 6627
     assert len(set(inputs)-{"extensionless"}) == 22 and inputs["extensionless"] == 176
-    assert median(p["inputs"] for p in PROJECTS) == 58
     assert sum(stages.values()) == 400 and sum(x["folders"] for x in FILES.values()) == 24
     assert stages["xlsx"] == 158 and stages["csv"] == 42 and stages["docx"] == 104
     assert sum(stages[n] for n in CATEGORIES["Tables"]) * 2 == sum(stages.values())
