@@ -1,0 +1,109 @@
+          <div class="study-block" id="project-flow">
+            <h3>@@t:flowTitle@@</h3>
+            <p class="prose">@@FLOWINTRO@@</p>
+            <figure class="project-path">
+              <figcaption>
+                <b>@@i:workflow@@ @@t:flowWorkspace@@</b>
+                <span>@@t:flowIllustration@@</span>
+              </figcaption>
+              <svg class="path-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="flow-paper" x1="0" y1="0" x2=".5" y2="1">
+                    <stop stop-color="#fff"/><stop offset="1" stop-color="#f0f6ff"/>
+                  </linearGradient>
+                  <linearGradient id="flow-cover" x1="0" y1="0" x2=".45" y2="1">
+                    <stop stop-color="#6da4ff"/><stop offset=".38" stop-color="#3c79f6"/><stop offset="1" stop-color="#2053c4"/>
+                  </linearGradient>
+                  <g id="flow-sheet">
+                    <rect x="-3" y="4" width="63" height="76" rx="5" fill="#c2e5e2" stroke="#6cbbb2"/>
+                    <rect width="63" height="76" rx="5" fill="url(#flow-paper)" stroke="#51a89c" stroke-width="1.5"/>
+                    <path d="M7 10h26m5 0h9" stroke="#118679" stroke-width="3.5"/>
+                    <path fill="#c5ece5" d="M7 18h49v9H7zM40 55h16v10H40z"/>
+                    <path stroke="#70b7ae" stroke-width="1.1" fill="none" d="M7 18h49v47H7zM7 27h49M7 36h49M7 46h49M7 55h49M26 18v47M40 18v47"/>
+                    <path stroke="#168e80" stroke-width="2.4" d="M10 32h10m-10 9h7m-7 9h12m21 10h10"/>
+                  </g>
+                  <g id="flow-report">
+                    <path d="M-3 5H45L59 18V79H-3Z" fill="#cbdcfd" stroke="#91b1ee"/>
+                    <path d="M0 0H49L63 14V76H0Z" fill="url(#flow-paper)" stroke="#729de9" stroke-width="1.5"/>
+                    <path d="M49 0v14h14" fill="#d2e3ff" stroke="#729de9"/>
+                    <path stroke="#235bd9" stroke-width="4.5" d="M8 12h30"/>
+                    <path stroke="#9abdf7" stroke-width="2.6" d="M8 21h43M8 27h29M8 62h46M8 68h34"/>
+                    <path fill="#7eaaf7" d="M10 45h7v9h-7zM22 39h7v15h-7zM34 42h7v12h-7z"/>
+                    <path fill="#366aeb" d="M46 34h7v20h-7z"/>
+                  </g>
+                  <g id="flow-slides">
+                    <rect x="-2" y="4" width="72" height="54" rx="4" fill="#ffe1ad" stroke="#e7ad56"/>
+                    <rect width="72" height="54" rx="4" fill="#fffdf8" stroke="#e6a041" stroke-width="1.5"/>
+                    <path stroke="#e08721" stroke-width="4" d="M8 9h33"/>
+                    <path stroke="#f0c684" stroke-width="2.4" d="M8 16h51M8 46h56"/>
+                    <path d="M10 39l13-8 12 4 13-8 14-5v17Z" fill="#ffe4bc"/>
+                    <path d="M10 39l13-8 12 4 13-8 14-5" stroke="#ed931b" stroke-width="2.4" fill="none"/>
+                    <circle cx="62" cy="22" r="3" fill="#dc7a10"/>
+                  </g>
+                  <g id="flow-shadow"><ellipse cx="80" cy="92" rx="63" ry="7" fill="#dce8ff" opacity=".85"/></g>
+                </defs>
+              </svg>
+              <div class="path-route">
+                <ol role="list">
+                  <li>
+                    <span class="path-input">@@i:files@@ @@t:flowBrief@@</span>
+                    <div class="path-art" aria-hidden="true">
+                      <svg viewBox="0 0 160 102" focusable="false">
+                        <use href="#flow-shadow"/>
+                        <use href="#flow-sheet" transform="translate(49 8) rotate(-5 31 40)"/>
+                      </svg>
+                    </div>
+                    <h4>@@t:flowFirst@@</h4>
+                    <p>@@t:flowFirstText@@</p>
+                  </li>
+                  <li>
+                    <span class="path-input">@@i:table@@ @@t:flowData@@</span>
+                    <div class="path-art" aria-hidden="true">
+                      <svg viewBox="0 0 160 102" focusable="false">
+                        <use href="#flow-shadow"/>
+                        <use href="#flow-sheet" transform="translate(25 15) rotate(-9 31 40) scale(.9)"/>
+                        <use href="#flow-report" transform="translate(70 7) rotate(4 31 40)"/>
+                      </svg>
+                    </div>
+                    <h4>@@t:flowLater@@</h4>
+                    <p>@@t:flowLaterText@@</p>
+                  </li>
+                  <li>
+                    <span class="path-input">@@i:message@@ @@t:flowFeedback@@</span>
+                    <div class="path-art" aria-hidden="true">
+                      <svg viewBox="0 0 160 102" focusable="false">
+                        <use href="#flow-shadow"/>
+                        <use href="#flow-sheet" transform="translate(14 20) rotate(-9 31 40) scale(.82)"/>
+                        <use href="#flow-report" transform="translate(52 4) rotate(2 31 40) scale(.94)"/>
+                        <use href="#flow-slides" transform="translate(81 38) rotate(5 36 27) scale(.89)"/>
+                      </svg>
+                    </div>
+                    <h4>@@t:flowLast@@</h4>
+                    <p>@@t:flowLastText@@</p>
+                  </li>
+                </ol>
+                <div class="path-package">
+                  <span class="path-final">Final</span>
+                  <div class="path-art" aria-hidden="true">
+                    <svg viewBox="0 0 160 102" focusable="false">
+                      <use href="#flow-shadow"/>
+                      <path fill="#2557bd" stroke="#154cae" d="M20 85 12 23Q12 19 17 19H53L63 28H137V90H25Z"/>
+                      <use href="#flow-sheet" transform="translate(23 15) rotate(-6 31 40) scale(.79)"/>
+                      <use href="#flow-report" transform="translate(53 3) rotate(2 31 40) scale(.88)"/>
+                      <use href="#flow-slides" transform="translate(90 20) rotate(6 36 27) scale(.77)"/>
+                      <path fill="url(#flow-cover)" stroke="#225ad7" stroke-width="1.5" d="M25 91 35 45Q36 42 40 42H145Q149 42 148 47L139 87Q138 91 134 91Z"/>
+                      <path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M46 56h28"/>
+                      <circle cx="125" cy="80" r="15" fill="#fff" stroke="#ffb545" stroke-width="4.5"/>
+                      <path fill="none" stroke="#c36309" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" d="m118 80 5 5 10-11"/>
+                    </svg>
+                  </div>
+                  <h4>@@t:flowPackage@@</h4>
+                  <p>@@t:flowHandoff@@</p>
+                </div>
+              </div>
+              <div class="path-records">
+                <div><h4>@@i:clock@@ @@t:flowRecord@@</h4><p>@@t:flowRecordText@@</p></div>
+                <div><h4>@@i:review@@ @@t:flowAcceptance@@</h4><p>@@t:flowAcceptanceText@@</p></div>
+              </div>
+            </figure>
+          </div>

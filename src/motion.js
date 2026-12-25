@@ -89,6 +89,16 @@ function initHero(){
 }
 const heroPlayer=initHero();
 
+// Trace how earlier files reach the final handoff once, as the diagram enters view.
+if(!reduced.matches){
+  const pathEntry=new IntersectionObserver(([entry],observer)=>{
+    if(entry.intersectionRatio<.34)return;
+    entry.target.classList.add('show-handoff');
+    observer.disconnect()
+  },{threshold:.34});
+  pathEntry.observe($('.path-route'))
+}
+
 function initWorkbench(){
   const root=$('.workbench');
   const steps=$$('[data-work]');

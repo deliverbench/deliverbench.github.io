@@ -186,7 +186,15 @@ def check_page(zh):
     assert html.count('data-link="motivation"')==2
     assert language.COPY["workflow"][int(zh)] in html
     assert 'class="edition"' not in html
-    assert html.count('data-topic=') == 15
+    assert html.count('data-topic=') == 16
+    assert 'data-topic="project-flow" href="#project-flow"' in html
+    flow = html.split('id="project-flow"', 1)[1].split('id="revision"', 1)[0]
+    counts = [p["subtasks"] for p in PROJECTS]
+    assert language.COPY["flowIntro"][int(zh)].format(low=min(counts), high=max(counts)) in flow
+    assert flow.count('<li>') == 3 and flow.count('class="path-package"') == 1
+    assert flow.index('class="path-package"') > flow.index('</ol>')
+    for k in ("flowFirstText", "flowLaterText", "flowLastText", "flowHandoff", "flowRecordText", "flowAcceptanceText"):
+        assert language.COPY[k][int(zh)] in flow
     assert 'data-topic="feedback" href="#feedback"' in html
     assert html.count('class="exchange-result"') == 6
     assert html.count('name="exchange"') == 3

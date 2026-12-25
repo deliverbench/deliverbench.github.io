@@ -49,6 +49,13 @@ try{
         overlap('.topnav','.language');overlap('.mast .wordmark','.topnav')
       }
       overlap('.intro h1','.filmstrip');
+      overlap('.path-route ol','.path-package');
+      overlap('.path-route','.path-records');
+      const sequence=[...document.querySelectorAll('.path-art svg')].map(el=>el.getBoundingClientRect())
+      for(let i=1;i<sequence.length;i++){
+        const prev=sequence[i-1],next=sequence[i]
+        if(innerWidth>760?next.left<=prev.right:next.top<=prev.bottom)errs.add('subtask illustration order')
+      }
       overlap('.primary','.watch');
       overlap('.client','.artifacts');
       overlap('.work-message p','.artifacts');
@@ -95,8 +102,8 @@ try{
           if(el.scrollWidth>el.clientWidth+1)errs.add('metric overflow '+k+' '+el.className)
         }
       }
-      for(const name of ['.division','.build-method','#expert-review','.batch-layout','.batch-reader','.target-list','.threshold-map','.matrix-row.is-picked','.tool-switch','.tool-view:not([hidden]) table','.validation','.audit-papers','.recovery-path','.stability-plot','.stability-row','.open-projects'])check(name);
-      for(const el of document.querySelectorAll('.tool-switch button,.tool-view td,.tool-view th,.outcome-cell,.build-steps li,.review-check summary,.review-check p,.batch-list button,.input-profile h4,.open-projects strong')){
+      for(const name of ['.division','#project-flow','.project-path','.path-records','.build-method','#expert-review','.batch-layout','.batch-reader','.target-list','.threshold-map','.matrix-row.is-picked','.tool-switch','.tool-view:not([hidden]) table','.validation','.audit-papers','.recovery-path','.stability-plot','.stability-row','.open-projects'])check(name);
+      for(const el of document.querySelectorAll('.path-route h4,.path-route p,.path-input,.path-records p,.tool-switch button,.tool-view td,.tool-view th,.outcome-cell,.build-steps li,.review-check summary,.review-check p,.batch-list button,.input-profile h4,.open-projects strong')){
         if(el.offsetWidth&&el.scrollWidth>el.clientWidth+2)errs.add('reading overflow '+el.tagName+' '+el.textContent.trim().slice(0,32))
       }
       const finalLabel=$('.stability-row small');

@@ -1,12 +1,12 @@
 // A normal link handles language changes even without script or storage.
 // A one-use snapshot keeps the reader at the same chart, project and checkpoint.
-const languageLink=$('.language a'),languageKey='deliverbench:language:dec25-experts';
+const languageLink=$('.language a'),languageKey='deliverbench:language:dec25-flow';
 const targetPage=new URL(languageLink.href);
 if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
   targetPage.pathname=targetPage.pathname.slice(0,-'index.html'.length);
 }
 const anchors=['.intro','#leaderboard','.data-bar','#board',
-  '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics','#materials','.inventory',
+  '#motivation','#delegation','.division','#project-flow','.project-path','#revision','.workbench','#benchmark','.metrics','#materials','.inventory',
   '#construction','.build-method','#expert-review','#input-batches','#evaluation','.batch-figure','.batch-reader',
   '#feedback','.exchange',
   '#scoring','.evaluations','.acceptance','#findings','#project-results','.threshold-map',

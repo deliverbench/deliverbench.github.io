@@ -16,7 +16,7 @@ SRC = ROOT / "src"
 OUT = ROOT / "dist"
 FILM = json.loads((DATA / "film.json").read_text(encoding="utf-8"))
 BUNDLES = {
-    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "study.css", "materials.css"],
+    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "study.css", "materials.css", "project-flow.css"],
     "app.js": ["app.js", "leaderboard.js", "motion.js", "materials.js", "cases.js", "study.js", "language.js"],
 }
 
@@ -55,6 +55,8 @@ def costs(zh):
 def render_html(zh=False):
     results, projects, film = language.content(FILM, zh)
     json_payload = json.dumps({"results": results, "projects": projects, "film": film, "materials": inventory.FILES}, ensure_ascii=False, separators=(",", ":"))
+    counts = [p["subtasks"] for p in projects]
+    intro = language.COPY["flowIntro"][int(zh)].format(low=min(counts), high=max(counts))
     fragments = {
         "LANG": "zh-CN" if zh else "en", "LOCALE": "zh_CN" if zh else "en_US",
         "OTHERLOCALE": "en_US" if zh else "zh_CN", "LANGUAGE": language.switch(zh),
@@ -63,6 +65,7 @@ def render_html(zh=False):
         "SCRIPT": versioned("app.js"), "STYLE": versioned("styles.css"),
         "SPRITE": parts.svg_sprite(), "NAV": parts.nav(), "RAIL": parts.nav(True),
         "HERO": parts.hero(), "URL": URL, "ROWS": parts.rows(), "WORKBENCH": parts.workbench(),
+        "PROJECTFLOW": (SRC / "project-flow.html").read_text(encoding="utf-8").replace("@@FLOWINTRO@@", intro),
         "DELEGATION": (SRC / "delegation.html").read_text(encoding="utf-8"),
         "RELEASES": study.release_map(projects, zh), "THRESHOLD": study.threshold_map(projects, zh),
         "FEEDBACK": study.feedback_examples(),
