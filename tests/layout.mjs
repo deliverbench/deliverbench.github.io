@@ -54,6 +54,9 @@ try{
       overlap('.work-message p','.artifacts');
       overlap('.workhead','.client');
       overlap('.intro','.filmstrip');
+      overlap('#file-title','#file-scope');
+      overlap('.file-head>div:first-of-type','.file-head>div:last-of-type');
+      ['.inventory','#file-description','.inventory figcaption'].forEach(check);
       overlap('.case-sub','#case-question');
       overlap('#case-project','#copy-case');
       overlap('#case-system','#trace-with');
@@ -68,7 +71,7 @@ try{
         }
       }
       $('.exchange-modes [value="ask"]').checked=true;
-      for(const el of document.querySelectorAll('.snapshot,.batch-layout,.paper-section,.dumb-row,.matrix-row strong')){
+      for(const el of document.querySelectorAll('.snapshot,.batch-layout,.paper-section,.file-row,.family-label,.file-head>div,.file-count,.matrix-row strong')){
         if(el.offsetWidth&&el.scrollWidth>el.clientWidth+1)errs.add('report overflow '+el.className);
       }
       for(const w of [0,1,2,3]){

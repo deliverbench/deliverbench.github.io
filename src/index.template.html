@@ -167,6 +167,12 @@
             <div><dt>@@t:eventCount@@</dt><dd>47</dd></div>
             <div><dt>@@t:criterionCount@@</dt><dd>8,066</dd></div>
           </dl>
+          <div class="study-block" id="materials">
+            <h3>@@t:fileHeading@@</h3>
+            <p class="prose">@@t:fileIntro@@</p>
+            @@INVENTORY@@
+            <p class="note file-method">@@t:fileMethod@@</p>
+          </div>
           <div class="study-block" id="construction">
             <h3>@@t:constructionTitle@@</h3>
             <div class="build-method">
@@ -241,33 +247,7 @@
         <section class="part" id="findings" aria-labelledby="findings-title">
           <div class="eyebrow">@@t:findings@@</div>
           <h2 id="findings-title">@@t:findingsTitle@@</h2>
-          <p class="standfirst" id="gap">@@t:gapIntro@@</p>
-          <p class="prose">@@t:leaders@@</p>
-          <figure class="gap-chart">
-            <div class="chart-head">
-              <h3>@@t:meansTitle@@</h3>
-              <div class="tabs sub js-required" role="group" aria-label="@@t:outcomeLabel@@">
-                <button data-plot="means" aria-pressed="true">@@t:means@@</button>
-                <button data-plot="points" aria-pressed="false">@@t:pairs@@</button>
-              </div>
-            </div>
-            <div id="means">
-              <div class="legend"><span><i></i>@@t:processScore@@</span><span><i></i>@@t:finalScore@@</span><span class="right">@@t:points@@</span></div>
-              <div class="means-plot">@@GAPS@@</div>
-            </div>
-            <div id="points" hidden>
-              <div class="scatter-wrap">
-                <div id="scatter"></div>
-                <div class="scatter-side">
-                  <div class="legend vertical"><span><i></i>@@t:lower@@</span><span><i></i>@@t:higher@@</span></div>
-                  <p>@@t:scatterIntro@@</p>
-                  <label>@@t:inspect@@<select id="point-select">@@PAIRS@@</select></label>
-                  <div id="point-detail" role="status"></div>
-                </div>
-              </div>
-            </div>
-            <figcaption>@@t:scatterCaption@@</figcaption>
-          </figure>
+          <p class="standfirst" id="gap">@@t:leaders@@</p>
           <div class="study-block" id="project-results">
             <h3>@@t:passTitle@@</h3>
             <p class="prose">@@t:passLede@@</p>

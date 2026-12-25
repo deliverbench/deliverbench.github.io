@@ -1,0 +1,69 @@
+/* The two columns use separate denominators. Numbers remain visible at every width. */
+.inventory{margin:22px 0 0;background:white;border:1px solid var(--edge);border-radius:16px;--inset:clamp(16px,2vw,26px);padding:0;overflow:hidden}
+.inventory figcaption{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px var(--inset)}
+#file-title{color:var(--ink);font-weight:670;letter-spacing:-.018em;line-height:1.3;font-size:19px}
+.inventory label{min-width:0;max-width:60%}
+#file-scope{width:100%}
+.file-row{display:grid;grid-template-columns:1.06fr 1fr 1fr;gap:clamp(16px,3.3vw,50px);padding:10px var(--inset);align-items:center;line-height:1.35;font-size:15px;font-variant-numeric:tabular-nums}
+.file-head{color:var(--muted);font-size:14px;font-weight:550;background:var(--wash);padding-block:12px}
+.file-head div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.file-head strong{font-size:20px;font-weight:690}
+#file-total-in,.fileInputs{color:var(--accent)}
+#file-total-out,.fileOutputs{color:var(--green)}
+.file-family{border-top:1px solid var(--line)}
+.file-family summary{list-style:none;min-height:47px}
+.file-family summary::-webkit-details-marker{display:none}
+.file-family summary:focus-visible{outline-offset:-3px}
+.file-family summary:hover,.file-family[open] summary{background:#f4f8ff}
+.family-label{display:flex;align-items:center;gap:7px;font-weight:570;color:var(--ink)}
+.family-label .i{height:16px;width:16px;color:#5a718e;stroke-width:2}
+.file-family[open] .family-label .i{transform:rotate(90deg)}
+.file-count{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.file-count b{text-align:right;min-width:5ch;font-weight:645}
+.file-count i{height:7px;border-radius:4px;background:#edf1f7;flex:1;overflow:hidden}
+.file-count i:before{content:"";display:block;background:currentColor;width:var(--share);height:100%;border-radius:inherit}
+.file-format{font-size:14px;background:#fafbfe;color:var(--body);padding-block:7px}
+.file-format>span:first-child{padding-left:23px}
+.file-format b{color:var(--body);font-weight:500}
+.file-format:last-child{padding-bottom:12px}
+#file-description{padding:15px var(--inset) 17px;border-top:1px solid var(--edge);background:var(--wash);font-size:15px;line-height:1.55}
+#file-count-note{color:var(--ink);font-weight:610}
+#file-example{margin-top:4px;color:var(--body)}
+#file-timeline{font-size:14px;min-height:32px;margin-top:5px}
+.file-method{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+  .file-count i:before{transition:width .25s var(--ease)}
+  .family-label .i{transition:transform .18s var(--ease)}
+}
+@media(max-width:810px){
+  .file-row{gap:18px;font-size:14px}
+  .file-head{font-size:13px}
+  .file-head div{flex-direction:column;align-items:flex-end;gap:2px}
+}
+@media(max-width:640px){
+  .inventory{--inset:14px;margin-top:17px;border-radius:14px}
+  .inventory figcaption{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-block:14px}
+  #file-title{font-size:17px}
+  .inventory label{max-width:100%}
+  #file-scope{min-height:42px}
+  .file-row{grid-template-columns:1.25fr .9fr .95fr;gap:clamp(8px,3vw,16px);font-size:13.5px;padding-block:9px}
+  .file-head{font-size:12px;align-items:end;text-align:right}
+  .file-head>span{text-align:left;align-self:center}
+  .file-head strong{font-size:18px}
+  .file-family summary{min-height:51px}
+  .family-label{gap:4px}
+  .family-label .i{width:13px;height:13px}
+  .file-family summary .file-count{flex-direction:column-reverse;align-items:stretch;gap:5px}
+  .file-count i{flex:none;height:5px}
+  .file-count b{min-width:0}
+  .file-format{font-size:13px;padding-block:6px}
+  .file-format>span:first-child{padding-left:17px}
+  #file-description{font-size:14px;padding-block:12px}
+  #file-timeline{min-height:40px;font-size:13.5px}
+  .file-method{font-size:13px}
+}
+@media(max-width:360px){
+  .inventory{--inset:10px}
+  .file-row{gap:8px;font-size:12.5px}
+  .file-head{font-size:11.5px}
+}

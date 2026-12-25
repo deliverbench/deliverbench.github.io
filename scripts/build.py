@@ -9,14 +9,15 @@ from statistics import mean
 import parts
 import language
 import study
+import inventory
 from records import ROOT, PROJECTS, SYSTEMS, RESULTS, DATA, URL, BIB, export_csv, validate
 
 SRC = ROOT / "src"
 OUT = ROOT / "dist"
 FILM = json.loads((DATA / "film.json").read_text(encoding="utf-8"))
 BUNDLES = {
-    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "study.css"],
-    "app.js": ["app.js", "leaderboard.js", "motion.js", "findings.js", "cases.js", "study.js", "language.js"],
+    "styles.css": ["base.css", "leaderboard.css", "story.css", "findings.css", "cases.css", "mobile.css", "language.css", "study.css", "materials.css"],
+    "app.js": ["app.js", "leaderboard.js", "motion.js", "materials.js", "cases.js", "study.js", "language.js"],
 }
 
 
@@ -30,19 +31,6 @@ def bundle(filename):
 def versioned(filename):
     digest = hashlib.sha256(bundle(filename).encode("utf-8")).hexdigest()[:12]
     return f"{filename}?v={digest}"
-
-
-def deltas():
-    rows = []
-    for s in SYSTEMS:
-        lo, hi = s["final"], s["process"]
-        rows.append(f"""<div class="dumb-row"><span>{escape(s['name'])}</span>
-          <div class="scale" style="--lo:{lo}%;--hi:{hi}%">
-            <i></i><b class="point-final">{lo:.2f}</b><b class="point-process">{hi:.2f}</b>
-          </div>
-          <span class="gap-val">−{s["gap"]:.2f}</span></div>""")
-    rows.append('<div class="dumb-row ruler"><span></span><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><span>@@t:axisChange@@</span></div>')
-    return ''.join(rows)
 
 
 def outcome_bands(zh):
@@ -66,7 +54,7 @@ def costs(zh):
 
 def render_html(zh=False):
     results, projects, film = language.content(FILM, zh)
-    json_payload = json.dumps({"results": results, "projects": projects, "film": film}, ensure_ascii=False, separators=(",", ":"))
+    json_payload = json.dumps({"results": results, "projects": projects, "film": film, "materials": inventory.FILES}, ensure_ascii=False, separators=(",", ":"))
     fragments = {
         "LANG": "zh-CN" if zh else "en", "LOCALE": "zh_CN" if zh else "en_US",
         "OTHERLOCALE": "en_US" if zh else "zh_CN", "LANGUAGE": language.switch(zh),
@@ -81,11 +69,9 @@ def render_html(zh=False):
         "STABILITY": study.stability(zh),
         "HARNESSES": study.harness_chart(), "OPENPROJECTS": study.open_projects(projects),
         "PROJECTS": parts.project_options(projects), "SYSTEMS": parts.system_options(),
-        "PAIRS": ''.join(f'<option value="{p["id"]}-{j}">{p["id"]} · {escape(s["name"])}</option>'
-                         for p in PROJECTS for j,s in enumerate(SYSTEMS)),
         "CHAPTERS": parts.chapters(film), "TRANSCRIPT": ('' if zh else ' ').join(escape(f[2+int(zh)]) for f in film["captions"]),
         "BIB": escape(BIB.rstrip()),
-        "GAPS": deltas(), "QUALITY": outcome_bands(zh), "COSTS": costs(zh), "FALLBACK": parts.fallback_cases(projects),
+        "INVENTORY": inventory.figure(projects), "QUALITY": outcome_bands(zh), "COSTS": costs(zh), "FALLBACK": parts.fallback_cases(projects),
     }
     template = (SRC / "index.template.html").read_text(encoding="utf-8")
     source = re.sub(r"@@(?!DATA@@)([A-Z]+)@@", lambda m: fragments[m[1]], template)
@@ -103,6 +89,7 @@ def render_html(zh=False):
 def build():
     validate()
     study.validate()
+    inventory.validate()
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()

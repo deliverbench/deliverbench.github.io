@@ -9,6 +9,7 @@ const base=process.env.BASE||pathToFileURL(resolve('dist/index.html')).href
 const wk=process.env.WK==='1'
 const tag=(wk?'webkit':'edge')+(process.env.BASE?'-web':'-file')
 const study=JSON.parse(fs.readFileSync('data/study.json'))
+const files=JSON.parse(fs.readFileSync('data/materials.json'))
 const copy=JSON.parse(fs.readFileSync('data/copy.json'))
 const {systems,scores}=JSON.parse(fs.readFileSync('data/results.json'))
 const test={tag,tests:[],issues:[]}
@@ -38,6 +39,53 @@ async function readPage(width,lang){
 }
 try{
   const p=await readPage(1440,'en')
+  const checkFiles=async page=>{
+    for(const id of [...Object.keys(files),'all']){
+      await page.selectOption('#file-scope',id)
+      const rows=id==='all'?Object.values(files):[files[id]]
+      const expected=type=>rows.flatMap(r=>Object.values(r[type])).reduce((a,b)=>a+b,0)
+      const counts=await page.locator('#file-list').evaluate(el=>{
+        const num=e=>Number(e.textContent.replaceAll(',',''))
+        const pair=e=>Array.from(e.querySelectorAll('.file-count b'),num)
+        return {total:Array.from(el.querySelectorAll('.file-head strong'),num),
+          parts:Array.from(el.querySelectorAll('details'),d=>({hidden:d.hidden,summary:pair(d.querySelector('summary')),
+            formats:Array.from(d.querySelectorAll('[data-extension]'),f=>[f.dataset.extension,f.hidden,...pair(f)])}))}
+      })
+      assert.deepEqual(counts.total,[expected('inputs'),expected('checkpoints')])
+      const sum=[0,0],ext=new Set()
+      for(const {hidden,summary,formats} of counts.parts){
+        const subtotal=[0,0]
+        for(const [key,off,a,b] of formats){
+          assert(!ext.has(key))
+          ext.add(key)
+          const n=field=>rows.reduce((total,r)=>total+(r[field][key]||0),0)
+          assert.deepEqual([a,b],[n('inputs'),n('checkpoints')])
+          assert.equal(off,a+b===0)
+          subtotal[0]+=a;subtotal[1]+=b
+        }
+        assert.equal(hidden,subtotal[0]+subtotal[1]===0)
+        assert.deepEqual(summary,subtotal)
+        sum[0]+=subtotal[0];sum[1]+=subtotal[1]
+      }
+      assert.equal(ext.size,23)
+      assert.deepEqual(sum,counts.total)
+    }
+  }
+  await checkFiles(p)
+  assert(!await p.isVisible('#file-timeline'))
+  await p.selectOption('#file-scope','P07')
+  await p.click('#file-timeline')
+  assert.equal(new URL(p.url()).hash,'#input-batches')
+  assert.equal(await p.inputValue('#batch-project'),'P07')
+  assert(await p.isVisible('#batch-P07'))
+  await p.selectOption('#file-scope','all')
+  assert(!await p.isVisible('#file-timeline'))
+  ok('File view links to the selected project’s release schedule')
+  const firstCategory=p.locator('.file-family summary').first()
+  await firstCategory.press('Enter')
+  assert(await p.isVisible('[data-extension="docx"]'))
+  await firstCategory.press('Space')
+  assert(!await p.isVisible('[data-extension="docx"]'))
   await p.click('#unit-toggle')
   assert.match(await p.innerText('#source-unit'),/USD thousands/)
   assert.match(await p.innerText('#unit-result'),/4,800/)
@@ -144,6 +192,28 @@ try{
   ok('Audit, repair, stability and open project files')
   await p.close()
   const q=await readPage(390,'zh')
+  await checkFiles(q)
+  await q.tap('.menu')
+  await q.tap('.topic-toggle[aria-controls="nav-benchmark"]')
+  await q.tap('#nav-benchmark a[href="#materials"]')
+  assert.equal(new URL(q.url()).hash,'#materials')
+  await q.selectOption('#file-scope','P11')
+  assert.match(await q.innerText('#file-count-note'),/23 个目录/)
+  await q.locator('.file-family').filter({has:q.locator('[data-extension="jsonl"]')}).locator('summary').tap()
+  assert.equal(await q.innerText('[data-extension="jsonl"] .fileInputs b'),'1,017')
+  await q.tap('#file-timeline')
+  assert.equal(await q.inputValue('#batch-project'),'P11')
+  assert(await q.isVisible('#batch-P11'))
+  ok('All 12 file views in each language, 23 extension groups with totals, keyboard and touch')
+  const fallback=await b.newPage({javaScriptEnabled:false,viewport:{width:320,height:840}})
+  await fallback.goto(base)
+  assert(!await fallback.isVisible('#file-scope'))
+  assert.equal(await fallback.innerText('#file-total-in'),'6,627')
+  assert.equal(await fallback.innerText('#file-total-out'),'400')
+  await fallback.locator('.file-family').filter({has:fallback.locator('[data-extension="xlsx"]')}).locator('summary').click()
+  assert.equal(await fallback.innerText('[data-extension="xlsx"] .fileOutputs b'),'158')
+  await fallback.close()
+  ok('Without JavaScript all aggregate file categories are available')
   await q.tap('.menu')
   await q.tap('.topic-toggle[aria-controls="nav-benchmark"]')
   assert(await q.isVisible('#nav-benchmark'))

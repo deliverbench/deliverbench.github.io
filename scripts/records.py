@@ -34,7 +34,6 @@ def validate():
     assert [p["id"] for p in PROJECTS if p.get("files")] == ["P02", "P08", "P10"]
     assert all(s["final"] >= t["final"] for s,t in zip(SYSTEMS, SYSTEMS[1:]))
     assert [s["harness"] for s in SYSTEMS] == ["Codex"] + ["Claude Code"] * 8
-    below = 0
     for i, system in enumerate(SYSTEMS):
         stages = []
         for p in PROJECTS:
@@ -46,7 +45,6 @@ def validate():
             stages.extend(seq)
             assert all(isfinite(n) and 0 <= n <= 100 for n in [*seq,r["process"][i],r["final"][i]])
             assert all(isfinite(r[k][i]) and r[k][i] > 0 for k in ("hours","tokens"))
-            below += r["final"][i] < r["process"][i]
         # Accepted process scores pool the stage credits and possible weights.
         # Averaging the displayed checkpoint percentages would change the metric.
         for field in ("process","final","hours","tokens"):
@@ -55,13 +53,10 @@ def validate():
         assert system["tasksPassed"] == sum(n >= PASS_STAGE for n in stages)
         assert system["projectsPassed"] == sum(r["final"][i] >= PASS_PROJECT for r in SCORES.values())
         assert isclose(system["process"]-system["final"], system["gap"], abs_tol=2e-9)
-        assert system["gap"] > 0
         assert (ROOT / "assets/models" / system["logo"]).is_file()
     assert round(SCORES['P09']['final'][7], 2) == 78.86 and SCORES['P09']['checkpoints'][7][16] == 0
-    assert below == 64
     assert sum(s["projectsPassed"] for s in SYSTEMS) == 10
     assert sum(s["tasksPassed"] for s in SYSTEMS) == 98
-    assert round(mean(s["gap"] for s in SYSTEMS),2) == 4.79
     assert BIB.count(" and\n") == 23
 
 

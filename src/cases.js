@@ -12,7 +12,7 @@ function updateComparison() {
   $('#peer-fval').textContent=comparison?fmt(r.final[idx]):'';
   $('.case-scores').classList.toggle('paired',!!comparison);
   const p=project(activeCase.id);
-  const [label,text]=readout(p,main,stepValues,r.process[activeCase.idx],r.final[activeCase.idx],agents[idx]);
+  const [label,text]=readout(p,main,stepValues,r.final[activeCase.idx],agents[idx]);
   $('#case-note').innerHTML='<b>'+esc(label)+'</b><p>'+esc(text)+'</p>';
   const counts=tr((p.criteria-p.finalCriteria)+' stage criteria · '+p.finalCriteria+' final delivery criteria',
                   '阶段评分标准 '+(p.criteria-p.finalCriteria)+' 条 · 最终交付标准 '+p.finalCriteria+' 条');
@@ -103,12 +103,11 @@ const caseObserver=new IntersectionObserver(entries=>{if(!entries[0].isIntersect
 caseObserver.observe($('#curve'));
 small.addEventListener('change',()=>{makeTrace();setCheckpoint(selectedStep)});
 
-function readout(p,s,v,process,final,peer) {
+function readout(p,s,v,final,peer) {
   if(p.id==='P11'&&peer&&[s.id,peer.id].every(id=>['gpt','claude'].includes(id))){
-    const delta=fmt(process-final);
-    return [tr('A shared checkpoint, different deliveries','同一检查点得分相同，交付结果不同'),
-      tr('GPT-6.3 Astra and Claude Opus 5.6 both scored 96.67 at T10. At T11 their scores were 0 and 83.33. For '+s.name+', the final score was '+delta+' points below the process score.',
-         'GPT-6.3 Astra 与 Claude Opus 5.6 在 T10 都得到 96.67 分，到了 T11 则分别为 0 分和 83.33 分。'+s.name+' 的最终交付得分比过程得分低 '+delta+' 分。')]
+    return [tr('Two deliveries at the same checkpoint','同一阶段，两批交付'),
+      tr('GPT-6.3 Astra and Claude Opus 5.6 both scored 96.67 at T10. At T11 they had to prepare two deliveries in parallel. Their scores were 0 and 83.33, respectively.',
+         'GPT-6.3 Astra 和 Claude Opus 5.6 在 T10 都得到 96.67 分。到了 T11，两套系统都要并行准备两批交付，得分分别为 0 分和 83.33 分。')]
   }
   if(peer){
     const a=v.filter(x=>x>=subtaskRate.threshold).length;
@@ -121,14 +120,11 @@ function readout(p,s,v,process,final,peer) {
     return [tr('The final review is independent','交付版本独立验收'),
       tr('A zero at T17 remains in the record. The final package scored 78.86, above the 75-point project threshold.','T17 的零分保留在阶段记录中。最终交付单独获得 78.86 分，超过 75 分的项目通过门槛。')];
   const passes=v.filter(x=>x>=subtaskRate.threshold).length;
-  const diff=final-process;
-  if(isZh){
-    const relation=Math.abs(diff)<.005?'与过程得分持平':'比过程得分'+(diff<0?'低 ':'高 ')+fmt(Math.abs(diff))+' 分';
-    const status=final>=projectRate.threshold?'达到':'未达到';
-    return ['得分对比','阶段通过率为 '+(100*passes/v.length).toFixed(1)+'%（'+passes+'/'+v.length+'，得分不低于 90 分）。最终交付得分为 '+fmt(final)+' 分，'+relation+'，'+status+'项目通过门槛（75 分）。']
-  }
-  const relation=Math.abs(diff)<.005?'matches the process score':'is '+fmt(Math.abs(diff))+' points '+(diff<0?'below':'above')+' the process score';
-  return ['How the scores compare','The stage pass rate was '+(100*passes/v.length).toFixed(1)+'% ('+passes+'/'+v.length+' at 90 points or higher). The final score of '+fmt(final)+' '+relation+'. The package '+(final>=projectRate.threshold?'reached':'fell short of')+' the 75-point threshold.']
+  const passed=final>=projectRate.threshold;
+  const rate=(100*passes/v.length).toFixed(1)+'%';
+  return [tr('Stage and project results','阶段与项目验收'),
+    tr(s.name+' passed '+passes+' of '+v.length+' stages ('+rate+' at 90 points or higher). The final package scored '+fmt(final)+' and '+(passed?'met':'fell short of')+' the 75-point project threshold.',
+       s.name+' 的阶段通过率为 '+rate+'（'+passes+'/'+v.length+'，通过门槛为 90 分）。最终交付得分为 '+fmt(final)+' 分，'+(passed?'达到':'未达到')+'项目通过门槛（75 分）。')]
 }
 
 function caseHash() {return '#cases?project='+activeCase.id+'&agent='+agents[activeCase.idx].id}

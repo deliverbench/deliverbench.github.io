@@ -60,9 +60,9 @@ def icon(key):
 
 SUBNAV = {
     "motivation": [("delegation", "Delegation"), ("revision", "Revision")],
-    "benchmark": [("construction", "Build"), ("input-batches", "Inputs"),
+    "benchmark": [("materials", "Files"), ("construction", "Build"), ("input-batches", "Inputs"),
                   ("feedback", "Feedback"), ("scoring", "Score")],
-    "findings": [("gap", "Gap"), ("project-results", "Map"), ("quality-cost", "Uses"),
+    "findings": [("project-results", "Map"), ("quality-cost", "Uses"),
                  ("harness", "Tools"), ("reliability", "Validity")],
     "cases": [("trajectories", "Trace"), ("audit-evidence", "Auditing"),
               ("recovery", "Repair"), ("stability", "Stability")],

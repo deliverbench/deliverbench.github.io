@@ -125,8 +125,9 @@ function paper(t,x,y,k=0,scale=1,angle=0){
     }
   })
 }
-let data,ps,sys,mark;
-async function setup(r,p,logo){
+let data,ps,sys,mark,files;
+async function setup(r,p,logo,inventory){
+  files=inventory;
   data=r;ps=p;sys=data.systems;
   await Promise.all(['700 110px Fig','550 60px DM','400 30px Plex'].map(f=>document.fonts.load(f)));
   mark=new Image();mark.src=logo;
@@ -226,7 +227,7 @@ function releases(t){
   rise(t,5,()=>type('Each bar represents all files in one project.',1100,820,25,465,pale,'center'))
 }
 function workspace(t){
-  bg();chapter(t,3,'CONTINUOUS WORK');
+  bg();chapter(t,4,'CONTINUOUS WORK');
   headline(t,0,['One workspace, from brief to handoff.'],800,213,74,blue,ink,'center');
   const items=['Analysis','Report','Presentation'];
   const changes=[3.75,5.26,6.8];
@@ -263,7 +264,7 @@ function workspace(t){
 }
 
 function grades(t){
-  bg();chapter(t,4,'EVALUATION');
+  bg();chapter(t,6,'EVALUATION');
   headline(t,.02,['Two views of the same work.'],800,207,77,blue,ink,'center');
   const panels=[
     [85,'Process','Score each saved submission.',blue],
@@ -308,73 +309,124 @@ function grades(t){
   });
   rise(t,7.64,()=>type('The final review uses the files submitted for handoff, independently of earlier scores.',800,830,28,550,ink,'center'))
 }
-function totals(t){
-  bg(true);chapter(t,5,'SYSTEM RESULTS  ·  DEC 2026',true);
-  headline(t,0,['All nine systems','~score lower on average','~at final delivery.'],90,209,52,gold,white);
-  const dots=[[sky,'Mean process score'],[gold,'Mean final score']];
-  dots.forEach(([color,txt],i)=>rise(t,.75+i*.18,()=>{
-    circle(108,455+i*57,10,color);type(txt,136,464+i*57,28,520,white)
-  }));
-  rise(t,6.2,()=>{
-    type((sys.reduce((a,s)=>a+s.gap,0)/sys.length).toFixed(2),80,684,129,695,gold,'left','Fig',-.06);
-    type('points lower on average',91,738,33,500,white);
-  },64,1.06);
-  const X=v=>965+(v-40)*12.7;
-  [40,50,60,70,80].forEach(q=>{
-    line(X(q),180,X(q),739,'#ffffff25',1.4,[4,6]);
-    mono(q+'',X(q),782,20,pale,'center');
+// Three projects illustrate why the same source count can imply different work.
+function formats(t){
+  bg(false,Math.sin(t*.45)*60);chapter(t,3,'INPUT FILES');
+  const rows=Object.values(files);
+  const suffixes=new Set(rows.flatMap(x=>Object.keys(x.inputs)));
+  suffixes.delete('extensionless');
+  const ordered=ps.map(p=>p.inputs).sort((a,b)=>a-b);
+  const stats=[
+    [ordered.reduce((a,b)=>a+b,0).toLocaleString('en-US'),'input files'],
+    [suffixes.size,'file extensions'],
+    [ordered[Math.floor(ordered.length/2)],'files per project (median)']
+  ];
+  stats.forEach(([n,label],i)=>{
+    const x=[307,800,1293][i];
+    rise(t,.15+i*.33,()=>{
+      type(String(n),x,235,105,720,blue,'center','Fig',-.054);
+      type(label,x,286,30,560,ink,'center')
+    });
+    if(i)rise(t,.32,()=>line(x-246,145,x-246,287,'#c9d7ed',2))
   });
-  sys.forEach((s,i)=>{
-    const y=209+i*63, x=X(s.process);
-    const u=at(t,1.75+i*.35,1.24,inout),z=lerp(x,X(s.final),u);
-    rise(t,.62+.1*i,()=>{
-      type(s.name,931,y+8,21,580,white,'right');
-      line(x,y,z,y,'#d1ddf2',5);
-      circle(x,y,8,sky);
-      layer(()=>{
-        circle(z,y,8,gold);
-        type(s.final.toFixed(2),z-20,y+7,21,605,gold,'right','DM',-.014);
-        type(s.process.toFixed(2),x+20,y+7,21,605,sky,'left','DM',-.014);
-      },u)
-    },18)
-  });
-  rise(t,7.7,()=>type('Each project carries equal weight. Scores range from 0 to 100.',800,840,22,450,pale,'center'))
-}
-function outcomes(t){
-  bg();chapter(t,6,'PROJECT RESULTS');
-  const points=Object.values(data.scores).flatMap((r,p)=>r.final.map((v,i)=>[r.process[i],v,p,i]));
-  const below=points.filter(([x,y])=>x>y).length;
-  const X=q=>815+q*6,Y=q=>765-q*6;
-  [0,25,50,75,100].forEach(v=>{
-    line(X(v),Y(0),X(v),Y(100),'#d3e0f1');
-    line(X(0),Y(v),X(100),Y(v),'#d3e0f1');
-    mono(v+'',X(v),797,18,soft,'center');
-    mono(v+'',X(0)-16,Y(v)+6,18,soft,'right')
-  });
-  layer(()=>{
-    c.translate(X(0)-66,Y(50));c.rotate(-Math.PI/2);
-    type('Final score',0,0,25,570,soft,'center')
-  });
-  type('Process score',X(50),845,25,570,soft,'center');
-  line(X(0),Y(0),X(100),Y(100),'#536d8e',2.6,[7,9]);
-  layer(()=>{c.translate(X(23),Y(23)-17);c.rotate(-Math.PI/4);type('Equal scores',0,0,21,480,soft)});
-  points.forEach(([x,y,p,i],idx)=>{
-    const v=at(t,.75+idx*.028,1.37,inout);
-    const px=X(x),py=Y(lerp(x,y,v));
-    const col=x>y?'#245cdc':'#e78034';
-    layer(()=>{
-      circle(px,py,8.4,col+'cf',white,1.6)
-    },at(t,.05+idx*.013,.6));
-  });
-  rise(t,1.18,()=>type(below+' of '+points.length,81,353,127,700,blue,'left','Fig',-.064));
-  headline(t,2.19,['system–project pairs','score lower at handoff.'],91,448,46);
-  rise(t,4.35,()=>{
-    circle(108,629,9,blue);
-    type('Below the equal-score line',135,636,26,500,soft);
-    circle(108,688,9,'#e78034');
-    type('On or above the line',135,695,26,500,soft)
+  const design=files.P04.inputs;
+  const entries=[
+    ['P03','IT controls audit',files.P03.inputs.xlsx,'Excel workbooks',teal],
+    ['P04','Interior design',design.jpg+design.jpeg+design.png,'reference images',blue],
+    ['P11','Data delivery',files.P11.inputs.jsonl,'JSONL files','#6845b8']
+  ];
+  entries.forEach(([id,label,n,kind,col],i)=>{
+    const x=85+i*484,u=t-2.15-i*1.85;
+    rise(u,0,()=>{
+      card(x,354,462,426,24);
+      mono(id,x+31,407,23,col);
+      type(label,x+105,408,29,665,ink);
+      const cx=x+231,cy=543;
+      for(let j=-1;j<=1;j++){
+        const a=at(u,.3+.09*j,.89,inout);
+        layer(()=>{
+          c.translate(cx+j*67*a,cy+Math.abs(j)*11-8*a);
+          c.rotate(j*.165*a);
+          box(-99,-70,198,140,10,white,'#cfdbeb',2);
+          if(i===0){
+            box(-87,-58,174,24,3,'#d0f2eb');
+            for(let r=1;r<6;r++)line(-87,-58+20*r,87,-58+20*r,'#bbd9d7',1);
+            for(let z=1;z<4;z++)line(-87+43.5*z,-58,-87+43.5*z,58,'#bbd9d7',1);
+            if(a)box(-42,3,84*a,18,1,col+'29',col,2)
+          }else if(i===1){
+            box(-87,-58,174,116,5,'#d9eaff');
+            box(-69,-44,69,65,2,white,col,2);
+            line(-35,-44,-35,21,col,2);line(-69,-12,0,-12,col,2);
+            box(21,-31,44,54,3,'#a2c7ff');
+            box(-87,25,174,33,0,'#b4cced');
+            box(-29,7,70,29,5,col);
+            box(-32,21,76,17,3,'#86a9df');
+            line(-25,39,-25,47,ink,3);line(36,39,36,47,ink,3);
+          }else{
+            for(let k=0;k<5;k++){
+              const y=-42+k*23;
+              type('{',-85,y+5,15,550,col,'left','Plex');
+              type('}',76,y+5,15,550,col,'left','Plex');
+              line(-66,y,-35,y,col,7);
+              line(-21,y,-20+(k%2?60:82)*at(u,.4+k*.09,.5),y,'#ccbdec',7);
+            }
+          }
+        })
+      }
+      type(n.toLocaleString('en-US'),cx,697,59,710,col,'center');
+      type(kind,cx,738,25,535,soft,'center')
+    },48,.9)
   })
 }
+
+function submissions(t){
+  bg(true);chapter(t,5,'STAGE SUBMISSIONS',true);
+  const total=row=>Object.values(row.checkpoints).reduce((a,b)=>a+b,0);
+  const rows=Object.values(files),all=rows.reduce((a,x)=>a+total(x),0);
+  const folders=rows.reduce((a,x)=>a+x.folders,0);
+  headline(t,.12,['Across 156','~checkpoints'],87,228,70,sky,white);
+  [[all,'files'],[folders,'folders']].forEach(([n,label],i)=>rise(t,.76+i*.53,()=>{
+    const y=505+175*i;
+    type(String(n),83,y,123,715,gold,'left','Fig',-.052);
+    type(label,91,y+49,32,535,white);
+  }));
+  const x=653;
+  rise(t,2.72,()=>{
+    box(x,155,862,618,28,'#122e56','#5376aa',1.6);
+    mono('P07',x+46,218,23,sky);
+    type('Financial due diligence',x+126,219,33,630,white);
+    line(x+45,252,1466,252,'#45658b',1.4);
+    type('21 stages',x+45,315,29,575,pale);
+    type('29 checkpoint files',1466,315,29,595,white,'right');
+    const n=total(files.P07);
+    for(let j=0;j<n;j++){
+      const v=at(t,3.37+j*.07,.62);
+      const dx=x+46+51.7*(j%15),dy=352+68*Math.floor(j/15);
+      layer(()=>{
+        c.translate(0,(1-v)*12);
+        box(dx,dy,35,46,4,'#75a8f5');
+        for(let k=0;k<3;k++)line(dx+7,dy+12+8*k,dx+(k===2?19:28),dy+12+8*k,'#deebff',2);
+      },v)
+    }
+    const nudge=at(t,5.8,.8,inout);
+    layer(()=>{
+      line(x+45,503,1466,503,'#45658b',1.4);
+      type('6 files in the final package',x+45,559,32,650,gold)
+    },nudge);
+    // The project calls for a PDF report, three workbooks, slides and a handoff note.
+    [3,1,1,1,2,0].forEach((k,j)=>{
+      const v=at(t,6.3+.34*j,.81);
+      layer(()=>{
+        const cx=x+103+131*j,cy=658;
+        paper(t-6.1-j*.34,cx,cy+(1-v)*38,k,.53);
+        checkpoint(cx+45,cy-56,at(t,6.89+.34*j,.55),15,teal)
+      },v)
+    })
+  },38);
+  rise(t,8.7,()=>type('Each revision counts at its checkpoint. The client receives the agreed final versions.',800,839,26,500,pale,'center'))
+}
+
+
 function diagnostic(t){
   bg();chapter(t,7,'PROJECT PASS RATE');
   const f=Object.values(data.scores).flatMap(row=>row.final), ok=f.filter(v=>v>=75).length;
@@ -416,7 +468,7 @@ function closing(t){
   },a)
 }
 const cuts=[0,8,16,26,38,50,62,72,80];
-const scenes=[opening,coverage,releases,workspace,grades,totals,outcomes,diagnostic,closing];
+const scenes=[opening,coverage,releases,formats,workspace,submissions,grades,diagnostic,closing];
 function scene(i,t){
   layer(()=>scenes[i](Math.max(t,.001)))
 }

@@ -36,8 +36,6 @@ def validate():
     assert {p:n for p,n in passes.items() if n} == {"P04":1, "P06":1, "P07":1, "P08":1, "P09":5, "P10":1}
     assert [round(x,2) for x in SCORES["P11"]["checkpoints"][0][9:11]] == [96.67,0]
     assert round(SCORES["P11"]["checkpoints"][1][10],2) == 83.33
-    assert all(x<y for x,y in zip(SCORES["P09"]["process"], SCORES["P09"]["final"]))
-    assert all(x>y for x,y in zip(SCORES["P11"]["process"], SCORES["P11"]["final"]))
 
 
 def release_map(projects, zh):

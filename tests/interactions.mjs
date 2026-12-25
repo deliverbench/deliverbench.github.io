@@ -18,7 +18,7 @@ const dir='qa/'+tag
 fs.mkdirSync(dir,{recursive:true})
 const init=async(viewport={width:1440,height:920},reduce=true)=>{
   const p=await b.newPage({viewport,reducedMotion:reduce?'reduce':'no-preference',acceptDownloads:true})
-  p.setDefaultTimeout(5000)
+  p.setDefaultTimeout(Number(process.env.DB_TEST_TIMEOUT_MS)||5000)
   p.on('pageerror',error=>issues.push([p.url(),error.message]))
   p.on('console',x=>{if(x.type()==='error')issues.push([p.url(),x.text().slice(0,240)])});
   p.on('request',r=>{if(new URL(r.url()).origin!==new URL(base).origin)issues.push(['third-party fetch',r.url()])});
@@ -26,7 +26,7 @@ const init=async(viewport={width:1440,height:920},reduce=true)=>{
   await p.evaluate(()=>document.fonts.ready);
   return p
 }
-const click=(p,sel)=>p.locator(sel).first().click({timeout:3600})
+const click=(p,sel)=>p.locator(sel).first().click({timeout:Number(process.env.DB_TEST_TIMEOUT_MS)||3600})
 const sshot=async(p,n,loc='')=>{
   if(loc)await p.locator(loc).first().screenshot({path:dir+'/'+n+'.png'})
   else await p.screenshot({path:dir+'/'+n+'.png'})
@@ -178,12 +178,13 @@ try {
    if(k===2)await sshot(p,'workbench','.workbench')
  }
  add('Four workflow states, correct dependencies')
- await click(p,'[data-plot="points"]')
- assert.equal(await p.locator('.pair-dot').count(),99)
- assert.equal(await p.locator('.pair-dot.lower').count(),64)
- await p.selectOption('#point-select','P11-0')
- await sshot(p,'scatter','.gap-chart')
- await click(p,'#point-detail a')
+ await p.selectOption('#file-scope','P04')
+ assert.equal(await p.innerText('#file-total-in'),'88')
+ assert.equal(await p.innerText('#file-total-out'),'23')
+ await p.locator('.file-family').filter({has:p.locator('[data-extension="dwg"]')}).locator('summary').press('Enter')
+ assert.equal(await p.innerText('[data-extension="dwg"] .fileInputs b'),'2')
+ await sshot(p,'files','.inventory')
+ await click(p,'#stability a.inline-link')
  await p.waitForFunction(()=>document.querySelector('#case-project').value==='P11')
  assert.equal(await p.inputValue('#case-system'),'0')
  await p.reload()
@@ -282,7 +283,7 @@ try {
  await p.waitForFunction(()=>{const m=document.querySelector('video');return m.currentTime>=50&&!m.seeking&&m.textTracks[1].activeCues?.length})
  await p.evaluate(()=>document.querySelector('video').pause())
  const cue=await p.evaluate(()=>document.querySelector('video').textTracks[1].activeCues[0].text);
- assert(cue.includes('九套'),cue);
+ assert(cue.includes('400'),cue);
  await sshot(p,'film')
  await checkAxe(p,'film')
  await click(p,'#film [data-close]')
@@ -320,10 +321,10 @@ try {
  await mobile.keyboard.press('Escape')
  await click(mobile,'[data-work="2"]')
  await sshot(mobile,'phone-flow','.workbench')
- await click(mobile,'[data-plot="points"]')
- await mobile.selectOption('#point-select','P05-1')
+ await mobile.selectOption('#file-scope','P05')
+ assert.match(await mobile.innerText('#file-count-note'),/43 files and 1 folder\./)
  await checkAxe(mobile,'phone')
- await click(mobile,'#point-detail a')
+ await click(mobile,'#recovery a.inline-link')
  await mobile.waitForFunction(()=>document.querySelector('#case-project').value==='P05')
  assert.equal(await mobile.inputValue('#case-project'),'P05')
  await click(mobile,'.watch')

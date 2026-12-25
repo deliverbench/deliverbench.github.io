@@ -558,8 +558,8 @@
   .division{margin:20px 0}
   .division>div{padding-block:10px}
   .build-steps{gap:10px}
-  .build-method,.batch-figure,.workbench,.threshold-map,.gap-chart,.validation,.tool-chart,.stability-plot,.acceptance,.recovery-path{margin-block:16px}
-  .threshold-map,.stability-plot,.acceptance,.recovery-path,.gap-chart,.validation article,.insights article,.evaluations article{padding-block:13px}
+  .build-method,.batch-figure,.workbench,.threshold-map,.inventory,.validation,.tool-chart,.stability-plot,.acceptance,.recovery-path{margin-block:16px}
+  .threshold-map,.stability-plot,.acceptance,.recovery-path,.inventory,.validation article,.insights article,.evaluations article{padding-block:13px}
   .tool-chart th,.tool-chart td{padding-block:9px}
   .input-profile .batch-plot{margin-top:13px}
   .batch-reader{padding-block:12px}
@@ -573,7 +573,6 @@
   .unit-line{padding-block:10px}
   .file-hdr{padding-block:9px}
   .disclosure>summary{padding-block:12px}
-  .dumb-row:not(.ruler){min-height:54px;grid-template-rows:19px 30px;padding-top:4px}
   .exchange-answers{padding-block:12px}
   .tool-takeaway{margin-top:14px}
   .batch-figure figcaption{margin-bottom:12px}

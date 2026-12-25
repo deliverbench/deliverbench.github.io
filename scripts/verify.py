@@ -11,6 +11,7 @@ from records import SYSTEMS, SCORES, PROJECTS, RESULTS, validate
 from build import OUT, FILM, render_html
 import language
 import study
+import inventory
 from intervals import summarize
 
 
@@ -150,7 +151,7 @@ def check_page(zh):
     film_name = f'assets/film/DeliverBench{suffix}.mp4'
     digest=hashlib.sha256((OUT/film_name).read_bytes()).hexdigest()[:12]
     assert html.count(film_name+'?v='+digest)==4
-    for k in ("confidence","protocolNote","leaders","scatterCaption","feedbackScope","passLede","dimensionCounts"):
+    for k in ("confidence","protocolNote","leaders","fileIntro","fileCounts","fileMethod","feedbackScope","passLede","dimensionCounts"):
         assert language.COPY[k][int(zh)] in html,k
     for i,s in enumerate(SYSTEMS):
         for p in PROJECTS:
@@ -168,7 +169,11 @@ def check_page(zh):
     labels = ["projectRate","finalScore","subtaskRate","processScore"]
     order = [header.index(language.COPY[key][int(zh)]) for key in labels]
     assert order == sorted(order)
-    assert all(v in html for v in ('69.79','4.79','61.65','56.86','36.4%','6,627','8,066','6,260','156','1,404'))
+    assert all(v in html for v in ('69.79','36.4%','6,627','8,066','6,260','156','1,404'))
+    content = html.split('id="materials"',1)[1].split('id="construction"',1)[0]
+    assert all(v in content for v in ('6,627','6,100','400','24','58','22'))
+    assert 'id="file-timeline" href="#input-batches"' in content
+    assert html.count('class="file-row file-format"') == len(inventory.totals("inputs"))
     assert html.count('data-link="motivation"')==2
     assert language.COPY["workflow"][int(zh)] in html
     assert 'class="edition"' not in html
@@ -194,6 +199,9 @@ def check_page(zh):
     assert all(f'{s["hours"]:.2f}' in language.COPY['costText'][int(zh)] for s in SYSTEMS[:2])
     assert '10.1%' in language.COPY['passLede'][int(zh)]
     assert all(s["name"] in html for s in SYSTEMS)
+    assert html.count('class="file-family"') == len(inventory.CATEGORIES)
+    assert 'data-topic="materials"' in html and 'id="file-scope"' in html
+    assert not any(term in html for term in ('gap-chart','point-select','data-plot=','scatterCaption'))
     assert html.count('data-harness=') == len(study.VIEWS)
     assert all(x not in (OUT/'app.js').read_text() for x in ('100 at T02 and T10','T02 和 T10 都拿到 100'))
     for asset in ('app.js','styles.css'):
@@ -204,7 +212,7 @@ def check_page(zh):
     assert doc.h1==1 and doc.images>=10
     assert all(x in doc.ids for x in doc.refs)
     results,projects,film = language.content(FILM, zh)
-    assert json.loads(doc.payload)=={"results":results,"projects":projects,"film":film}
+    assert json.loads(doc.payload)=={"results":results,"projects":projects,"film":film,"materials":inventory.FILES}
     assert results["systems"]==SYSTEMS and results["scores"]==SCORES
     assert [p.get("files") for p in projects]==[p.get("files") for p in PROJECTS]
     assert [t for t,_ in film["chapters"]]==[t for t,_ in FILM["chapters"]]
@@ -226,11 +234,11 @@ def check_page(zh):
 def main():
     validate()
     study.validate()
+    inventory.validate()
     check_csv()
     uncertainty = summarize()
-    for metric, key in [('leaders','confidence'),('deliveryGap','scatterCaption')]:
-        for endpoint in uncertainty[metric]['ci95']:
-            assert all(f'{endpoint:.2f}'.replace('-','−') in line for line in language.COPY[key])
+    for endpoint in uncertainty['leaders']['ci95']:
+        assert all(f'{endpoint:.2f}'.replace('-','−') in line for line in language.COPY['confidence'])
     assert all(f"{uncertainty['leaders']['mean']:.2f}" in line for line in language.COPY['confidence'])
     for zh in (False, True):
         check_page(zh)

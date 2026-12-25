@@ -9,7 +9,7 @@ from records import DATA, PROJECTS, RESULTS
 COPY = json.loads((DATA / "copy.json").read_text(encoding="utf-8"))
 ZH_CASES = json.loads((DATA / "projects.zh.json").read_text(encoding="utf-8"))
 CASE_FIELDS = {"title", "short", "domain", "question", "brief", "change", "delivery"}
-CHAPTERS = ["核心问题", "七个领域", "新增材料", "修订文件", "评测方法", "系统表现", "项目表现", "项目通过率", "片尾"]
+CHAPTERS = ["核心问题", "七个领域", "新增材料", "输入文件", "修订文件", "阶段提交", "评测方法", "项目通过率", "片尾"]
 
 
 def localize(html, zh):

@@ -1,0 +1,192 @@
+{
+  "P01": {
+    "inputs": {
+      "docx": 2,
+      "jpg": 39,
+      "md": 9,
+      "pdf": 5,
+      "xlsx": 5
+    },
+    "checkpoints": {
+      "docx": 11,
+      "pptx": 1,
+      "xlsx": 10
+    },
+    "folders": 0
+  },
+  "P02": {
+    "inputs": {
+      "csv": 5,
+      "docx": 22,
+      "md": 1,
+      "pdf": 11,
+      "pptx": 2,
+      "xlsx": 17
+    },
+    "checkpoints": {
+      "docx": 10,
+      "md": 1,
+      "pdf": 5,
+      "pptx": 5,
+      "xlsx": 4
+    },
+    "folders": 0
+  },
+  "P03": {
+    "inputs": {
+      "docx": 13,
+      "md": 22,
+      "png": 2,
+      "xlsx": 52
+    },
+    "checkpoints": {
+      "docx": 6,
+      "md": 1,
+      "pptx": 1,
+      "xlsx": 31
+    },
+    "folders": 0
+  },
+  "P04": {
+    "inputs": {
+      "docx": 4,
+      "dwg": 2,
+      "jpeg": 42,
+      "jpg": 1,
+      "md": 18,
+      "pdf": 11,
+      "png": 5,
+      "xlsx": 5
+    },
+    "checkpoints": {
+      "docx": 6,
+      "pptx": 1,
+      "xlsx": 16
+    },
+    "folders": 0
+  },
+  "P05": {
+    "inputs": {
+      "csv": 2,
+      "extensionless": 2,
+      "json": 1,
+      "md": 15,
+      "txt": 2,
+      "xlsx": 16
+    },
+    "checkpoints": {
+      "docx": 2,
+      "json": 1,
+      "md": 12,
+      "pptx": 2,
+      "xlsx": 26
+    },
+    "folders": 1
+  },
+  "P06": {
+    "inputs": {
+      "csv": 16,
+      "html": 1,
+      "md": 10,
+      "pdf": 1,
+      "py": 1
+    },
+    "checkpoints": {
+      "csv": 31,
+      "json": 11,
+      "md": 20,
+      "pdf": 1,
+      "py": 7,
+      "txt": 1,
+      "xlsx": 6
+    },
+    "folders": 0
+  },
+  "P07": {
+    "inputs": {
+      "docx": 23,
+      "pdf": 2,
+      "xls": 1,
+      "xlsx": 47
+    },
+    "checkpoints": {
+      "docx": 3,
+      "pdf": 1,
+      "pptx": 1,
+      "xlsx": 24
+    },
+    "folders": 0
+  },
+  "P08": {
+    "inputs": {
+      "csv": 2,
+      "doc": 2,
+      "docx": 2,
+      "json": 1,
+      "md": 3,
+      "pdf": 13,
+      "xlsx": 1
+    },
+    "checkpoints": {
+      "csv": 9,
+      "md": 9
+    },
+    "folders": 0
+  },
+  "P09": {
+    "inputs": {
+      "docx": 12,
+      "md": 19,
+      "pdf": 3,
+      "pptx": 1
+    },
+    "checkpoints": {
+      "docx": 54,
+      "pptx": 1,
+      "xlsx": 15
+    },
+    "folders": 0
+  },
+  "P10": {
+    "inputs": {
+      "docx": 19,
+      "md": 6,
+      "pdf": 4,
+      "xlsx": 4
+    },
+    "checkpoints": {
+      "docx": 11,
+      "md": 6
+    },
+    "folders": 0
+  },
+  "P11": {
+    "inputs": {
+      "csv": 38,
+      "docx": 1060,
+      "eml": 30,
+      "extensionless": 174,
+      "json": 465,
+      "jsonl": 1017,
+      "md": 843,
+      "pdf": 854,
+      "pptx": 51,
+      "py": 184,
+      "sh": 339,
+      "toml": 174,
+      "txt": 9,
+      "xlsx": 696,
+      "yaml": 165,
+      "zip": 1
+    },
+    "checkpoints": {
+      "csv": 2,
+      "docx": 1,
+      "json": 5,
+      "jsonl": 2,
+      "md": 1,
+      "xlsx": 26
+    },
+    "folders": 23
+  }
+}

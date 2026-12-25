@@ -73,7 +73,6 @@
   .slide-body{padding:7% 8%}
   .story-grid button{padding:19px}
   .opts{flex-wrap:wrap;gap:9px}
-  .gap-chart{padding:22px}
 }
 @media (min-width:811px) and (max-width:960px){
   .hero-content{min-height:425px}
@@ -177,14 +176,6 @@
   .minor-title{margin:35px 0 18px}
   .evaluations article,.insights article{padding:23px}
   .chart-head{flex-wrap:wrap;gap:14px}
-  .gap-chart .tabs{width:100%}
-  .scatter-wrap{display:flex;flex-direction:column;gap:18px}
-  #scatter{width:min(100%,460px)}
-  .scatter-side{width:100%}
-  .legend.vertical{flex-direction:row;gap:9px 16px;font-size:13px}
-  .scatter-side>p{font-size:14px}
-  #point-detail{min-height:auto}
-  .dumb-row{grid-template-columns:135px 1fr 60px}
   .explorer-controls{gap:12px}
   .explorer-controls select{font-size:14px}
   .briefs{grid-template-columns:1fr;gap:17px}
@@ -321,26 +312,11 @@
   .compact-metrics.distribution>div:nth-child(odd){text-align:left}
   .minor-title{font-size:22px;margin:28px 0 14px}
   .evaluations,.insights{gap:13px}
-  .gap-chart{margin-top:24px;padding:18px 14px;border-radius:14px}
   .chart-head h3,.insights h3{font-size:20px}
   .chart-head{gap:11px}
   .chart-head .tabs button{font-size:12.5px;padding:8px}
-  .gap-chart .chart-head{padding-bottom:13px}
   .legend{font-size:12px;gap:12px}
   .legend .right{font-size:11px}
-  #means{padding:14px 0 6px}
-  .means-plot{padding-top:16px}
-  .dumb-row:not(.ruler){min-height:65px;grid-template-columns:1fr auto;grid-template-rows:20px 35px;gap:2px 10px;border-bottom:1px solid var(--line);padding-top:8px}
-  .dumb-row .scale{grid-row:2;grid-column:1/-1}
-  .dumb-row>span:first-child{font-size:13px}
-  .scale b{font-size:12px}
-  .scale b:after{width:7px;height:7px;top:calc(50% - 4.5px);left:-12px}
-  .scale .point-final:after{right:-12px;left:auto}
-  .gap-val{font-size:12px}
-  .dumb-row.ruler{display:block;padding:10px 0;min-height:auto}
-  .ruler>span{display:none}
-  .ruler div{font-size:10px;margin-inline:0}
-  .gap-chart figcaption{font-size:13px}
   .quality-chart>div{font-size:13px;gap:7px}
   .quality-chart span:first-child{min-width:101px}
   .costs>div>span small{display:block}

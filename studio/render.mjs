@@ -21,14 +21,14 @@ try{
     document.documentElement.lang='zh-CN'
     window.filmText=messages
   },JSON.parse(fs.readFileSync(join(home,'film.zh.json'),'utf8')))
-  await p.evaluate(async ([a,b,logo])=>window.movie.setup(a,b,logo),[load('results'),load('projects'),'data:image/svg+xml;base64,'+fs.readFileSync(join(root,'assets','humanlaya.svg')).toString('base64')])
+  await p.evaluate(async ([a,b,logo,files])=>window.movie.setup(a,b,logo,files),[load('results'),load('projects'),'data:image/svg+xml;base64,'+fs.readFileSync(join(root,'assets','humanlaya.svg')).toString('base64'),load('materials')])
   if(process.argv.includes('--preview')){
     const poster=await p.evaluate(()=>{
       window.movie.renderAt(4.5)
       return document.querySelector('canvas').toDataURL('image/webp',.92).split(',')[1]
     })
     fs.writeFileSync(join(folder,'poster.webp'),Buffer.from(poster,'base64'))
-    const samples=[4.5,14.9,24,34.4,37.1,48.1,59,70,78.6,82.5]
+    const samples=[4.5,14.9,24,36,42,49.2,60.4,70.8,78.6,82.5]
     const album=await p.evaluate(samples=>{
       const board=document.createElement('canvas')
       board.width=1184;board.height=1673;

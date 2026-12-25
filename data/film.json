@@ -15,19 +15,19 @@
     ],
     [
       26,
-      "Revision"
+      "Input files"
     ],
     [
       38,
-      "Evaluation"
+      "Revision"
     ],
     [
       50,
-      "System results"
+      "Stage submissions"
     ],
     [
       62,
-      "Project results"
+      "Evaluation"
     ],
     [
       72,
@@ -71,63 +71,69 @@
     ],
     [
       26,
-      30,
+      30.7,
+      "The 11 projects contain 6,627 input files, with a median of 58 per project.",
+      "11 个项目共有 6,627 份输入文件，每个项目的文件数中位数为 58。"
+    ],
+    [
+      30.8,
+      34.1,
+      "The audit includes 52 workbooks. The design project includes 48 images.",
+      "审计项目有 52 份工作簿，住宅设计项目有 48 张图片。"
+    ],
+    [
+      34.2,
+      37.9,
+      "The data delivery project alone includes 1,017 JSONL files.",
+      "仅评测数据交付项目就有 1,017 份 JSONL 文件。"
+    ],
+    [
+      38,
+      42,
       "The same agent works with its own earlier files throughout the project.",
       "同一智能体在持续保留的工作空间里，沿用自己之前生成的文件。"
     ],
     [
-      30,
-      34,
+      42,
+      46,
       "A client revision can change an assumption behind earlier work.",
       "客户的反馈可能改变前序分析所依据的假设。"
     ],
     [
-      34,
-      37.9,
+      46,
+      49.9,
       "The agent must trace that change through every file that depends on it.",
       "智能体需要追踪影响范围，修订所有依赖这项假设的成果。"
     ],
     [
-      38,
-      42.6,
-      "The process score combines weighted criteria across saved submissions.",
-      "过程得分按权重汇总各阶段已保存版本的评审结果。"
-    ],
-    [
-      42.7,
-      46.6,
-      "Final review checks each file and the relationships between files.",
-      "最终交付评估会检查单份成果质量和跨文件一致性，"
-    ],
-    [
-      46.7,
-      49.9,
-      "It also checks the recipient’s requirements for the complete package.",
-      "还会检验整套文件能否满足接收方的验收要求。"
-    ],
-    [
       50,
-      55,
-      "All nine systems had a lower mean score at delivery than during the process.",
-      "九套系统的最终交付均分都低于各自的过程均分。"
+      55.9,
+      "Across 156 checkpoints, agents are asked to submit 400 files and 24 folders.",
+      "156 个检查点合计要求提交 400 份文件和 24 个目录。"
     ],
     [
-      55,
+      56,
       61.9,
-      "Across the 11 projects, the average gap was 4.79 points out of 100.",
-      "在百分制下，九套系统的平均分差为 4.79 分。"
+      "In financial due diligence, 21 stages call for 29 files. The client receives six final files.",
+      "财务尽调项目的 21 个阶段共要求提交 29 份文件，最终向客户交付 6 份定稿。"
     ],
     [
       62,
-      66,
-      "Each point represents one system working on one project.",
-      "每个点对应一套系统在一个项目上的结果。"
+      65.5,
+      "The process score combines weighted criteria across checkpoint submissions.",
+      "过程得分按权重汇总各检查点的评审结果。"
     ],
     [
-      66,
+      65.6,
+      68.7,
+      "The final review checks individual files and consistency across them.",
+      "最终验收检查单份文件的质量和跨文件一致性。"
+    ],
+    [
+      68.8,
       71.9,
-      "In 64 of 99 system–project pairs, the final score was lower.",
-      "在 99 个系统与项目组合中，有 64 个的交付得分低于过程得分。"
+      "The full package must also meet the client’s acceptance criteria.",
+      "整套成果还须满足客户的验收要求。"
     ],
     [
       72,

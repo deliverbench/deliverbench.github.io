@@ -20,6 +20,9 @@ for (const group of [batchControls,toolViews]) {
     })
   })
 }
+$('#file-timeline').addEventListener('click',()=>{
+  chooseStudy(batchControls,batchControls.find(b=>b.dataset.batch===fileScope.value))
+});
 $('#batch-project').addEventListener('change',event=>{
   chooseStudy(batchControls,batchControls.find(b=>b.dataset.batch===event.target.value))
 });

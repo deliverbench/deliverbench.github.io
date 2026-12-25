@@ -1,19 +1,19 @@
 // A normal link handles language changes even without script or storage.
 // A one-use snapshot keeps the reader at the same chart, project and checkpoint.
-const languageLink=$('.language a'),languageKey='deliverbench:language:dec24';
+const languageLink=$('.language a'),languageKey='deliverbench:language:dec25';
 const targetPage=new URL(languageLink.href);
 if(targetPage.pathname.endsWith('/index.html')&&location.protocol!=='file:'){
   targetPage.pathname=targetPage.pathname.slice(0,-'index.html'.length);
 }
 const anchors=['.intro','#leaderboard','.data-bar','#board',
-  '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics',
+  '#motivation','#delegation','.division','#revision','.workbench','#benchmark','.metrics','#materials','.inventory',
   '#construction','.build-method','#units','#input-batches','#evaluation','.batch-figure','.batch-reader',
   '#feedback','.exchange',
-  '#scoring','.evaluations','.acceptance','#findings','.gap-chart','#project-results','.threshold-map',
+  '#scoring','.evaluations','.acceptance','#findings','#project-results','.threshold-map',
   '#quality-cost','.insights','#harness','.tool-chart','#reliability','.validation','#cases','.explorer',
   '.case-scores','.case-note','.story-grid','#audit-evidence','.audit-preview','#recovery','.recovery-path',
   '#stability','#resources','.open-projects','.links-grid'];
-const watched=['board-project','board-distribution','agent-a','agent-b','point-select','case-project','case-system','trace-with','stage-range'];
+const watched=['board-project','board-distribution','agent-a','agent-b','file-scope','case-project','case-system','trace-with','stage-range'];
 function captureLanguage(){
   const top=$('.topbar').getBoundingClientRect().bottom+24;
   const elements=anchors.map(selector=>$(selector));
@@ -22,10 +22,10 @@ function captureLanguage(){
   return {
     timestamp:Date.now(),to:targetPage.pathname,pos,
     depth:box?(top-box.top)/Math.max(1,box.height):0,atStart:scrollY<5,
-    study:studyChoice(),board:{...state},plot:$('#means').hidden?'points':'means',
+    study:studyChoice(),board:{...state},
     overview:{...overviewSort},
     values:Object.fromEntries(watched.map(id=>[id,id==='stage-range'?String(selectedStep):$('#'+id).value])),
-    open:$$('main details.disclosure').map(item=>item.open),
+    open:$$('main details.disclosure,details.file-family').map(item=>item.open),
     players:[heroPlayer,workPlayer].map(p=>[p.index(),p.running()])
   }
 }
@@ -38,7 +38,7 @@ function setLanguageLink(event){
   if(overviewSort.by===defaultRank)url.searchParams.delete('rank');
   else url.searchParams.set('rank',rankNames[overviewSort.by]);
   const topic=$('.topics a[aria-current="location"]')?.dataset.topic;
-  const atStart=['delegation','gap','trajectories'].includes(topic);
+  const atStart=['delegation','trajectories'].includes(topic);
   url.hash=topic&&!atStart&&$('#'+topic).getBoundingClientRect().top<260?topic:
     (section==='cases'?shareCase():section||'');
   languageLink.href=url.href;
@@ -55,7 +55,7 @@ function readLanguage(){
   }catch{return null}
 }
 function restoreLanguage(saved){
-  const {board,values,players,open,plot,overview}=saved;
+  const {board,values,players,open,overview}=saved;
   restoreStudy(saved.study);
   if(overview&&Number.isInteger(overview.by)&&rankNames[overview.by]){
     overviewSort.by=overview.by;overviewSort.order=overview.order===1?1:-1
@@ -64,7 +64,7 @@ function restoreLanguage(saved){
     const el=$('#'+id);
     if([...el.options].some(o=>o.value===values[id]&&!o.disabled))el.value=values[id]
   };
-  ['board-project','board-distribution','agent-a','agent-b','point-select'].forEach(select);
+  ['board-project','board-distribution','agent-a','agent-b','file-scope'].forEach(select);
   const tab=$$('[data-tab]').find(el=>el.dataset.tab===board.view);
   const layout=$$('[data-layout]').find(el=>el.dataset.layout===board.layout);
   if(tab&&layout){
@@ -73,10 +73,9 @@ function restoreLanguage(saved){
     state.by=Number.isInteger(board.by)&&cols()[board.by]?board.by:0;
     press('[data-tab]',tab);press('[data-layout]',layout);renderBoard()
   }
-  $('[data-plot="'+(plot==='points'?'points':'means')+'"]').click();
-  focusPair(pairSelect.value);
+  showFiles();
   chooseCase(values['case-project'],+values['case-system'],{peer:values['trace-with'],step:+values['stage-range']});
-  $$('main details.disclosure').forEach((item,i)=>item.open=!!open[i]);
+  $$('main details.disclosure,details.file-family').forEach((item,i)=>item.open=!!open[i]);
   [heroPlayer,workPlayer].forEach((p,i)=>p.seek(players[i][0],players[i][1]&&!reduced.matches));
 }
 function restorePosition({pos,depth,atStart}){

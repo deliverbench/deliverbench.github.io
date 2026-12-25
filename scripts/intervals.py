@@ -8,7 +8,6 @@ def summarize(seed=20261224, draws=100_000):
     projects = list(SCORES.values())
     series = {
         'leaders': [p['final'][0] - p['final'][1] for p in projects],
-        'deliveryGap': [mean(p['process']) - mean(p['final']) for p in projects],
     }
     n = len(projects)
     rng = Random(seed)
